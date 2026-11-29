@@ -5,6 +5,7 @@ import android.graphics.Color;
 
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.seattlesolvers.solverslib.command.Command;
+import com.seattlesolvers.solverslib.command.ConditionalCommand;
 import com.seattlesolvers.solverslib.command.ParallelCommandGroup;
 import com.seattlesolvers.solverslib.command.button.Trigger;
 import com.seattlesolvers.solverslib.gamepad.GamepadKeys;
@@ -29,9 +30,9 @@ public class TeleopTemplate {
         if(isFieldCentric) robot.drive.setDefaultCommand(robot.drive.fieldCentricCommand());
         else robot.drive.setDefaultCommand(robot.drive.followPollenCommand());
         // Binds
-        triggerBind(GamepadKeys.Trigger.RIGHT_TRIGGER, "Intake", robot.intake.enableCommand(), robot.intake.disableCommand());
+        triggerBind(GamepadKeys.Trigger.RIGHT_TRIGGER, "Intake & Transfer", new ParallelCommandGroup(robot.intake.enableCommand(), robot.transfer.enableCommand()),new ParallelCommandGroup(robot.intake.disableCommand(),robot.transfer.disableCommand()) );
 //        triggerBind(GamepadKeys.Trigger.RIGHT_TRIGGER, "Intake", robot.intake.stopIntakeOppALience(robot.limelight.oppositeColorStop(Limelight.Colors.RED, robot.limelight.getPythonResults())),robot.intake.stopIntakeOppALience(robot.limelight.oppositeColorStop(Limelight.Colors.RED, robot.limelight.getPythonResults())));
-        triggerBind(GamepadKeys.Trigger.LEFT_TRIGGER, "Transfer", robot.transfer.enableCommand(), robot.transfer.disableCommand());
+        triggerBind(GamepadKeys.Trigger.LEFT_TRIGGER, "Reverse Transfer & Intake", new ParallelCommandGroup(robot.intake.reverseCommand(), robot.transfer.reverseCommand()),new ParallelCommandGroup(robot.intake.disableCommand(),robot.transfer.disableCommand()));
         holdBind(GamepadKeys.Button.LEFT_STICK_BUTTON, "Change speed", robot.drive.setSlowModeCommand(), robot.drive.setFastModeCommand());
         toggleBind(GamepadKeys.Button.DPAD_UP, "Gate",
                 new ParallelCommandGroup(robot.backGate.openCommand(), robot.frontGate.openCommand()),
