@@ -26,7 +26,7 @@ public class Shooter extends SubsystemBase {
     private double lastTime;
     private int lastPosition;
     private double rpm = 0;
-    private double tgtRpm = 0;
+    public static double tgtRpm = 0;
 
     public enum ShooterMode {POLLEN, NECTAR}
 
@@ -98,7 +98,7 @@ public class Shooter extends SubsystemBase {
     }
 
     public double getRPM() {
-        return this.rpm;
+        return this.tgtRpm;
     }
 
     public void setTargetRPM(double rpmTarget) {
@@ -178,6 +178,10 @@ public class Shooter extends SubsystemBase {
 
     public Command setCustomRPMCommand(double rpm) {
         return new InstantCommand(() -> setTargetRPM(rpm));
+    }
+
+    public Command adjustRPM(double adjustment){
+        return new InstantCommand(() -> setTargetRPM(tgtRpm + adjustment));
     }
 
     public void setShooterSpeedDependsOnDist(GOAL_SIDES goal_side, TeleopTemplate.ALLIANCE_COLOR alliance) {

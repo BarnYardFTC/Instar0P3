@@ -29,7 +29,8 @@ public class TeleopTemplate {
         if(isFieldCentric) robot.drive.setDefaultCommand(robot.drive.fieldCentricCommand());
         else robot.drive.setDefaultCommand(robot.drive.followPollenCommand());
         // Binds
-        triggerBind(GamepadKeys.Trigger.RIGHT_TRIGGER, "Intake", robot.intake.stopIntakeOppALience(robot.limelight.oppositeColorStop(Limelight.Colors.RED, robot.limelight.getPythonResults())),robot.intake.stopIntakeOppALience(robot.limelight.oppositeColorStop(Limelight.Colors.RED, robot.limelight.getPythonResults())));
+        triggerBind(GamepadKeys.Trigger.RIGHT_TRIGGER, "Intake", robot.intake.enableCommand(), robot.intake.disableCommand());
+//        triggerBind(GamepadKeys.Trigger.RIGHT_TRIGGER, "Intake", robot.intake.stopIntakeOppALience(robot.limelight.oppositeColorStop(Limelight.Colors.RED, robot.limelight.getPythonResults())),robot.intake.stopIntakeOppALience(robot.limelight.oppositeColorStop(Limelight.Colors.RED, robot.limelight.getPythonResults())));
         triggerBind(GamepadKeys.Trigger.LEFT_TRIGGER, "Transfer", robot.transfer.enableCommand(), robot.transfer.disableCommand());
         holdBind(GamepadKeys.Button.LEFT_STICK_BUTTON, "Change speed", robot.drive.setSlowModeCommand(), robot.drive.setFastModeCommand());
         toggleBind(GamepadKeys.Button.DPAD_UP, "Gate",
@@ -37,17 +38,19 @@ public class TeleopTemplate {
                 new ParallelCommandGroup(robot.backGate.closeCommand(), robot.frontGate.closeCommand())
         );
         keyBind(GamepadKeys.Button.A, "Shooter speed: Low",
-                robot.backShooter.setCustomRPMCommand(Shooter.CLOSE_RPM)
+//                robot.backShooter.setCustomRPMCommand(Shooter.CLOSE_RPM)
+                robot.backShooter.adjustRPM(-50)
         );
         keyBind(GamepadKeys.Button.B, "Shooter speed: Mid",
-                robot.backShooter.setCustomRPMCommand(Shooter.MID_RPM)
+//                robot.backShooter.setCustomRPMCommand(Shooter.MID_RPM)
+                robot.backShooter.adjustRPM(50)
         );
-        keyBind(GamepadKeys.Button.Y, "Shooter speed: Fast",
-                robot.backShooter.setCustomRPMCommand(Shooter.FAR_RPM)
-        );
-        keyBind(GamepadKeys.Button.X, "Stop Shooter",
-                robot.backShooter.setCustomRPMCommand(0)
-        );
+//        keyBind(GamepadKeys.Button.Y, "Shooter speed: Fast",
+//                robot.backShooter.setCustomRPMCommand(Shooter.FAR_RPM)
+//        );
+//        keyBind(GamepadKeys.Button.X, "Stop Shooter",
+//                robot.backShooter.setCustomRPMCommand(0)
+//        );
 //        keyBind(GamepadKeys.Button.RIGHT_BUMPER, "Turn Turret Right",
 //                new ParallelCommandGroup(robot.backTurret.adjustAngleCommand(10))
 //        );
