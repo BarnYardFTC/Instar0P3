@@ -135,20 +135,21 @@ public class Drivetrain extends SubsystemBase {
 //            powers = new DrivePowers(forward, 0, turn);
 //            BarnRobot.getInstance().telemetry.addData("Limelight", "TRACKING | tx: %.2f | turn: %.3f", tx, turn);
 //        }
-
-        if (!BarnRobot.getInstance().limelight.hasValidTarget()) powers = new DrivePowers(0, 0, 0.3);
-        else {
-            double tx = BarnRobot.getInstance().limelight.getTx();
-            double turn = 0.0;
-            double forward = 0.2;
-            if (Math.abs(tx) > 1.2) {
-                turn = tx * -0.015;
-                turn = Math.max(-0.35, Math.min(0.35, turn));
+        if (limelight.getIntakenArtifactCount()<4){
+            if (!BarnRobot.getInstance().limelight.hasValidTarget()) powers = new DrivePowers(0, 0, 0.3);
+            else {
+                double tx = BarnRobot.getInstance().limelight.getTx();
+                double turn = 0.0;
+                double forward = 0.2;
+                if (Math.abs(tx) > 1.2) {
+                    turn = tx * -0.015;
+                    turn = Math.max(-0.35, Math.min(0.35, turn));
+                }
+                powers = new DrivePowers(forward, 0, -turn);
             }
-            powers = new DrivePowers(forward, 0, -turn);
+            follower.manual(powers);
+            follower.update();
         }
-        follower.manual(powers);
-        follower.update();
     }
 
      
