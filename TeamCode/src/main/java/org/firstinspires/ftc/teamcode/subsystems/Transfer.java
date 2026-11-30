@@ -5,7 +5,10 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.seattlesolvers.solverslib.command.Command;
 import com.seattlesolvers.solverslib.command.InstantCommand;
+import com.seattlesolvers.solverslib.command.RunCommand;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
+
+import java.util.function.DoubleSupplier;
 
 public class Transfer extends SubsystemBase {
 
@@ -22,8 +25,8 @@ public class Transfer extends SubsystemBase {
         return new InstantCommand(() -> transferMotor.setPower(1), this);
     }
 
-    public Command enableWithPowerCommand(double power){
-        return new InstantCommand(() -> transferMotor.setPower(power));
+    public Command enableWithPowerCommand(DoubleSupplier power) {
+        return new RunCommand(() -> transferMotor.setPower(power.getAsDouble()), this);
     }
 
     public Command disableCommand(){

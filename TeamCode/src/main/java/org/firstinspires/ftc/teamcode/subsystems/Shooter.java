@@ -17,7 +17,7 @@ public class Shooter extends SubsystemBase {
     private static final double TICKS_PER_REVOLUTION = 28;
     private static final double DELTA_TIME = 100;
 
-    private double kV = 0.000176, kS = 0.09, kP = 0.00145;
+    public static double kV = 0, kS = 0, kP = 0;
 
     public static int CLOSE_RPM = 2800, MID_RPM = 2900, FAR_RPM = 3000;
 
@@ -64,6 +64,7 @@ public class Shooter extends SubsystemBase {
 
         shooterMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
         shooterMotor.setDirection(DcMotorSimple.Direction.FORWARD);
+        shooterMotor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         shooterMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
 
         lastTime = System.currentTimeMillis();
@@ -98,7 +99,7 @@ public class Shooter extends SubsystemBase {
     }
 
     public double getRPM() {
-        return this.tgtRpm;
+        return this.rpm;
     }
 
     public void setTargetRPM(double rpmTarget) {
@@ -114,10 +115,10 @@ public class Shooter extends SubsystemBase {
         double feedForward = kV * tgtRpm + kS;
 
         //Requires an encoder on shooter motor
-//        double error = tgtRpm - getRPM();
-//        double feedback = error * kP;
+        double error = tgtRpm - getRPM();
+        double feedback = error * kP;
 
-        setMotorPower(Math.min(1.0, feedForward));
+        setMotorPower(feedback + feedForward);
     }
 
     /**

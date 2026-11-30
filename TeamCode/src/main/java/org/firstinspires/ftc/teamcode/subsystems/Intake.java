@@ -10,6 +10,8 @@ import com.seattlesolvers.solverslib.command.RunCommand;
 import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
 
+import java.util.function.DoubleSupplier;
+
 public class Intake extends SubsystemBase {
     private final DcMotor intakeMotor;
 
@@ -28,8 +30,8 @@ public class Intake extends SubsystemBase {
         return new InstantCommand(() -> intakeMotor.setPower(1), this);
     }
 
-    public Command enableWithPowerCommand(double power){
-        return new InstantCommand(() -> intakeMotor.setPower(power));
+    public Command enableWithPowerCommand(DoubleSupplier power){
+        return new RunCommand(() -> intakeMotor.setPower(power.getAsDouble()), this);
     }
 
     public Command disableCommand() {
