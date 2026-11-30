@@ -97,12 +97,13 @@ public class Limelight extends SubsystemBase {
     public ArrayList<double[]> getPythonResults(){
         ArrayList<double[]> pythonOutputs = new ArrayList<>();
 
-        pythonOutput = latestResult.getPythonOutput();
-
-        if (pythonOutput != null && pythonOutput.length > 0) {
-
-            pythonOutputs.add(pythonOutput);
+        if (latestResult != null) {
+            pythonOutput = latestResult.getPythonOutput();
+            if (pythonOutput != null && pythonOutput.length > 0) {
+                pythonOutputs.add(pythonOutput);
+            }
         }
+
         return pythonOutputs;
     }
 
