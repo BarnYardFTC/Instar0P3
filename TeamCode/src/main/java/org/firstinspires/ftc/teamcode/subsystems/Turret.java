@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
+import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.seattlesolvers.solverslib.command.Command;
 import com.seattlesolvers.solverslib.command.InstantCommand;
@@ -7,18 +8,23 @@ import com.seattlesolvers.solverslib.command.SubsystemBase;
 import com.seattlesolvers.solverslib.hardware.motors.CRServoEx;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
+import org.firstinspires.ftc.teamcode.general.BarnRobot;
 
 public class Turret extends SubsystemBase {
 
     CRServoEx servo;
 
     // nominal is basically a simulated encoder, we rely on it for setting power
-    private double nominal = 180; // number is assumed from real turret starting direction
+    private double nominal = 0; // number is assumed from real turret starting direction
     private double tgt = nominal;
     private double lastRawAngle;
     private double currentRawAngle;
     private final double GEAR_RATIO = 2.75;
 
+    private Pose tgtPose = new Pose(56, 56);
+    private Pose robotPose;
+    private boolean isTracking = true;
+    private boolean isAltMethod = true;
 
     private boolean isInitialized = false;
     private final double MAX_TICK_DELTA = 45.0;
@@ -31,49 +37,40 @@ public class Turret extends SubsystemBase {
 
     @Override
     public void periodic() {
-//        currentRawAngle = servo.getAbsoluteEncoder().getCurrentPosition();
-//
-//        double delta = currentRawAngle - lastRawAngle;
-//
-//        // error
-//        if (delta > 180) {
-//            delta -= 360;
-//        } else if (delta < -180) {
-//            delta += 360;
-//        }
-//
-//
-//
-//        nominal += delta / GEAR_RATIO;
-//        lastRawAngle = currentRawAngle;
-//
-//        if (tgt > nominal - 3 && tgt < nominal + 3) {
-//            servo.set(0);
-//        } else if (tgt > nominal) {
-//            servo.set(0.1);
-//        } else if (tgt < nominal) {
-//            servo.set(-0.1);
-//        }
+
+        if (isTracking) {
+            robotPose = BarnRobot.getInstance().drive.follower.pose();
+            double dx = tgtPose.x() - robotPose.x();
+            double dy = tgtPose.y() - robotPose.y();
+            double targetFieldAngleRad = Math.atan2(dy, dx);
+            double targetRobotAngleRad = robotPose.heading() - targetFieldAngleRad;
+            double targetAngleDeg = Math.toDegrees(targetRobotAngleRad);
+
+            double diffDeg = targetAngleDeg - nominal;
+            double shortestDeltaDeg = Math.toDegrees(Math.atan2(Math.sin(Math.toRadians(diffDeg)), Math.cos(Math.toRadians(diffDeg))));
+            tgt = nominal + shortestDeltaDeg;
+        }
+
         currentRawAngle = servo.getAbsoluteEncoder().getCurrentPosition();
 
-        // 1. Guard against startup hardware garbage on frame 1
+        // guard against startup hardware garbage on frame 1
         if (!isInitialized) {
             lastRawAngle = currentRawAngle;
             isInitialized = true;
             return;
         }
 
-        // 2. Trigonometric unwrapping: smoothly maps delta to [-180, 180] with zero floating-point edge cases
+        // trigonometric unwrapping: smoothly maps delta to [-180, 180] with zero floating-point edge cases
         double deltaRad = Math.toRadians(currentRawAngle - lastRawAngle);
         double delta = Math.toDegrees(Math.atan2(Math.sin(deltaRad), Math.cos(deltaRad)));
 
-        // 3. Glitch & Slip Rejection: drop impossible single-tick jumps (>45° in 20ms) to protect nominal
+        // glitch & Slip Rejection: drop impossible single-tick jumps (>45° in 20ms) to protect nominal
         if (Math.abs(delta) < MAX_TICK_DELTA) {
             nominal += delta / GEAR_RATIO;
         }
         lastRawAngle = currentRawAngle;
 
-        // 4. Smooth proportional deceleration near target to stop mechanical shaft slip
+        // smooth proportional deceleration near target to stop mechanical shaft slip
         double error = tgt - nominal;
         if (Math.abs(error) < 3.0) {
             servo.set(0);
@@ -85,10 +82,18 @@ public class Turret extends SubsystemBase {
 
     private void setTgt ( double angle){
         tgt = angle;
+        isTracking = false;
+
     }
 
     private void addTgt(double angle){
         tgt += angle;
+        isTracking = false;
+    }
+
+    private void setTgtPose(Pose pose){
+        tgtPose = pose;
+        isTracking = true;
     }
 
     public double getNominalAngle(){
@@ -103,11 +108,19 @@ public class Turret extends SubsystemBase {
         return lastRawAngle;
     }
 
+    public double getTgt() {
+        return tgt;
+    }
+
     public Command setTgtCommand (double angle){
         return new InstantCommand(() -> setTgt(angle), this);
     }
 
     public Command addTgtCommand (double angle){
         return new InstantCommand(() -> addTgt(angle), this);
+    }
+
+    public Command trackPositionCommand(Pose pose) {
+        return new InstantCommand(() -> setTgtPose(pose), this);
     }
 }
