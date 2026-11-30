@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
+import android.graphics.Color;
 import android.sax.StartElementListener;
 
 import com.pedropathing.api.PoseFactory;
@@ -126,11 +127,17 @@ public class Limelight extends SubsystemBase {
      * @return array of this 4 numbers for every target on the screen
      * PIPELINE WILL WORK ONLY WITH FULL LIGHT ON
      */
-    public void getPythonResults(){
-        pythonOutput = latestResult.getPythonOutput();
-        if (pythonOutput != null && pythonOutput.length > 0) {
-            pythonOutputs.add(pythonOutput);
+    public ArrayList<double[]> getPythonResults(){
+        ArrayList<double[]> pythonOutputs = new ArrayList<>();
+
+        if (latestResult != null) {
+            pythonOutput = latestResult.getPythonOutput();
+            if (pythonOutput != null && pythonOutput.length > 0) {
+                pythonOutputs.add(pythonOutput);
+            }
         }
+
+        return pythonOutputs;
     }
 
     public ArrayList<double[]> detectOppositeColor(Colors color, ArrayList<double[]> pythonOutputs){
@@ -153,6 +160,20 @@ public class Limelight extends SubsystemBase {
         }
         return oppositeTargets;
     }
+
+    public boolean oppositeColorStop(Colors color, ArrayList<double[]> pythonOutputs){
+        ArrayList<double[]> oppositeTargets = new ArrayList<>();
+        oppositeTargets = detectOppositeColor(color,pythonOutputs);
+        double distanceLimit = 9;
+        for (double[] target:oppositeTargets) {
+            if (target[2] >= distanceLimit){
+                return true;
+            }
+        }
+        return false;
+    }
+
+
 
 
     @Override

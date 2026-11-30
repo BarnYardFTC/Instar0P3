@@ -22,6 +22,10 @@ public class Transfer extends SubsystemBase {
         return new InstantCommand(() -> transferMotor.setPower(1), this);
     }
 
+    public Command enableWithPowerCommand(double power){
+        return new InstantCommand(() -> transferMotor.setPower(power));
+    }
+
     public Command disableCommand(){
         return new InstantCommand(() -> transferMotor.setPower(0), this);
     }
