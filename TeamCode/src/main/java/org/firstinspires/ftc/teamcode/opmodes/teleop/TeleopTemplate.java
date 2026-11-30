@@ -30,14 +30,49 @@ public class TeleopTemplate {
         if(isFieldCentric) robot.drive.setDefaultCommand(robot.drive.fieldCentricCommand());
         else robot.drive.setDefaultCommand(robot.drive.followPollenCommand());
         // Binds
-        triggerBind(GamepadKeys.Trigger.RIGHT_TRIGGER, "Intake & Transfer", new ParallelCommandGroup(robot.intake.enableCommand(), robot.transfer.enableCommand()),new ParallelCommandGroup(robot.intake.disableCommand(),robot.transfer.disableCommand()) );
+//        triggerBind(GamepadKeys.Trigger.LEFT_TRIGGER, "Reverse Transfer & Intake", new ParallelCommandGroup(robot.intake.reverseCommand(), robot.transfer.reverseCommand()),new ParallelCommandGroup(robot.intake.disableCommand(),robot.transfer.disableCommand()));
+//        triggerBind(GamepadKeys.Trigger.RIGHT_TRIGGER, "Intake & Transfer", new ParallelCommandGroup(robot.intake.enableCommand(), robot.transfer.enableCommand()),new ParallelCommandGroup(robot.intake.disableCommand(),robot.transfer.disableCommand()) );
+
 //        triggerBind(GamepadKeys.Trigger.RIGHT_TRIGGER, "Intake", robot.intake.stopIntakeOppALience(robot.limelight.oppositeColorStop(Limelight.Colors.RED, robot.limelight.getPythonResults())),robot.intake.stopIntakeOppALience(robot.limelight.oppositeColorStop(Limelight.Colors.RED, robot.limelight.getPythonResults())));
-        triggerBind(GamepadKeys.Trigger.LEFT_TRIGGER, "Reverse Transfer & Intake", new ParallelCommandGroup(robot.intake.reverseCommand(), robot.transfer.reverseCommand()),new ParallelCommandGroup(robot.intake.disableCommand(),robot.transfer.disableCommand()));
+
+        new Trigger(() -> robot.gamepadEx1.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER) > 0.01)
+                .whenActive(
+                        new ParallelCommandGroup(
+                                robot.transfer.enableWithPowerCommand(robot.gamepadEx1.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER)),
+                                robot.intake.enableWithPowerCommand(robot.gamepadEx1.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER))
+                        )
+                )
+                .whenInactive(
+                        new ParallelCommandGroup(
+                            robot.transfer.disableCommand(),
+                            robot.intake.disableCommand()
+                        )
+                );
+        binds.add(GamepadKeys.Trigger.RIGHT_TRIGGER.toString() + ": activate intake + transfer");
+
+        new Trigger(() -> robot.gamepadEx1.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER) > 0.01)
+                .whenActive(
+                        new ParallelCommandGroup(
+                                robot.transfer.enableWithPowerCommand(-robot.gamepadEx1.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER)),
+                                robot.intake.enableWithPowerCommand(-robot.gamepadEx1.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER))
+                        )
+                )
+                .whenInactive(
+                        new ParallelCommandGroup(
+                                robot.transfer.disableCommand(),
+                                robot.intake.disableCommand()
+                        )
+                );
+        binds.add(GamepadKeys.Trigger.LEFT_TRIGGER.toString() + ": activate reversed intake + transfer");
+
         holdBind(GamepadKeys.Button.LEFT_STICK_BUTTON, "Change speed", robot.drive.setSlowModeCommand(), robot.drive.setFastModeCommand());
-        toggleBind(GamepadKeys.Button.DPAD_UP, "Gate",
-                new ParallelCommandGroup(robot.backGate.openCommand(), robot.frontGate.openCommand()),
-                new ParallelCommandGroup(robot.backGate.closeCommand(), robot.frontGate.closeCommand())
-        );
+
+        keyBind(GamepadKeys.Button.DPAD_UP, "frontGate open", robot.frontGate.openCommand());
+        keyBind(GamepadKeys.Button.DPAD_DOWN, "frontGate close", robot.frontGate.closeCommand());
+
+        keyBind(GamepadKeys.Button.DPAD_LEFT, "backGate open", robot.backGate.openCommand());
+        keyBind(GamepadKeys.Button.DPAD_RIGHT, "backGate close", robot.backGate.closeCommand());
+
         keyBind(GamepadKeys.Button.A, "Shooter speed: Low",
 //                robot.backShooter.setCustomRPMCommand(Shooter.CLOSE_RPM)
                 robot.backShooter.adjustRPM(-50)

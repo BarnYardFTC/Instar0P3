@@ -28,6 +28,10 @@ public class Intake extends SubsystemBase {
         return new InstantCommand(() -> intakeMotor.setPower(1), this);
     }
 
+    public Command enableWithPowerCommand(double power){
+        return new InstantCommand(() -> intakeMotor.setPower(power));
+    }
+
     public Command disableCommand() {
         return new InstantCommand(() -> intakeMotor.setPower(0), this);
     }
