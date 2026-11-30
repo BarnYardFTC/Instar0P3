@@ -35,10 +35,18 @@ public class Limelight extends SubsystemBase {
     public boolean isData = false;
     public boolean isValid = false;
     public int currentPipeline = 4;
-    private final double targetSizeCoefficient = 1.677;
-    public boolean targetAchieved = false;
+    private double targetSizeCoefficient = 1.677;
+//    public boolean targetAchieved = false;
     public enum Colors {RED, BLUE}
 
+    // Intake tracking state & thresholds
+    private int intakenArtifactCount = 0;
+    private boolean wasInIntakeZone = false;
+    //get ta and tx of the target area
+    public double intakeEntryTy = -8.0;
+    public double intakeEntryTa = 8.0;
+
+    ArrayList<double[]> pythonOutputs = new ArrayList<>();
     double[] pythonOutput;
 
     private List<LLResultTypes.ColorResult> colorResults;
@@ -58,7 +66,32 @@ public class Limelight extends SubsystemBase {
     }
 
     public void update() {
-        if (!targetAchieved) latestResult = limelight.getLatestResult();
+//        if (!targetAchieved)
+        latestResult = limelight.getLatestResult();
+        updateIntakeTracker();
+    }
+
+    public void updateIntakeTracker() {
+        if (hasValidTarget()) {
+            double ty = getTy();
+            double ta = getTa();
+            if (ty <= intakeEntryTy || ta >= intakeEntryTa) wasInIntakeZone = true; //insert the relevant enter values for ty and ta for the target zone
+            else if (wasInIntakeZone) {
+                wasInIntakeZone = false; // Target disappeared after entering intake zone -> artifact got into the intake
+                intakenArtifactCount++;
+            }
+        }
+    }
+    public boolean isInTargetZone(){
+        return wasInIntakeZone;
+    }
+    public int getIntakenArtifactCount() {
+        return intakenArtifactCount;
+    }
+
+    public void resetIntakenArtifactCount() {
+        intakenArtifactCount = 0;
+        wasInIntakeZone = false;
     }
 
     public LLResult getLatestResult() {
