@@ -13,7 +13,7 @@ public class CRTest extends CommandOpMode {
     GamepadEx gamepad;
     @Override
     public void initialize() {
-        turret = new Turret(this.hardwareMap, "frontTurret", "frontTurretEncoder");
+        turret = new Turret(this.hardwareMap, "frontTurret", "frontTurretEncoder", 0);
         gamepad = new GamepadEx(this.gamepad1);
         gamepad.getGamepadButton(GamepadKeys.Button.DPAD_LEFT).whenPressed(turret.setTgtCommand(-90));
         gamepad.getGamepadButton(GamepadKeys.Button.DPAD_RIGHT).whenPressed(turret.setTgtCommand(90));

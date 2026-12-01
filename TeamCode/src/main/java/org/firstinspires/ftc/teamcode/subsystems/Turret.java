@@ -15,8 +15,8 @@ public class Turret extends SubsystemBase {
     CRServoEx servo;
 
     // nominal is basically a simulated encoder, we rely on it for setting power
-    private double nominal = 0; // number is assumed from real turret starting direction
-    private double tgt = nominal;
+    private double nominal; // number is assumed from real turret starting direction
+    private double tgt;
     private double lastRawAngle;
     private double currentRawAngle;
     private final double GEAR_RATIO = 2.75;
@@ -28,8 +28,14 @@ public class Turret extends SubsystemBase {
 
     private boolean isInitialized = false;
     private final double MAX_TICK_DELTA = 45.0;
+    private double LIMIT_MAX;
+    private double LIMIT_MIN;
 
-    public Turret(HardwareMap hardwareMap, String servoName, String encoderName) {
+    public Turret(HardwareMap hardwareMap, String servoName, String encoderName, double startingAngle) {
+        nominal = startingAngle;
+        tgt = startingAngle;
+        LIMIT_MIN = startingAngle - 180;
+        LIMIT_MAX = startingAngle + 180;
         servo = new CRServoEx(hardwareMap, servoName, encoderName, 3.3, AngleUnit.DEGREES, CRServoEx.RunMode.RawPower);
         currentRawAngle = servo.getAbsoluteEncoder().getCurrentPosition();
         lastRawAngle = currentRawAngle;
@@ -48,7 +54,7 @@ public class Turret extends SubsystemBase {
 
             double diffDeg = targetAngleDeg - nominal;
             double shortestDeltaDeg = Math.toDegrees(Math.atan2(Math.sin(Math.toRadians(diffDeg)), Math.cos(Math.toRadians(diffDeg))));
-            tgt = nominal + shortestDeltaDeg;
+            setTgt(nominal + shortestDeltaDeg);
         }
 
         currentRawAngle = servo.getAbsoluteEncoder().getCurrentPosition();
@@ -81,13 +87,12 @@ public class Turret extends SubsystemBase {
     }
 
     private void setTgt ( double angle){
-        tgt = angle;
+        tgt = Math.min(Math.max(angle, LIMIT_MIN), LIMIT_MAX);
         isTracking = false;
-
     }
 
     private void addTgt(double angle){
-        tgt += angle;
+        tgt = Math.min(Math.max(tgt + angle, LIMIT_MIN), LIMIT_MAX);
         isTracking = false;
     }
 
