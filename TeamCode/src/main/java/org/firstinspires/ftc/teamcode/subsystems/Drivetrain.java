@@ -120,25 +120,14 @@ public class Drivetrain extends SubsystemBase {
     }
 
     public void followPollen() {
-//        Pose currentPose = follower.pose();
-//        boolean inTargetZone = currentPose.x() + 5 > 72 && currentPose.heading() < 65 && currentPose.heading() > -65;
-//        if (limelight == null || !limelight.hasValidTarget()){
-//            powers = new DrivePowers(0, 0, 0.3);
-//            BarnRobot.getInstance().telemetry.addData("Limelight", "NO TARGET");
-//        } else {
-//            double tx = limelight.getTx();
-//            double turn = 0.0;
-//            double forward = 0.25;
-//            if (Math.abs(tx) > 1.2) {
-//                turn = Math.max(-0.15, Math.min(0.15, tx * -0.006));
-//            }
-//            powers = new DrivePowers(forward, 0, turn);
-//            BarnRobot.getInstance().telemetry.addData("Limelight", "TRACKING | tx: %.2f | turn: %.3f", tx, turn);
-//        }
-        if (limelight.getIntakenArtifactCount()<4){
-            if (!BarnRobot.getInstance().limelight.hasValidTarget()) powers = new DrivePowers(0, 0, 0.3);
-            else {
-                double tx = BarnRobot.getInstance().limelight.getTx();
+        if (limelight != null && limelight.getIntakenArtifactCount() < 4) {
+            ArrayList<double[]> pythonTargets = limelight.getPythonResults();
+            double[] bestTarget = limelight.getBestPythonTarget(pythonTargets);
+
+            if (bestTarget == null || bestTarget.length < 1) {
+                powers = new DrivePowers(0, 0, 0.3);
+            } else {
+                double tx = bestTarget[0];
                 double turn = 0.0;
                 double forward = 0.2;
                 if (Math.abs(tx) > 1.2) {
@@ -147,6 +136,10 @@ public class Drivetrain extends SubsystemBase {
                 }
                 powers = new DrivePowers(forward, 0, -turn);
             }
+            follower.manual(powers);
+            follower.update();
+        } else {
+            powers = new DrivePowers(0, 0, 0);
             follower.manual(powers);
             follower.update();
         }

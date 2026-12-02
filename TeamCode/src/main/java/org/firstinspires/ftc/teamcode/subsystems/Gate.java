@@ -11,19 +11,16 @@ import com.seattlesolvers.solverslib.command.SubsystemBase;
 public class Gate extends SubsystemBase {
 
     private final Servo gateServo;
-    public static double CLOSE_POS;
-    public static double OPEN_POS;
-    public static double servoTestPos = 0.9;
-    public static double servoPos = 0.9;
+    public double closePos;
+    public double openPos;
+    public double servoPos = 0.9;
     public boolean isOpened = false;
 
-
-
-    public Gate(HardwareMap hwMap, String frontServoName, double closePos, double openPos){
-        gateServo = hwMap.get(Servo.class, frontServoName);
+    public Gate(HardwareMap hwMap, String servoName, double closePos, double openPos){
+        gateServo = hwMap.get(Servo.class, servoName);
         gateServo.setDirection(Servo.Direction.FORWARD);
-        OPEN_POS = openPos;
-        CLOSE_POS = closePos;
+        this.openPos = openPos;
+        this.closePos = closePos;
         setClose();
     }
 
@@ -41,12 +38,12 @@ public class Gate extends SubsystemBase {
     }
 
     public void setOpen(){
-        servoPos = OPEN_POS;
+        servoPos = openPos;
         isOpened = true;
     }
 
     public void setClose(){
-        servoPos = CLOSE_POS;
+        servoPos = closePos;
         isOpened = false;
     }
 
