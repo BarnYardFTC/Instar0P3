@@ -11,7 +11,6 @@ import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
 import com.sun.source.doctree.StartElementTree;
-
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
@@ -32,9 +31,11 @@ import kotlin.collections.UCollectionsKt;
 public class Limelight extends SubsystemBase {
     private final Limelight3A limelight;
     private LLResult latestResult;
-    public boolean isData = false;
-    public boolean isValid = false;
-    public int currentPipeline = 4;
+    public double ty = 0.0;
+    public double ta = 0.0;
+//    public boolean isData = false;
+//    public boolean isValid = false;
+    public int currentPipeline = 7;
     private double targetSizeCoefficient = 1.677;
 //    public boolean targetAchieved = false;
     public enum Colors {RED, BLUE}
@@ -53,13 +54,10 @@ public class Limelight extends SubsystemBase {
     public Limelight(HardwareMap hwMap, String limelightName) {
         limelight = hwMap.get(Limelight3A.class, limelightName);
         limelight.setPollRateHz(100);
-        start();
-    }
-
-    public void start() {
         limelight.start();
         limelight.pipelineSwitch(currentPipeline);
     }
+
     public void switchPipeline(int num) {
         limelight.pipelineSwitch(num);
         currentPipeline = num;
@@ -72,14 +70,21 @@ public class Limelight extends SubsystemBase {
     }
 
     public void updateIntakeTracker() {
-        if (hasValidTarget()) {
-            double ty = getTy();
-            double ta = getTa();
-            if (ty <= intakeEntryTy || ta >= intakeEntryTa) wasInIntakeZone = true; //insert the relevant enter values for ty and ta for the target zone
-            else if (wasInIntakeZone) {
-                wasInIntakeZone = false; // Target disappeared after entering intake zone -> artifact got into the intake
+        ArrayList<double[]> pythonTargets = getPythonResults();
+        double[] bestTarget = getBestPythonTarget(pythonTargets);
+
+        if (bestTarget != null && bestTarget.length >= 3) {
+            ty = bestTarget[1];
+            ta = bestTarget[2];
+            if (ty <= intakeEntryTy || ta >= intakeEntryTa) {
+                wasInIntakeZone = true;
+            } else if (wasInIntakeZone) {
+                wasInIntakeZone = false;
                 intakenArtifactCount++;
             }
+        } else if (wasInIntakeZone) {
+            wasInIntakeZone = false;
+            intakenArtifactCount++;
         }
     }
     public boolean isInTargetZone(){
@@ -140,6 +145,23 @@ public class Limelight extends SubsystemBase {
         return pythonOutputs;
     }
 
+    public double[] getBestPythonTarget() {
+        return getBestPythonTarget(getPythonResults());
+    }
+
+    public double[] getBestPythonTarget(ArrayList<double[]> pythonTargets) {
+        if (pythonTargets == null || pythonTargets.isEmpty()) return null;
+        double[] best = pythonTargets.get(0);
+        for (double[] target : pythonTargets) {
+            if (target != null && target.length >= 3 && best != null && best.length >= 3) {
+                if (target[2] > best[2]) {
+                    best = target;
+                }
+            }
+        }
+        return best;
+    }
+
     public ArrayList<double[]> detectOppositeColor(Colors color, ArrayList<double[]> pythonOutputs){
         ArrayList<double[]> oppositeTargets = new ArrayList<>();
         switch (color){
@@ -163,7 +185,7 @@ public class Limelight extends SubsystemBase {
 
     public boolean oppositeColorStop(Colors color, ArrayList<double[]> pythonOutputs){
         ArrayList<double[]> oppositeTargets = new ArrayList<>();
-        oppositeTargets = detectOppositeColor(color,pythonOutputs);
+        oppositeTargets = detectOppositeColor(color,pythonOutputs );
         double distanceLimit = 9;
         for (double[] target:oppositeTargets) {
             if (target[2] >= distanceLimit){

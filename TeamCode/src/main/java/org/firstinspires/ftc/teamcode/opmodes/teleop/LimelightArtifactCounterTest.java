@@ -12,10 +12,11 @@ public class LimelightArtifactCounterTest extends CommandOpMode {
         robot.init(this);
 //        robot.drive.setDefaultCommand(robot.drive.followPollenCommand());
 //        robot.intake.enableContiniousliCommand();
-        robot.telemetry.addData("Ta:", robot.limelight.getTa()); //track ty and ta when the artifacts get into the intake
-        robot.telemetry.addData("Ty:", robot.limelight.getTa());
-        robot.telemetry.addData("artifacts intaken:", robot.limelight.getIntakenArtifactCount());
-        robot.telemetry.addData("intargetzone:", robot.limelight.isInTargetZone());
+//        robot.telemetry.addData("Ta:", robot.limelight.ta); //track ty and ta when the artifacts get into the intake
+//        robot.telemetry.addData("Ty:", robot.limelight.ty);
+//        robot.telemetry.addData("artifacts intaken:", robot.limelight.getIntakenArtifactCount());
+//        robot.telemetry.addData("intargetzone:", robot.limelight.isInTargetZone());
+//        robot.telemetry.addData("valid? :", robot.limelight.getLatestResult() != null);
 //        TeleopTemplate.apply(this, false);
     }
 
@@ -26,6 +27,11 @@ public class LimelightArtifactCounterTest extends CommandOpMode {
 //            robot.intake.disableCommand();
 //            telemetry.addLine("transfer is full");
 //        }
+        robot.telemetry.addData("Ta:", robot.limelight.ta); //track ty and ta when the artifacts get into the intake
+        robot.telemetry.addData("Ty:", robot.limelight.ty);
+        robot.telemetry.addData("artifacts intaken:", robot.limelight.getIntakenArtifactCount());
+        robot.telemetry.addData("intargetzone:", robot.limelight.isInTargetZone());
+        robot.telemetry.addData("valid? :", robot.limelight.getLatestResult() != null);
         telemetry.update();
         robot.periodic();
 

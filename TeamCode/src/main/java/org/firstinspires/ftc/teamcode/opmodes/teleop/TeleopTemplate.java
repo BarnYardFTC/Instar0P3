@@ -33,22 +33,22 @@ public class TeleopTemplate {
 //        triggerBind(GamepadKeys.Trigger.LEFT_TRIGGER, "Reverse Transfer & Intake", new ParallelCommandGroup(robot.intake.reverseCommand(), robot.transfer.reverseCommand()),new ParallelCommandGroup(robot.intake.disableCommand(),robot.transfer.disableCommand()));
 //        triggerBind(GamepadKeys.Trigger.RIGHT_TRIGGER, "Intake & Transfer", new ParallelCommandGroup(robot.intake.enableCommand(), robot.transfer.enableCommand()),new ParallelCommandGroup(robot.intake.disableCommand(),robot.transfer.disableCommand()) );
 
-//        triggerBind(GamepadKeys.Trigger.RIGHT_TRIGGER, "Intake", robot.intake.stopIntakeOppALience(robot.limelight.oppositeColorStop(Limelight.Colors.RED, robot.limelight.getPythonResults())),robot.intake.stopIntakeOppALience(robot.limelight.oppositeColorStop(Limelight.Colors.RED, robot.limelight.getPythonResults())));
+        triggerBind(GamepadKeys.Trigger.RIGHT_TRIGGER, "Intake", robot.intake.stopIntakeOppALience(robot.limelight.oppositeColorStop(Limelight.Colors.RED, robot.limelight.getPythonResults())),robot.intake.stopIntakeOppALience(robot.limelight.oppositeColorStop(Limelight.Colors.RED, robot.limelight.getPythonResults())));
 
-        new Trigger(() -> robot.gamepadEx1.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER) > 0.01)
-                .whileActiveOnce(
-                        new ParallelCommandGroup(
-                                robot.transfer.enableWithPowerCommand(() -> robot.gamepadEx1.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER)),
-                                robot.intake.enableWithPowerCommand(() ->   robot.gamepadEx1.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER))
-                        )
-                )
-                .whenInactive(
-                        new ParallelCommandGroup(
-                            robot.transfer.disableCommand(),
-                            robot.intake.disableCommand()
-                        )
-                );
-        binds.add(GamepadKeys.Trigger.RIGHT_TRIGGER.toString() + ": activate intake + transfer");
+//        new Trigger(() -> robot.gamepadEx1.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER) > 0.01)
+//                .whileActiveOnce(
+//                        new ParallelCommandGroup(
+//                                robot.transfer.enableWithPowerCommand(() -> robot.gamepadEx1.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER)),
+//                                robot.intake.enableWithPowerCommand(() ->   robot.gamepadEx1.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER))
+//                        )
+//                )
+//                .whenInactive(
+//                        new ParallelCommandGroup(
+//                            robot.transfer.disableCommand(),
+//                            robot.intake.disableCommand()
+//                        )
+//                );
+//        binds.add(GamepadKeys.Trigger.RIGHT_TRIGGER.toString() + ": activate intake + transfer");
 
         new Trigger(() -> robot.gamepadEx1.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER) > 0.01)
                 .whileActiveOnce(
