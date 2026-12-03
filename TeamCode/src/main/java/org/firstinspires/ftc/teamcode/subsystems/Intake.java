@@ -39,7 +39,8 @@ public class Intake extends SubsystemBase {
     }
 
     public Command stopIntakeOppALience(boolean isDangerous){
-        return new ConditionalCommand(disableCommand(),enableCommand(),() -> isDangerous );
+        if(!isDangerous) return new InstantCommand(() -> intakeMotor.setPower(1));
+        else return new InstantCommand(() -> intakeMotor.setPower(0));
     }
     public Command reverseCommand(){
         return new InstantCommand(() -> intakeMotor.setPower(-1), this);

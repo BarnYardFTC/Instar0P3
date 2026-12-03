@@ -1,7 +1,6 @@
 package org.firstinspires.ftc.teamcode.opmodes.teleop;
 
 
-import android.graphics.Color;
 
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.seattlesolvers.solverslib.command.Command;
@@ -12,8 +11,6 @@ import com.seattlesolvers.solverslib.gamepad.GamepadKeys;
 import com.seattlesolvers.solverslib.photon.PhotonCore;
 
 import org.firstinspires.ftc.teamcode.general.BarnRobot;
-import org.firstinspires.ftc.teamcode.subsystems.Limelight;
-import org.firstinspires.ftc.teamcode.subsystems.Shooter;
 
 import java.util.ArrayList;
 
@@ -21,35 +18,40 @@ public class TeleopTemplate {
     private static final ArrayList<String> binds = new ArrayList<>();
     private static final BarnRobot robot = BarnRobot.getInstance();
     public enum ALLIANCE_COLOR {RED, BLUE}
+    public static boolean isReady = false;
 
 
     public static void apply(OpMode opMode, boolean isFieldCentric, ALLIANCE_COLOR alliance) {
         PhotonCore.enable();
         robot.init(opMode);
         if(isFieldCentric) robot.drive.setDefaultCommand(robot.drive.fieldCentricCommand());
+        robot.backShooter.setTargetRPM(3600);
 //        else robot.drive.setDefaultCommand(robot.drive.followPollenCommand());
 //        robot.limelight.switchPipeline(7);
         // Binds
 //        triggerBind(GamepadKeys.Trigger.LEFT_TRIGGER, "Reverse Transfer & Intake", new ParallelCommandGroup(robot.intake.reverseCommand(), robot.transfer.reverseCommand()),new ParallelCommandGroup(robot.intake.disableCommand(),robot.transfer.disableCommand()));
-        triggerBind(GamepadKeys.Trigger.RIGHT_TRIGGER, "Intake & Transfer", new ParallelCommandGroup(robot.intake.enableCommand(), robot.transfer.enableCommand()),new ParallelCommandGroup(robot.intake.disableCommand(),robot.transfer.disableCommand()) );
+//        triggerBind(GamepadKeys.Trigger.RIGHT_TRIGGER, "Intake & Transfer", new ParallelCommandGroup(robot.intake.enableCommand(), robot.transfer.enableIfReady(() -> robot.backShooter.isReady())),new ParallelCommandGroup(robot.intake.disableCommand(),robot.transfer.disableCommand()) );
 
-//        triggerBind(GamepadKeys.Trigger.RIGHT_TRIGGER, "Intake", robot.intake.stopIntakeOppALience(robot.limelight.oppositeColorStop(Limelight.Colors.RED, robot.limelight.getPythonResults())),robot.intake.stopIntakeOppALience(robot.limelight.oppositeColorStop(Limelight.Colors.RED, robot.limelight.getPythonResults())));
+//        triggerBind(GamepadKeys.Trigger.RIGHT_TRIGGER, "Intake",
+//              robot.intake.stopIntakeOppALience(robot.limelight.isTargetInDangerZone(Limelight.Colors.RED, robot.limelight.getPythonResults())),
+//              robot.intake.stopIntakeOppALience(robot.limelight.isTargetInDangerZone(Limelight.Colors.RED, robot.limelight.getPythonResults()))
+//        );
 
-//        new Trigger(() -> robot.gamepadEx1.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER) > 0.01)
-//                .whileActiveOnce(
-//                        new ParallelCommandGroup(
-//                                robot.transfer.enableWithPowerCommand(() -> robot.gamepadEx1.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER)),
-//                                robot.intake.enableWithPowerCommand(() ->   robot.gamepadEx1.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER))
-//                        )
-//                )
-//                .whenInactive(
-//                        new ParallelCommandGroup(
-//                            robot.transfer.disableCommand(),
-//                            robot.intake.disableCommand()
-//                        )
-//                );
-//        binds.add(GamepadKeys.Trigger.RIGHT_TRIGGER.toString() + ": activate intake + transfer");
+        new Trigger(() -> robot.gamepadEx1.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER) > 0.5)
+                .whileActiveOnce(
+                        new ParallelCommandGroup(
+                                robot.intake.enableCommand(),
+                                robot.transfer.enableIfReady(() -> robot.backShooter.isReady())
+                        )
+                )
+                .whenInactive(
+                        new ParallelCommandGroup(
+                                robot.intake.disableCommand(),
+                                robot.transfer.disableCommand()
+                        )
+                );
 
+        binds.add(GamepadKeys.Trigger.RIGHT_TRIGGER.toString() + ": Intake & Transfer");
         new Trigger(() -> robot.gamepadEx1.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER) > 0.01)
                 .whileActiveOnce(
                         new ParallelCommandGroup(
@@ -136,6 +138,7 @@ public class TeleopTemplate {
 
     public static void periodic(){
         binds.forEach(robot.telemetry::addLine);
+        isReady = robot.backShooter.isReady();
 
         robot.telemetry.addData("Robot speed: ", robot.drive.speedModifier);
         robot.telemetry.addLine("________ SHOOTER ________");
@@ -151,6 +154,8 @@ public class TeleopTemplate {
         robot.telemetry.addData("Front gate position: ", robot.frontGate.getGatePosition());
         robot.telemetry.addData("Back gate position: ", robot.backGate.getGatePosition());
 
+//        robot.telemetry.addLine("________ LIMELIGHT ________");
+//        robot.telemetry.addData("isDanger?: ", robot.limelight.isTargetInDangerZone(Limelight.Colors.RED, robot.limelight.getPythonResults()));
         robot.periodic();
     }
 

@@ -17,6 +17,10 @@ import org.firstinspires.ftc.teamcode.subsystems.Shooter;
 import org.firstinspires.ftc.teamcode.subsystems.Transfer;
 import org.firstinspires.ftc.teamcode.subsystems.Turret;
 
+import com.bylazar.telemetry.JoinedTelemetry;
+import com.bylazar.telemetry.PanelsTelemetry;
+
+
 public class BarnRobot {
     private static BarnRobot instance;
     public Telemetry telemetry;
@@ -29,8 +33,8 @@ public class BarnRobot {
     public Gate backGate;
     public final double FRONT_OPEN_POS = 0.7;
     public final double FRONT_CLOSE_POS = 0.27;
-    public final double BACK_OPEN_POS = 0.70;
-    public final double BACK_CLOSE_POS = 0.60;
+    public final double BACK_OPEN_POS = 0.60;
+    public final double BACK_CLOSE_POS = 0.35;
     public Shooter frontShooter;
     public Shooter backShooter;
     public Turret frontTurret;
@@ -74,7 +78,7 @@ public class BarnRobot {
 
     public void init(OpMode opMode) {
         gamepadEx1 = new GamepadEx(opMode.gamepad1);
-        telemetry = opMode.telemetry;
+        telemetry = new JoinedTelemetry(opMode.telemetry, PanelsTelemetry.INSTANCE.getFtcTelemetry());
 
         pinpoint = new Pinpoint(opMode.hardwareMap, Hardware.PINPOINT.key);
         limelight = new Limelight(opMode.hardwareMap, Hardware.LIMELIGHT.key);

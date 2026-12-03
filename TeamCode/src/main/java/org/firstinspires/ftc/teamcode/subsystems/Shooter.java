@@ -17,10 +17,10 @@ public class Shooter extends SubsystemBase {
     private static final double TICKS_PER_REVOLUTION = 28;
     private static final double DELTA_TIME = 20;
 
-    public static double p = 90.0, i = 0.0, d = 0.0, f = 14.0;
+    public static double p = 120.0, i = 0.0, d = 0.0, f = 14.0;
     private double lastP = p, lastI = i, lastD = d, lastF = f;
 
-    public static int CLOSE_RPM = 2800, MID_RPM = 2900, FAR_RPM = 3000;
+    public static int CLOSE_RPM = 3400, MID_RPM = 3600, FAR_RPM = 3800;
 
     private DcMotorEx shooterMotor;
 

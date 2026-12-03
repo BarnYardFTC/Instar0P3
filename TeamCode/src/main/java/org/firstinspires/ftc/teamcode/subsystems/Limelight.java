@@ -111,9 +111,9 @@ public class Limelight extends SubsystemBase {
     }
 
     /**
-     * 0 - x offset from center of screen to center of target
-     * 1 - y offset from center of screen to center of target
-     * 2 - area in percentage of detected target
+     * 0 - x offset from center of screen to center of target(pixels)
+     * 1 - y offset from center of screen to center of target(pixels)
+     * 2 - area in percentage of detected target(percents)
      * 3 - color ID (1 - yellow, 2 - blue, 3 - red)
      *
      * @return array of this 4 numbers for every target on the screen
@@ -170,10 +170,10 @@ public class Limelight extends SubsystemBase {
         return oppositeTargets;
     }
 
-    public boolean oppositeColorStop(Colors color, ArrayList<double[]> pythonOutputs){
+    public boolean isTargetInDangerZone(Colors color, ArrayList<double[]> pythonOutputs){
         ArrayList<double[]> oppositeTargets = new ArrayList<>();
         oppositeTargets = detectOppositeColor(color,pythonOutputs );
-        double distanceLimit = 9;
+        double distanceLimit = 8; //it was 9
         for (double[] target:oppositeTargets) {
             if (target[2] >= distanceLimit){
                 return true;
