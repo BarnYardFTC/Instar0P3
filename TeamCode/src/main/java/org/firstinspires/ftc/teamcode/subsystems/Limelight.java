@@ -1,37 +1,16 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
-import android.graphics.Color;
-import android.sax.StartElementListener;
-
-import com.pedropathing.api.PoseFactory;
-import com.pedropathing.math.Pose;
 import com.qualcomm.hardware.limelightvision.LLResult;
-import com.qualcomm.hardware.limelightvision.LLResultTypes;
 import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
-import com.sun.source.doctree.StartElementTree;
-import org.firstinspires.ftc.robotcore.external.Telemetry;
-import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
-import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
-import org.firstinspires.ftc.robotcore.external.navigation.Pose3D;
-import org.firstinspires.ftc.robotcore.external.navigation.Position;
-import org.firstinspires.ftc.robotcore.external.navigation.YawPitchRollAngles;
-import org.firstinspires.ftc.teamcode.general.BarnRobot;
-import org.opencv.core.Mat;
 
-import java.io.ByteArrayInputStream;
-import java.sql.Array;
 import java.util.ArrayList;
-import java.util.List;
-import java.util.logging.LoggingPermission;
-
-import kotlin.collections.UCollectionsKt;
 
 public class Limelight extends SubsystemBase {
     private final Limelight3A limelight;
     private LLResult latestResult;
-    public double ty = 0.0;
+    public double tx = 0.0;
     public double ta = 0.0;
 //    public boolean isData = false;
 //    public boolean isValid = false;
@@ -43,14 +22,20 @@ public class Limelight extends SubsystemBase {
     // Intake tracking state & thresholds
     private int intakenArtifactCount = 0;
     private boolean wasInIntakeZone = false;
-    //get ta and tx of the target area
+    // Entry thresholds for yellow vs red/blue artifacts due to size differences
+    public double yellowIntakeEntryTx = 200;
+    public double yellowIntakeEntryTa = 9.0;
+    public double colorArtifactIntakeEntryTx = 200.0;
+    public double colorArtifactIntakeEntryTa = 9.0;
+
+    // Fallback default thresholds
     public double intakeEntryTy = -8.0;
     public double intakeEntryTa = 8.0;
 
     ArrayList<double[]> pythonOutputs = new ArrayList<>();
     double[] pythonOutput;
 
-    private List<LLResultTypes.ColorResult> colorResults;
+//    private List<LLResultTypes.ColorResult> colorResults;
     public Limelight(HardwareMap hwMap, String limelightName) {
         limelight = hwMap.get(Limelight3A.class, limelightName);
         limelight.setPollRateHz(100);
@@ -74,9 +59,12 @@ public class Limelight extends SubsystemBase {
         double[] bestTarget = getBestPythonTarget(pythonTargets);
 
         if (bestTarget != null && bestTarget.length >= 3) {
-            ty = bestTarget[1];
-            ta = bestTarget[2];
-            if (ty <= intakeEntryTy || ta >= intakeEntryTa) {
+            tx = Math.abs(bestTarget[0]);
+            ta = Math.abs(bestTarget[2]);
+            int colorId = bestTarget.length >= 4 ? (int) Math.round(bestTarget[3]) : 1;
+            double entryTy = colorId==2 || colorId==3 ? colorArtifactIntakeEntryTx : yellowIntakeEntryTx;
+            double entryTa = colorId==2 || colorId==3 ? colorArtifactIntakeEntryTa : yellowIntakeEntryTa;
+            if (tx <= entryTy || ta >= entryTa) {
                 wasInIntakeZone = true;
             } else if (wasInIntakeZone) {
                 wasInIntakeZone = false;
