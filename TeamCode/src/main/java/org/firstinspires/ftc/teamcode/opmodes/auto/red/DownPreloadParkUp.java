@@ -23,7 +23,7 @@ public class DownPreloadParkUp extends CommandOpMode {
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
-    private final Pose start = poseFactory.of(62.0822, 9.4311, 90);
+    private final Pose start = poseFactory.of(62.0822, 9.4311, 180);
     private final Pose point1 = poseFactory.of(55.0079, 125.4001, 180);
     private final Pose point1Control1 = poseFactory.of(-82, 10, 0);
     private final Pose point1Control2 = poseFactory.of(110.5525, -3, 0);
@@ -47,8 +47,6 @@ public class DownPreloadParkUp extends CommandOpMode {
         follower = Constants.create(hardwareMap);
         follower.setPose(start);
 
-        schedule(robot.backShooter.setCustomRPMCommand(4900));
-        schedule(robot.backGate.openCommand());
         schedule(autoRoutine());
     }
 
