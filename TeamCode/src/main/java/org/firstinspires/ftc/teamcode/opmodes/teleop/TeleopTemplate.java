@@ -27,13 +27,13 @@ public class TeleopTemplate {
         PhotonCore.enable();
         robot.init(opMode);
         if(isFieldCentric) robot.drive.setDefaultCommand(robot.drive.fieldCentricCommand());
-        else robot.drive.setDefaultCommand(robot.drive.followPollenCommand());
-        robot.limelight.switchPipeline(7);
+//        else robot.drive.setDefaultCommand(robot.drive.followPollenCommand());
+//        robot.limelight.switchPipeline(7);
         // Binds
 //        triggerBind(GamepadKeys.Trigger.LEFT_TRIGGER, "Reverse Transfer & Intake", new ParallelCommandGroup(robot.intake.reverseCommand(), robot.transfer.reverseCommand()),new ParallelCommandGroup(robot.intake.disableCommand(),robot.transfer.disableCommand()));
-//        triggerBind(GamepadKeys.Trigger.RIGHT_TRIGGER, "Intake & Transfer", new ParallelCommandGroup(robot.intake.enableCommand(), robot.transfer.enableCommand()),new ParallelCommandGroup(robot.intake.disableCommand(),robot.transfer.disableCommand()) );
+        triggerBind(GamepadKeys.Trigger.RIGHT_TRIGGER, "Intake & Transfer", new ParallelCommandGroup(robot.intake.enableCommand(), robot.transfer.enableCommand()),new ParallelCommandGroup(robot.intake.disableCommand(),robot.transfer.disableCommand()) );
 
-        triggerBind(GamepadKeys.Trigger.RIGHT_TRIGGER, "Intake", robot.intake.stopIntakeOppALience(robot.limelight.oppositeColorStop(Limelight.Colors.RED, robot.limelight.getPythonResults())),robot.intake.stopIntakeOppALience(robot.limelight.oppositeColorStop(Limelight.Colors.RED, robot.limelight.getPythonResults())));
+//        triggerBind(GamepadKeys.Trigger.RIGHT_TRIGGER, "Intake", robot.intake.stopIntakeOppALience(robot.limelight.oppositeColorStop(Limelight.Colors.RED, robot.limelight.getPythonResults())),robot.intake.stopIntakeOppALience(robot.limelight.oppositeColorStop(Limelight.Colors.RED, robot.limelight.getPythonResults())));
 
 //        new Trigger(() -> robot.gamepadEx1.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER) > 0.01)
 //                .whileActiveOnce(

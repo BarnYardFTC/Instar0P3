@@ -15,9 +15,10 @@ import org.firstinspires.ftc.teamcode.opmodes.teleop.TeleopTemplate;
 @Configurable
 public class Shooter extends SubsystemBase {
     private static final double TICKS_PER_REVOLUTION = 28;
-    private static final double DELTA_TIME = 100;
+    private static final double DELTA_TIME = 20;
 
-    public static double kV = 0, kS = 0, kP = 0;
+    public static double p = 90.0, i = 0.0, d = 0.0, f = 14.0;
+    private double lastP = p, lastI = i, lastD = d, lastF = f;
 
     public static int CLOSE_RPM = 2800, MID_RPM = 2900, FAR_RPM = 3000;
 
@@ -26,7 +27,7 @@ public class Shooter extends SubsystemBase {
     private double lastTime;
     private int lastPosition;
     private double rpm = 0;
-    public static double tgtRpm = 0;
+    public static double tgtRpm = 0; // delete static when done testing!!!!!!!!!!!!!!!!!!
 
     public enum ShooterMode {POLLEN, NECTAR}
 
@@ -65,37 +66,26 @@ public class Shooter extends SubsystemBase {
         shooterMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
         shooterMotor.setDirection(DcMotorSimple.Direction.FORWARD);
         shooterMotor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-        shooterMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        shooterMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
         lastTime = System.currentTimeMillis();
         lastPosition = shooterMotor.getCurrentPosition();
+        shooterMotor.setVelocityPIDFCoefficients(p, i, d, f);
         this.shooterMode = shooterMode;
     }
 
     @Override
     public void periodic() {
+        if (p != lastP || i != lastI || d != lastD || f != lastF) {
+            shooterMotor.setVelocityPIDFCoefficients(p, i, d, f);
+            lastP = p; lastI = i; lastD = d; lastF = f;
+        }
         updateRPM();
         updateMotorPower();
     }
 
-    public void setMotorPower(double power) {
-        shooterMotor.setPower(power);
-    }
-
     public void updateRPM() {
-        //Function isnt working without encoder
-        int currentPosition = shooterMotor.getCurrentPosition();
-        double currentTime = System.currentTimeMillis();
-
-        double deltaTime = currentTime - lastTime;
-        int deltaPosition = currentPosition - lastPosition;
-
-        if (deltaTime >= DELTA_TIME) {
-            this.rpm = (deltaPosition * 60.0 * 1000.0) / (TICKS_PER_REVOLUTION * deltaTime);
-
-            lastPosition = currentPosition;
-            lastTime = currentTime;
-        }
+        this.rpm = (shooterMotor.getVelocity() * 60.0) / TICKS_PER_REVOLUTION;
     }
 
     public double getRPM() {
@@ -108,17 +98,12 @@ public class Shooter extends SubsystemBase {
 
     private void updateMotorPower() {
         if (tgtRpm <= 0) {
-            setMotorPower(0);
+            shooterMotor.setVelocity(0);
             return;
         }
 
-        double feedForward = kV * tgtRpm + kS;
-
-        //Requires an encoder on shooter motor
-        double error = tgtRpm - getRPM();
-        double feedback = error * kP;
-
-        setMotorPower(feedback + feedForward);
+        double targetTicksPerSec = (tgtRpm * TICKS_PER_REVOLUTION) / 60.0;
+        shooterMotor.setVelocity(targetTicksPerSec);
     }
 
     /**

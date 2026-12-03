@@ -86,7 +86,6 @@ public class Limelight extends SubsystemBase {
         intakenArtifactCount = 0;
         wasInIntakeZone = false;
     }
-
     public LLResult getLatestResult() {
         return latestResult;
     }
