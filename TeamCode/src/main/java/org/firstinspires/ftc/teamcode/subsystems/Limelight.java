@@ -1,86 +1,104 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
-import android.sax.StartElementListener;
-
-import com.pedropathing.api.PoseFactory;
-import com.pedropathing.math.Pose;
 import com.qualcomm.hardware.limelightvision.LLResult;
-import com.qualcomm.hardware.limelightvision.LLResultTypes;
 import com.qualcomm.hardware.limelightvision.Limelight3A;
+import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
-import com.sun.source.doctree.StartElementTree;
 
-import org.firstinspires.ftc.robotcore.external.Telemetry;
-import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
-import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
-import org.firstinspires.ftc.robotcore.external.navigation.Pose3D;
-import org.firstinspires.ftc.robotcore.external.navigation.Position;
-import org.firstinspires.ftc.robotcore.external.navigation.YawPitchRollAngles;
-import org.firstinspires.ftc.teamcode.general.BarnRobot;
-import org.opencv.core.Mat;
-
-import java.io.ByteArrayInputStream;
-import java.util.List;
-
-import kotlin.collections.UCollectionsKt;
+import java.util.ArrayList;
+import java.util.HashSet;
 
 public class Limelight extends SubsystemBase {
     private final Limelight3A limelight;
     private LLResult latestResult;
-    public boolean isData = false;
-    public boolean isValid = false;
-    public int currentPipeline = 1;
+    public double tx = 0.0;
+    public double ta = 0.0;
+    public double targetId = -1;
+//    public boolean isData = false;
+//    public boolean isValid = false;
+    public int currentPipeline = 7;
     private double targetSizeCoefficient = 1.677;
-    private boolean targetAchieved;
+//    public boolean targetAchieved = false;
+    public enum Colors {RED, BLUE}
 
-    private List<LLResultTypes.ColorResult> colorResults;
-    public Limelight() {
-        limelight = BarnRobot.getInstance().hardware.limelight;
+    // Intake tracking state & thresholds
+    private int intakenArtifactCount = 0;
+    private boolean wasInIntakeZone = false;
+    // Entry thresholds for yellow vs red/blue artifacts due to size differences
+    public double yellowIntakeEntryTx = 200;
+    public double yellowIntakeEntryTa = 9.0;
+    public double colorArtifactIntakeEntryTx = 200.0;
+    public double colorArtifactIntakeEntryTa = 9.0;
+
+    // Fallback default thresholds
+    public double intakeEntryTy = -8.0;
+    public double intakeEntryTa = 8.0;
+
+    private double[] pythonOutput;
+    private final ArrayList<double[]> numberedPythonOutputs = new ArrayList<>();
+    private final HashSet<Double> countedTargetIds = new HashSet<>();
+    private double intakeZoneTargetId = -1;
+    private double pythonOutputId = 0;
+
+
+//    private List<LLResultTypes.ColorResult> colorResults;
+    public Limelight(HardwareMap hwMap, String limelightName) {
+        limelight = hwMap.get(Limelight3A.class, limelightName);
         limelight.setPollRateHz(100);
-        start();
-    }
-
-    public void start() {
         limelight.start();
         limelight.pipelineSwitch(currentPipeline);
     }
+
     public void switchPipeline(int num) {
         limelight.pipelineSwitch(num);
         currentPipeline = num;
     }
-    public void setBestTargetPipeline(){
-//        results[currentPipeline - 1] = limelight.getLatestResult();
-
-        LLResult pipeline1;
-        LLResult pipeline2;
-
-        pipeline1 = limelight.getLatestResult();
-        switchPipeline((currentPipeline == 1) ? 2 : 1);
-        pipeline2 = limelight.getLatestResult();
-
-        if (pipeline1 != null && pipeline2 != null){
-            if (pipeline1.getTa() * targetSizeCoefficient >= pipeline2.getTa()) switchPipeline(1);
-            else switchPipeline(2);
-        }
-        else {
-            if (pipeline1!=null) switchPipeline(1);
-            else if (pipeline2!=null) switchPipeline(2);
-        }
-        targetAchieved = false;
-    }
-
-    //
 
     public void update() {
-        if (!targetAchieved){
-            latestResult = limelight.getLatestResult();
-            if (latestResult.isValid() && latestResult != null){
-                colorResults = latestResult.getColorResults();
-            }
-        }
-        else setBestTargetPipeline();
+//        if (!targetAchieved)
+        latestResult = limelight.getLatestResult();
+        updatePythonTargets();
+        updateIntakeTracker();
     }
 
+    public void updateIntakeTracker() {
+        ArrayList<double[]> pythonTargets = getPythonResults();
+        double[] bestTarget = getBestPythonTarget(pythonTargets);
+
+        if (bestTarget != null && bestTarget.length >= 3) {
+            tx = Math.abs(bestTarget[0]);
+            ta = Math.abs(bestTarget[2]);
+            targetId = bestTarget[4];
+            int colorId = bestTarget.length >= 4 ? (int) Math.round(bestTarget[3]) : 1;
+            double entryTy = colorId==2 || colorId==3 ? colorArtifactIntakeEntryTx : yellowIntakeEntryTx;
+            double entryTa = colorId==2 || colorId==3 ? colorArtifactIntakeEntryTa : yellowIntakeEntryTa;
+            if ((tx <= entryTy || ta >= entryTa) && !countedTargetIds.contains(targetId)) {
+                wasInIntakeZone = true;
+                intakeZoneTargetId = targetId;
+            } else if (wasInIntakeZone) {
+                wasInIntakeZone = false;
+                intakenArtifactCount++;
+                countedTargetIds.add(intakeZoneTargetId);
+                intakeZoneTargetId = -1;
+            }
+        } else if (wasInIntakeZone) {
+            wasInIntakeZone = false;
+            intakenArtifactCount++;
+            countedTargetIds.add(intakeZoneTargetId);
+            intakeZoneTargetId = -1;
+        }
+    }
+    public boolean isInTargetZone(){
+        return wasInIntakeZone;
+    }
+    public int getIntakenArtifactCount() {
+        return intakenArtifactCount;
+    }
+
+    public void resetIntakenArtifactCount() {
+        intakenArtifactCount = 0;
+        wasInIntakeZone = false;
+    }
     public LLResult getLatestResult() {
         return latestResult;
     }
@@ -100,58 +118,113 @@ public class Limelight extends SubsystemBase {
         return hasValidTarget() ? latestResult.getTa() : 0.0;
     }
 
-    public Pose3D getBotposeMT2() {
-        return hasValidTarget() ? latestResult.getBotpose_MT2() : null;
-    }
-
-    public void updateRobotOrientation(double yawDegrees) {
-        limelight.updateRobotOrientation(yawDegrees);
-    }
 
     public Limelight3A get() {
         return limelight;
     }
 
-    LLResultTypes.ColorResult target_D;
-    LLResultTypes.ColorResult target_S;
-    double targetDistance = -1;
-    public double getDistance() {
-        if (hasValidTarget() && colorResults != null && !colorResults.isEmpty()) {
-            target_D = colorResults.get(0);
-            for (LLResultTypes.ColorResult fr : colorResults) {
-                if (fr.getTargetArea() > target_D.getTargetArea()) {
-                    target_D = fr;
+    private void updatePythonTargets() {
+        ArrayList<double[]> previousOutputs = new ArrayList<>(numberedPythonOutputs);
+        numberedPythonOutputs.clear();
+
+        if (latestResult == null) {
+            return;
+        }
+
+        pythonOutput = latestResult.getPythonOutput();
+        if (pythonOutput == null || pythonOutput.length < 4) {
+            return;
+        }
+
+        for (int i = 0; i + 3 < pythonOutput.length; i += 4) {
+            double tx = pythonOutput[i];
+            double ty = pythonOutput[i+1];
+            double ta = pythonOutput[i+2];
+            double colorId = pythonOutput[i+3];
+
+            double matchId = -1;
+
+            for (double[] outputs : previousOutputs) {
+                if (outputs[3] == colorId && Math.abs(outputs[0] - tx) <= 50 && Math.abs(outputs[1] - ty) <= 50) {
+                    matchId = outputs[4];
+                    break;
                 }
             }
-            targetDistance = target_D.getTargetPoseCameraSpace().getPosition().z;
 
-        }else BarnRobot.getInstance().telemetry.addLine("No valid targets");
-        return targetDistance;
+            if (matchId != -1) {
+                numberedPythonOutputs.add(new double[]{tx, ty, ta, colorId, matchId});
+            } else {
+                numberedPythonOutputs.add(new double[]{tx, ty, ta, colorId, pythonOutputId++});
+            }
+        }
     }
 
-    //Gets target(pollen) position relying on robot position = 0,0,0
+    /**
+     * 0 - x offset from center of screen to center of target(pixels)
+     * 1 - y offset from center of screen to center of target(pixels)
+     * 2 - area in percentage of detected target(percents)
+     * 3 - color ID (1 - yellow, 2 - blue, 3 - red)
+     * 4 - tracked object ID (for each new/different target)
+     *
+     * @return array of these 5 numbers for every target on the screen
+     * PIPELINE WILL WORK ONLY WITH FULL LIGHT ON
+     */
+    public ArrayList<double[]> getPythonResults() {
+        return new ArrayList<>(numberedPythonOutputs);
+    }
 
-    LLResultTypes.ColorResult target2;
-    Pose3D targetPose = new Pose3D(new Position(DistanceUnit.INCH, 0, 0, 0, 0), new YawPitchRollAngles(AngleUnit.DEGREES, 0, 0, 0, 0));
-    public Pose3D getTargetRobotSpace() {
-        if (hasValidTarget() && colorResults != null && !colorResults.isEmpty()) {
-            isValid = true;
-            target_S = colorResults.get(0);
-            for(LLResultTypes.ColorResult cl : colorResults){
-                if (cl.getTargetPoseCameraSpace().getPosition().z < target_S.getTargetPoseCameraSpace().getPosition().z){
-                    target_S = cl;
+    public double[] getBestPythonTarget() {
+        return getBestPythonTarget(getPythonResults());
+    }
+
+    public double[] getBestPythonTarget(ArrayList<double[]> pythonTargets) {
+        if (pythonTargets == null || pythonTargets.isEmpty()) return null;
+        double[] best = pythonTargets.get(0);
+        for (double[] target : pythonTargets) {
+            if (target != null && target.length >= 3 && best != null && best.length >= 3) {
+                if (target[2] > best[2]) {
+                    best = target;
                 }
             }
-            targetPose = target_S.getTargetPoseCameraSpace();
-        }else isValid = false;
-
-        return targetPose;
+        }
+        return best;
     }
 
-    //For future builder of collecting paths for auto
-//    private void targetFinder(){
-//        BarnRobot.getInstance().drive.targetsHashSet.add(new Pose(getTargetRobotSpace().getPosition().x,getTargetRobotSpace().getPosition().y, getTargetRobotSpace().getOrientation().getYaw()));
-//    }
+    public ArrayList<double[]> detectOppositeColor(Colors color, ArrayList<double[]> pythonOutputs){
+        ArrayList<double[]> oppositeTargets = new ArrayList<>();
+        switch (color){
+            case BLUE:
+                for (double[] target : pythonOutputs) {
+                    if (target[3] == 3){
+                        oppositeTargets.add(target);
+                    }
+                }
+                break;
+            case RED:
+                for (double[] target : pythonOutputs) {
+                    if (target[3] == 2){
+                        oppositeTargets.add(target);
+                    }
+                }
+                break;
+        }
+        return oppositeTargets;
+    }
+
+    public boolean isTargetInDangerZone(Colors color, ArrayList<double[]> pythonOutputs){
+        ArrayList<double[]> oppositeTargets = new ArrayList<>();
+        oppositeTargets = detectOppositeColor(color,pythonOutputs );
+        double distanceLimit = 8; //it was 9
+        for (double[] target:oppositeTargets) {
+            if (target[2] >= distanceLimit){
+                return true;
+            }
+        }
+        return false;
+    }
+
+
+
 
     @Override
     public void periodic() {

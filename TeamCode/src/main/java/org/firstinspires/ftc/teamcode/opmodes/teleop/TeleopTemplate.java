@@ -1,9 +1,11 @@
 package org.firstinspires.ftc.teamcode.opmodes.teleop;
 
 
-import com.pedropathing.math.Pose;
+
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.seattlesolvers.solverslib.command.Command;
+import com.seattlesolvers.solverslib.command.ConditionalCommand;
+import com.seattlesolvers.solverslib.command.ParallelCommandGroup;
 import com.seattlesolvers.solverslib.command.button.Trigger;
 import com.seattlesolvers.solverslib.gamepad.GamepadKeys;
 import com.seattlesolvers.solverslib.photon.PhotonCore;
@@ -13,22 +15,86 @@ import org.firstinspires.ftc.teamcode.general.BarnRobot;
 import java.util.ArrayList;
 
 public class TeleopTemplate {
-
-    private static ArrayList<String> binds = new ArrayList<>();
+    private static final ArrayList<String> binds = new ArrayList<>();
     private static final BarnRobot robot = BarnRobot.getInstance();
+    public enum ALLIANCE_COLOR {RED, BLUE}
+    public static boolean isReady = false;
 
-    public static void apply(OpMode opMode) {
+
+    public static void apply(OpMode opMode, boolean isFieldCentric, ALLIANCE_COLOR alliance) {
         PhotonCore.enable();
         robot.init(opMode);
-//        robot.shooter.setDefaultCommand(robot.shooter.operateShooterDependsOnDist());
-        robot.drive.setDefaultCommand(robot.drive.fieldCentricCommand());
+        if(isFieldCentric) robot.drive.setDefaultCommand(robot.drive.fieldCentricCommand());
+        robot.backShooter.setTargetRPM(3600);
+//        else robot.drive.setDefaultCommand(robot.drive.followPollenCommand());
+//        robot.limelight.switchPipeline(7);
         // Binds
-        toggleBind(GamepadKeys.Button.B, "Change speed", robot.drive.setSlowModeCommand(),  robot.drive.setFastModeCommand());
-        toggleBind(GamepadKeys.Button.A, "Transfer", robot.transfer.setPassCommand(), robot.transfer.setCollectCommand());
-        toggleBind(GamepadKeys.Button.Y, "Shooter", robot.shooter.turnOff(), robot.shooter.operateShooterDependsOnDist());
-        toggleBind(GamepadKeys.Button.X, "Intake", robot.intake.disableCommand(), robot.intake.enableCommand());
-        //toggleBind(GamepadKeys.Button.DPAD_DOWN, "Go to", robot.drive.goToCommand(new Pose(47, 47, 90)), robot.drive.goToCommand(new Pose(47, 47, 90)));
-        //toggleBind(GamepadKeys.Button.DPAD_UP, "Turn to", robot.drive.turnToGoal(), robot.drive.turnToGoal());
+//        triggerBind(GamepadKeys.Trigger.LEFT_TRIGGER, "Reverse Transfer & Intake", new ParallelCommandGroup(robot.intake.reverseCommand(), robot.transfer.reverseCommand()),new ParallelCommandGroup(robot.intake.disableCommand(),robot.transfer.disableCommand()));
+//        triggerBind(GamepadKeys.Trigger.RIGHT_TRIGGER, "Intake & Transfer", new ParallelCommandGroup(robot.intake.enableCommand(), robot.transfer.enableIfReady(() -> robot.backShooter.isReady())),new ParallelCommandGroup(robot.intake.disableCommand(),robot.transfer.disableCommand()) );
+
+//        triggerBind(GamepadKeys.Trigger.RIGHT_TRIGGER, "Intake",
+//              robot.intake.stopIntakeOppALience(robot.limelight.isTargetInDangerZone(Limelight.Colors.RED, robot.limelight.getPythonResults())),
+//              robot.intake.stopIntakeOppALience(robot.limelight.isTargetInDangerZone(Limelight.Colors.RED, robot.limelight.getPythonResults()))
+//        );
+
+        new Trigger(() -> robot.gamepadEx1.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER) > 0.5)
+                .whileActiveOnce(
+                        new ParallelCommandGroup(
+                                robot.intake.enableCommand(),
+                                robot.transfer.enableIfReady(() -> robot.backShooter.isReady())
+                        )
+                )
+                .whenInactive(
+                        new ParallelCommandGroup(
+                                robot.intake.disableCommand(),
+                                robot.transfer.disableCommand()
+                        )
+                );
+
+        binds.add(GamepadKeys.Trigger.RIGHT_TRIGGER.toString() + ": Intake & Transfer");
+        new Trigger(() -> robot.gamepadEx1.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER) > 0.01)
+                .whileActiveOnce(
+                        new ParallelCommandGroup(
+                                robot.transfer.enableWithPowerCommand(() -> -robot.gamepadEx1.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER)),
+                                robot.intake.enableWithPowerCommand(() -> -robot.gamepadEx1.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER))
+                        )
+                )
+                .whenInactive(
+                        new ParallelCommandGroup(
+                                robot.transfer.disableCommand(),
+                                robot.intake.disableCommand()
+                        )
+                );
+        binds.add(GamepadKeys.Trigger.LEFT_TRIGGER.toString() + ": activate reversed intake + transfer");
+
+        holdBind(GamepadKeys.Button.LEFT_STICK_BUTTON, "Change speed", robot.drive.setSlowModeCommand(), robot.drive.setFastModeCommand());
+
+        keyBind(GamepadKeys.Button.DPAD_UP, "frontGate open", robot.frontGate.openCommand());
+        keyBind(GamepadKeys.Button.DPAD_DOWN, "frontGate close", robot.frontGate.closeCommand());
+
+        keyBind(GamepadKeys.Button.DPAD_LEFT, "backGate open", robot.backGate.openCommand());
+        keyBind(GamepadKeys.Button.DPAD_RIGHT, "backGate close", robot.backGate.closeCommand());
+
+        keyBind(GamepadKeys.Button.A, "Shooter speed: Low",
+//                robot.backShooter.setCustomRPMCommand(Shooter.CLOSE_RPM)
+                robot.backShooter.adjustRPM(-50)
+        );
+        keyBind(GamepadKeys.Button.B, "Shooter speed: Mid",
+//                robot.backShooter.setCustomRPMCommand(Shooter.MID_RPM)
+                robot.backShooter.adjustRPM(50)
+        );
+//        keyBind(GamepadKeys.Button.Y, "Shooter speed: Fast",
+//                robot.backShooter.setCustomRPMCommand(Shooter.FAR_RPM)
+//        );
+//        keyBind(GamepadKeys.Button.X, "Stop Shooter",
+//                robot.backShooter.setCustomRPMCommand(0)
+//        );
+//        keyBind(GamepadKeys.Button.RIGHT_BUMPER, "Turn Turret Right",
+//                new ParallelCommandGroup(robot.backTurret.adjustAngleCommand(10))
+//        );
+//        keyBind(GamepadKeys.Button.LEFT_BUMPER, "Turn Turret Left",
+//            new ParallelCommandGroup(robot.backTurret.adjustAngleCommand(-10))
+//        );
     }
 
     public static void toggleBind(GamepadKeys.Button button, String description, Command command1, Command command2) {
@@ -40,7 +106,24 @@ public class TeleopTemplate {
         binds.add(button.toString() + ": " + description);
     }
 
+    public static void keyBind(GamepadKeys.Button button, String description, Command command1) {
+        robot.gamepadEx1.getGamepadButton(button)
+                .whenPressed(
+                        command1
+                );
+        binds.add(button.toString() + ": " + description);
+    }
 
+    public static void holdBind(GamepadKeys.Button button, String description, Command command1, Command command2) {
+        robot.gamepadEx1.getGamepadButton(button)
+                .whenHeld(
+                        command1
+                )
+                .whenReleased(
+                        command2
+                );
+        binds.add(button.toString() + ": " + description);
+    }
 
     public static void triggerBind(GamepadKeys.Trigger trigger, String description, Command command, Command offCommand) {
         new Trigger(() -> robot.gamepadEx1.getTrigger(trigger) > 0.5)
@@ -55,19 +138,24 @@ public class TeleopTemplate {
 
     public static void periodic(){
         binds.forEach(robot.telemetry::addLine);
-        robot.telemetry.addData("TX", robot.limelight.getTx());
-        robot.telemetry.addData("TY", robot.limelight.getTy());
-        robot.telemetry.addData("TA", robot.limelight.getTa());
+        isReady = robot.backShooter.isReady();
 
-        robot.telemetry.addData("Robot's following:", (robot.limelight.currentPipeline == 1) ? "pollen" : "red nectars");
+        robot.telemetry.addData("Robot speed: ", robot.drive.speedModifier);
+        robot.telemetry.addLine("________ SHOOTER ________");
+//        robot.telemetry.addData("Front shooter speed: ", robot.frontShooter.getRPM());
+        robot.telemetry.addData("Back shooter speed: ", robot.backShooter.getRPM());
+        robot.telemetry.addData("Is back Shooter ready? ", robot.backShooter.isReady());
 
+        robot.telemetry.addLine("________ TURRET ________");
+//        robot.telemetry.addData("Front turret angle: ", robot.frontTurret.getAngle());
+//        robot.telemetry.addData("Back turret angle: ", robot.backTurret.getAngle());
 
-        robot.telemetry.addData("Target Robot Space:", robot.limelight.getTargetRobotSpace());
-//        robot.telemetry.addData("Is data: ", robot.limelight.isData);
-//        robot.telemetry.addData("Is valid: ", robot.limelight.isValid);
+        robot.telemetry.addLine("________ GATE ________");
+        robot.telemetry.addData("Front gate position: ", robot.frontGate.getGatePosition());
+        robot.telemetry.addData("Back gate position: ", robot.backGate.getGatePosition());
 
-//        robot.telemetry.addData("Target Distance:", BarnRobot.getInstance().limelight.getDistance());
-//        robot.telemetry.addData("targetToField",robot.drive.targetToField(robot.drive.follower.pose(), robot.limelight.getTargetRobotSpace()));
+//        robot.telemetry.addLine("________ LIMELIGHT ________");
+//        robot.telemetry.addData("isDanger?: ", robot.limelight.isTargetInDangerZone(Limelight.Colors.RED, robot.limelight.getPythonResults()));
         robot.periodic();
     }
 
@@ -75,7 +163,3 @@ public class TeleopTemplate {
         binds.clear();
     }
 }
-
-
-
-

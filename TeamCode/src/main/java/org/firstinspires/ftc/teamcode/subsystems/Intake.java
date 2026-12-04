@@ -2,28 +2,47 @@ package org.firstinspires.ftc.teamcode.subsystems;
 
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
+import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.seattlesolvers.solverslib.command.Command;
+import com.seattlesolvers.solverslib.command.ConditionalCommand;
 import com.seattlesolvers.solverslib.command.InstantCommand;
 import com.seattlesolvers.solverslib.command.RunCommand;
+import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
 
-import org.firstinspires.ftc.teamcode.general.BarnRobot;
+import java.util.function.DoubleSupplier;
 
 public class Intake extends SubsystemBase {
     private final DcMotor intakeMotor;
 
-    public Intake() {
-        intakeMotor = BarnRobot.getInstance().hardware.intake;
+    public Intake(HardwareMap hwMap, String motorName) {
+        intakeMotor = hwMap.get(DcMotor.class, motorName);
         intakeMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         intakeMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
         intakeMotor.setDirection(DcMotorSimple.Direction.FORWARD);
     }
 
-    public Command enableCommand(){
+    public RunCommand enableContiniousliCommand() {
+        return new RunCommand(() -> intakeMotor.setPower(1), this);
+    }
+
+    public Command enableCommand() {
         return new InstantCommand(() -> intakeMotor.setPower(1), this);
     }
 
-    public Command disableCommand(){
+    public Command enableWithPowerCommand(DoubleSupplier power){
+        return new RunCommand(() -> intakeMotor.setPower(power.getAsDouble()), this);
+    }
+
+    public Command disableCommand() {
         return new InstantCommand(() -> intakeMotor.setPower(0), this);
+    }
+
+    public Command stopIntakeOppALience(boolean isDangerous){
+        if(!isDangerous) return new InstantCommand(() -> intakeMotor.setPower(1));
+        else return new InstantCommand(() -> intakeMotor.setPower(0));
+    }
+    public Command reverseCommand(){
+        return new InstantCommand(() -> intakeMotor.setPower(-1), this);
     }
 }
