@@ -6,12 +6,14 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 
 public class Limelight extends SubsystemBase {
     private final Limelight3A limelight;
     private LLResult latestResult;
     public double tx = 0.0;
     public double ta = 0.0;
+    public double targetId = -1;
 //    public boolean isData = false;
 //    public boolean isValid = false;
     public int currentPipeline = 7;
@@ -32,8 +34,12 @@ public class Limelight extends SubsystemBase {
     public double intakeEntryTy = -8.0;
     public double intakeEntryTa = 8.0;
 
-    ArrayList<double[]> pythonOutputs = new ArrayList<>();
-    double[] pythonOutput;
+    private double[] pythonOutput;
+    private final ArrayList<double[]> numberedPythonOutputs = new ArrayList<>();
+    private final HashSet<Double> countedTargetIds = new HashSet<>();
+    private double intakeZoneTargetId = -1;
+    private double pythonOutputId = 0;
+
 
 //    private List<LLResultTypes.ColorResult> colorResults;
     public Limelight(HardwareMap hwMap, String limelightName) {
@@ -51,6 +57,7 @@ public class Limelight extends SubsystemBase {
     public void update() {
 //        if (!targetAchieved)
         latestResult = limelight.getLatestResult();
+        updatePythonTargets();
         updateIntakeTracker();
     }
 
@@ -61,18 +68,24 @@ public class Limelight extends SubsystemBase {
         if (bestTarget != null && bestTarget.length >= 3) {
             tx = Math.abs(bestTarget[0]);
             ta = Math.abs(bestTarget[2]);
+            targetId = bestTarget[4];
             int colorId = bestTarget.length >= 4 ? (int) Math.round(bestTarget[3]) : 1;
             double entryTy = colorId==2 || colorId==3 ? colorArtifactIntakeEntryTx : yellowIntakeEntryTx;
             double entryTa = colorId==2 || colorId==3 ? colorArtifactIntakeEntryTa : yellowIntakeEntryTa;
-            if (tx <= entryTy || ta >= entryTa) {
+            if ((tx <= entryTy || ta >= entryTa) && !countedTargetIds.contains(targetId)) {
                 wasInIntakeZone = true;
+                intakeZoneTargetId = targetId;
             } else if (wasInIntakeZone) {
                 wasInIntakeZone = false;
                 intakenArtifactCount++;
+                countedTargetIds.add(intakeZoneTargetId);
+                intakeZoneTargetId = -1;
             }
         } else if (wasInIntakeZone) {
             wasInIntakeZone = false;
             intakenArtifactCount++;
+            countedTargetIds.add(intakeZoneTargetId);
+            intakeZoneTargetId = -1;
         }
     }
     public boolean isInTargetZone(){
@@ -110,26 +123,54 @@ public class Limelight extends SubsystemBase {
         return limelight;
     }
 
+    private void updatePythonTargets() {
+        ArrayList<double[]> previousOutputs = new ArrayList<>(numberedPythonOutputs);
+        numberedPythonOutputs.clear();
+
+        if (latestResult == null) {
+            return;
+        }
+
+        pythonOutput = latestResult.getPythonOutput();
+        if (pythonOutput == null || pythonOutput.length < 4) {
+            return;
+        }
+
+        for (int i = 0; i + 3 < pythonOutput.length; i += 4) {
+            double tx = pythonOutput[i];
+            double ty = pythonOutput[i+1];
+            double ta = pythonOutput[i+2];
+            double colorId = pythonOutput[i+3];
+
+            double matchId = -1;
+
+            for (double[] outputs : previousOutputs) {
+                if (outputs[3] == colorId && Math.abs(outputs[0] - tx) <= 50 && Math.abs(outputs[1] - ty) <= 50) {
+                    matchId = outputs[4];
+                    break;
+                }
+            }
+
+            if (matchId != -1) {
+                numberedPythonOutputs.add(new double[]{tx, ty, ta, colorId, matchId});
+            } else {
+                numberedPythonOutputs.add(new double[]{tx, ty, ta, colorId, pythonOutputId++});
+            }
+        }
+    }
+
     /**
      * 0 - x offset from center of screen to center of target(pixels)
      * 1 - y offset from center of screen to center of target(pixels)
      * 2 - area in percentage of detected target(percents)
      * 3 - color ID (1 - yellow, 2 - blue, 3 - red)
+     * 4 - tracked object ID (for each new/different target)
      *
-     * @return array of this 4 numbers for every target on the screen
+     * @return array of these 5 numbers for every target on the screen
      * PIPELINE WILL WORK ONLY WITH FULL LIGHT ON
      */
-    public ArrayList<double[]> getPythonResults(){
-        ArrayList<double[]> pythonOutputs = new ArrayList<>();
-
-        if (latestResult != null) {
-            pythonOutput = latestResult.getPythonOutput();
-            if (pythonOutput != null && pythonOutput.length > 0) {
-                pythonOutputs.add(pythonOutput);
-            }
-        }
-
-        return pythonOutputs;
+    public ArrayList<double[]> getPythonResults() {
+        return new ArrayList<>(numberedPythonOutputs);
     }
 
     public double[] getBestPythonTarget() {
