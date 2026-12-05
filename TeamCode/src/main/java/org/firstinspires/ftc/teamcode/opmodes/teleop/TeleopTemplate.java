@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.opmodes.teleop;
 
 
 
+import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.seattlesolvers.solverslib.command.Command;
 import com.seattlesolvers.solverslib.command.ConditionalCommand;
@@ -10,7 +11,9 @@ import com.seattlesolvers.solverslib.command.button.Trigger;
 import com.seattlesolvers.solverslib.gamepad.GamepadKeys;
 import com.seattlesolvers.solverslib.photon.PhotonCore;
 
+import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.teamcode.general.BarnRobot;
+import org.firstinspires.ftc.teamcode.subsystems.Shooter;
 
 import java.util.ArrayList;
 
@@ -25,9 +28,12 @@ public class TeleopTemplate {
         PhotonCore.enable();
         robot.init(opMode);
         if(isFieldCentric) robot.drive.setDefaultCommand(robot.drive.fieldCentricCommand());
-        robot.backShooter.setTargetRPM(3600);
+
+        // Corner with red line
+        robot.drive.follower.setPose(new Pose(8.6, 8.1, Math.toRadians(90)));
+
+        robot.backShooter.setDefaultCommand(robot.backShooter.operateShooterBasedOnDistance(Shooter.GOAL_SIDES.NO_FLOWER, ALLIANCE_COLOR.RED));
 //        else robot.drive.setDefaultCommand(robot.drive.followPollenCommand());
-//        robot.limelight.switchPipeline(7);
         // Binds
 //        triggerBind(GamepadKeys.Trigger.LEFT_TRIGGER, "Reverse Transfer & Intake", new ParallelCommandGroup(robot.intake.reverseCommand(), robot.transfer.reverseCommand()),new ParallelCommandGroup(robot.intake.disableCommand(),robot.transfer.disableCommand()));
 //        triggerBind(GamepadKeys.Trigger.RIGHT_TRIGGER, "Intake & Transfer", new ParallelCommandGroup(robot.intake.enableCommand(), robot.transfer.enableIfReady(() -> robot.backShooter.isReady())),new ParallelCommandGroup(robot.intake.disableCommand(),robot.transfer.disableCommand()) );
@@ -37,11 +43,11 @@ public class TeleopTemplate {
 //              robot.intake.stopIntakeOppALience(robot.limelight.isTargetInDangerZone(Limelight.Colors.RED, robot.limelight.getPythonResults()))
 //        );
 
-        new Trigger(() -> robot.gamepadEx1.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER) > 0.5)
+        new Trigger(() -> robot.gamepadEx1.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER) > 0.01)
                 .whileActiveOnce(
                         new ParallelCommandGroup(
-                                robot.intake.enableCommand(),
-                                robot.transfer.enableIfReady(() -> robot.backShooter.isReady())
+                                robot.intake.enableWithPowerCommand(() -> robot.gamepadEx1.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER)),
+                                robot.transfer.enableIfReady(() -> robot.backShooter.isReady(), () -> robot.gamepadEx1.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER))
                         )
                 )
                 .whenInactive(
@@ -140,9 +146,14 @@ public class TeleopTemplate {
         binds.forEach(robot.telemetry::addLine);
         isReady = robot.backShooter.isReady();
 
+        robot.telemetry.addLine("________ ROBOT POSITION ________");
+        robot.telemetry.addData("Robot x: ", robot.drive.follower.pose().x());
+        robot.telemetry.addData("Robot y: ", robot.drive.follower.pose().y());
+
         robot.telemetry.addData("Robot speed: ", robot.drive.speedModifier);
         robot.telemetry.addLine("________ SHOOTER ________");
 //        robot.telemetry.addData("Front shooter speed: ", robot.frontShooter.getRPM());
+        robot.telemetry.addData("Distance to cell: ", robot.backShooter.getDistanceToGoalMM(robot.drive.follower.pose().x(), robot.drive.follower.pose().y(), robot.drive.follower.pose().heading(), Shooter.GOAL_SIDES.NO_FLOWER, ALLIANCE_COLOR.RED));
         robot.telemetry.addData("Back shooter speed: ", robot.backShooter.getRPM());
         robot.telemetry.addData("Is back Shooter ready? ", robot.backShooter.isReady());
 
