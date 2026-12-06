@@ -9,6 +9,7 @@ import com.seattlesolvers.solverslib.hardware.motors.CRServoEx;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.teamcode.general.BarnRobot;
+import org.firstinspires.ftc.teamcode.opmodes.teleop.TeleopTemplate;
 
 public class Turret extends SubsystemBase {
 
@@ -21,15 +22,15 @@ public class Turret extends SubsystemBase {
     private double currentRawAngle;
     private final double GEAR_RATIO = 2.75;
 
-    private Pose tgtPose = new Pose(56, 56);
+    private Pose tgtPose;
     private Pose robotPose;
-    private boolean isTracking = true;
-    private boolean isAltMethod = true;
+    private boolean isTracking = false; // only changed from fcs
 
     private boolean isInitialized = false;
     private final double MAX_TICK_DELTA = 45.0;
     private double LIMIT_MAX;
     private double LIMIT_MIN;
+
 
     public Turret(HardwareMap hardwareMap, String servoName, String encoderName, double startingAngle) {
         nominal = startingAngle;
@@ -43,7 +44,6 @@ public class Turret extends SubsystemBase {
 
     @Override
     public void periodic() {
-
         if (isTracking) {
             robotPose = BarnRobot.getInstance().drive.follower.pose();
             double dx = tgtPose.x() - robotPose.x();
@@ -78,7 +78,7 @@ public class Turret extends SubsystemBase {
 
         // smooth proportional deceleration near target to stop mechanical shaft slip
         double error = tgt - nominal;
-        if (Math.abs(error) < 3.0) {
+        if (Math.abs(error) < 1.0) { // change back to 3.0 if the turret is acting out
             servo.set(0);
         } else {
             double power = Math.signum(error) * Math.min(0.1, Math.max(0.03, Math.abs(error) * 0.01));
@@ -86,31 +86,20 @@ public class Turret extends SubsystemBase {
         }
     }
 
-    private void setTgt ( double angle){
+    private void setTgt (double angle){
         tgt = Math.min(Math.max(angle, LIMIT_MIN), LIMIT_MAX);
-        isTracking = false;
     }
 
-    private void addTgt(double angle){
-        tgt = Math.min(Math.max(tgt + angle, LIMIT_MIN), LIMIT_MAX);
-        isTracking = false;
-    }
-
-    private void setTgtPose(Pose pose){
+    public void setTgtPose(Pose pose){ // only access in fcs !!!
         tgtPose = pose;
-        isTracking = true;
+    }
+
+    public void setTracking(boolean tracking){ // only access in fcs !!!
+        isTracking = tracking;
     }
 
     public double getNominalAngle(){
         return nominal;
-    }
-
-    public double getAbsoluteAngle(){
-        return currentRawAngle;
-    }
-
-    public double getLastRawAngle(){
-        return lastRawAngle;
     }
 
     public double getTgt() {
@@ -121,11 +110,11 @@ public class Turret extends SubsystemBase {
         return new InstantCommand(() -> setTgt(angle), this);
     }
 
-    public Command addTgtCommand (double angle){
-        return new InstantCommand(() -> addTgt(angle), this);
-    }
-
     public Command trackPositionCommand(Pose pose) {
         return new InstantCommand(() -> setTgtPose(pose), this);
+    }
+
+    public Command setTrackingCommand(boolean tracking) {
+        return new InstantCommand(() -> setTracking(tracking), this);
     }
 }

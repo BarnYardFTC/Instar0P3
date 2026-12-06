@@ -3,7 +3,6 @@ package org.firstinspires.ftc.teamcode.general;
 import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.gamepad1;
 
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
-import com.qualcomm.robotcore.hardware.Servo;
 import com.seattlesolvers.solverslib.command.InstantCommand;
 import com.seattlesolvers.solverslib.gamepad.GamepadEx;
 
@@ -39,6 +38,7 @@ public class BarnRobot {
     public Shooter backShooter;
     public Turret frontTurret;
     public Turret backTurret;
+    public FireControl fcs;
     public Pinpoint pinpoint;
     public Limelight limelight;
 
@@ -99,9 +99,27 @@ public class BarnRobot {
 //        backTurret = new Turret(opMode.hardwareMap, Hardware.BACK_TURRET.key, Hardware.BACK_TURRET_ENCODER.key);
     }
 
+    public void turretTestInit(OpMode opMode) { // keep separate for now
+        gamepadEx1 = new GamepadEx(opMode.gamepad1);
+        telemetry = new JoinedTelemetry(opMode.telemetry, PanelsTelemetry.INSTANCE.getFtcTelemetry());
+        pinpoint = new Pinpoint(opMode.hardwareMap, Hardware.PINPOINT.key);
+
+        drive = new Drivetrain(
+                opMode.hardwareMap,
+                Hardware.DRIVETRAIN_LF.key,
+                Hardware.DRIVETRAIN_RF.key,
+                Hardware.DRIVETRAIN_LB.key,
+                Hardware.DRIVETRAIN_RB.key
+        );
+
+        frontTurret = new Turret(opMode.hardwareMap, Hardware.FRONT_TURRET.key, Hardware.FRONT_TURRET_ENCODER.key, 90);
+        backTurret = new Turret(opMode.hardwareMap, Hardware.BACK_TURRET.key, Hardware.BACK_TURRET_ENCODER.key, 90);
+        fcs = new FireControl();
+
+    }
+
     public void periodic() {
         telemetry.update();
-        drive.follower.update();
     }
 
     public boolean sticksUsed() {
