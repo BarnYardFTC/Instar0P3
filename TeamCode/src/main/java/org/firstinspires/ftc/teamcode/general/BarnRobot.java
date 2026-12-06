@@ -95,8 +95,8 @@ public class BarnRobot {
         backGate = new Gate(opMode.hardwareMap, Hardware.BACK_GATE.key, BACK_CLOSE_POS, BACK_OPEN_POS);
 //        frontShooter = new Shooter(opMode.hardwareMap, Hardware.SHOOTER_FRONT.key, Shooter.ShooterMode.NECTAR);
         backShooter = new Shooter(opMode.hardwareMap, Hardware.SHOOTER_BACK.key, Shooter.ShooterMode.POLLEN);
-//        frontTurret = new Turret(opMode.hardwareMap, Hardware.FRONT_TURRET.key, Hardware.FRONT_TURRET_ENCODER.key, );
-//        backTurret = new Turret(opMode.hardwareMap, Hardware.BACK_TURRET.key, Hardware.BACK_TURRET_ENCODER.key);
+        frontTurret = new Turret(opMode.hardwareMap, Hardware.FRONT_TURRET.key, Hardware.FRONT_TURRET_ENCODER.key);
+        backTurret = new Turret(opMode.hardwareMap, Hardware.BACK_TURRET.key, Hardware.BACK_TURRET_ENCODER.key);
     }
 
     public void periodic() {

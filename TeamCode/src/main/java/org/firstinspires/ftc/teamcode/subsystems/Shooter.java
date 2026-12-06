@@ -35,9 +35,10 @@ public class Shooter extends SubsystemBase {
 
     public enum ShooterMode {POLLEN, NECTAR}
 
-    public enum GOAL_SIDES {FLOWER, NO_FLOWER}
+    public enum GOAL_SIDES {NORTH, SOUTH}
 
-    public ShooterMode shooterMode;
+    private ShooterMode shooterMode;
+    private GOAL_SIDES goalSide;
 
     public final double POLLEN_SHOOTER_ANGLE = 53.0;
     public final double NECTAR_SHOOTER_ANGLE = 47.0;
@@ -49,17 +50,17 @@ public class Shooter extends SubsystemBase {
     public static final double SHOOTER_HEIGHT = 153.0;
     public static final double WHEEL_RADIUS = 48.0;
 
-    public final double RED_FLOWER_SIDE_X = 1505.0;
-    public final double RED_FLOWER_SIDE_Y = 2229.1;
+    public final double RED_NORTH_SIDE_X = 1505.0;
+    public final double RED_NORTH_SIDE_Y = 2229.1;
 
-    public final double RED_NO_FLOWER_SIDE_X = 1505.0;
-    public final double RED_NO_FLOWER_SIDE_Y = 1428.5;
+    public final double RED_SOUTH_SIDE_X = 1505.0;
+    public final double RED_SOUTH_SIDE_Y = 1428.5;
 
-    public final double BLUE_FLOWER_SIDE_X = 2152.7;
-    public final double BLUE_FLOWER_SIDE_Y = 1428.5;
+    public final double BLUE_NORTH_SIDE_X = 2152.7;
+    public final double BLUE_NORTH_SIDE_Y = 1428.5;
 
-    public final double BLUE_NO_FLOWER_SIDE_X = 2152.7;
-    public final double BLUE_NO_FLOWER_SIDE_Y = 2229.1;
+    public final double BLUE_SOUTH_SIDE_X = 2152.7;
+    public final double BLUE_SOUTH_SIDE_Y = 2229.1;
 
     public final double GOAL_Z = 1512.6;
 
@@ -67,16 +68,18 @@ public class Shooter extends SubsystemBase {
     private static final TreeMap<Double, Double> NECTAR_RPM_TABLE = new TreeMap<>();
 
     static {
-        POLLEN_RPM_TABLE.put(800.0, 3400.0);
-        POLLEN_RPM_TABLE.put(900.0, 3530.0);
+        POLLEN_RPM_TABLE.put(800.0, 3450.0);
+        POLLEN_RPM_TABLE.put(900.0, 3565.0);
         POLLEN_RPM_TABLE.put(1000.0, 3600.0);
-        POLLEN_RPM_TABLE.put(1100.0, 3700.0);
-        POLLEN_RPM_TABLE.put(1200.0, 3750.0);
-        POLLEN_RPM_TABLE.put(1300.0, 3780.0);
-        POLLEN_RPM_TABLE.put(1400.0, 3890.0);
-        POLLEN_RPM_TABLE.put(1500.0, 4050.0);
-        POLLEN_RPM_TABLE.put(1650.0, 4200.0);
-        POLLEN_RPM_TABLE.put(1850.0, 4500.0);
+        POLLEN_RPM_TABLE.put(1100.0, 3665.0);
+        POLLEN_RPM_TABLE.put(1200.0, 3685.0);
+        POLLEN_RPM_TABLE.put(1300.0, 3785.0);
+        POLLEN_RPM_TABLE.put(1400.0, 3865.0);
+        POLLEN_RPM_TABLE.put(1450.0, 3950.0);
+        POLLEN_RPM_TABLE.put(1550.0, 4060.0);
+        POLLEN_RPM_TABLE.put(1650.0, 4125.0);
+        POLLEN_RPM_TABLE.put(1750.0, 4275.0);
+        POLLEN_RPM_TABLE.put(1850.0, 4450.0);
 
         NECTAR_RPM_TABLE.put(700.0, 3200.0);
         NECTAR_RPM_TABLE.put(1200.0, 3600.0);
@@ -147,16 +150,16 @@ public class Shooter extends SubsystemBase {
         return new InstantCommand(() -> setTargetRPM(tgtRpm + adjustment));
     }
 
-    public double getDistanceToGoalMM(double robotXInches, double robotYInches,double headingRad, GOAL_SIDES goal_side, TeleopTemplate.ALLIANCE_COLOR alliance) {
+    public double getDistanceToGoalMM(double robotXInches, double robotYInches,double headingRad, TeleopTemplate.ALLIANCE_COLOR alliance) {
         double goalX;
         double goalY;
 
         if (alliance == TeleopTemplate.ALLIANCE_COLOR.RED) {
-            goalX = (goal_side == GOAL_SIDES.FLOWER) ? RED_FLOWER_SIDE_X : RED_NO_FLOWER_SIDE_X;
-            goalY = (goal_side == GOAL_SIDES.FLOWER) ? RED_FLOWER_SIDE_Y : RED_NO_FLOWER_SIDE_Y;
+            goalX = (goalSide == GOAL_SIDES.NORTH) ? RED_NORTH_SIDE_X : RED_SOUTH_SIDE_X;
+            goalY = (goalSide == GOAL_SIDES.NORTH) ? RED_NORTH_SIDE_Y : RED_SOUTH_SIDE_Y;
         } else {
-            goalX = (goal_side == GOAL_SIDES.FLOWER) ? BLUE_FLOWER_SIDE_X : BLUE_NO_FLOWER_SIDE_X;
-            goalY = (goal_side == GOAL_SIDES.FLOWER) ? BLUE_FLOWER_SIDE_Y : BLUE_NO_FLOWER_SIDE_Y;
+            goalX = (goalSide == GOAL_SIDES.NORTH) ? BLUE_NORTH_SIDE_X : BLUE_SOUTH_SIDE_X;
+            goalY = (goalSide == GOAL_SIDES.NORTH) ? BLUE_NORTH_SIDE_Y : BLUE_SOUTH_SIDE_Y;
         }
 
         double offsetMM = (shooterMode == ShooterMode.POLLEN) ? POLLEN_SHOOTER_OFFSET_Y : NECTAR_SHOOTER_OFFSET_Y;
@@ -186,20 +189,36 @@ public class Shooter extends SubsystemBase {
         return lower.getValue() + speedAddition;
     }
 
-    public double calculateInterpolatedRPM(double robotXInches, double robotYInches, double headingRad,GOAL_SIDES goal_side, TeleopTemplate.ALLIANCE_COLOR alliance) {
-        double distanceMM = getDistanceToGoalMM(robotXInches, robotYInches, headingRad,goal_side, alliance);
+    public double calculateInterpolatedRPM(double robotXInches, double robotYInches, double headingRad, TeleopTemplate.ALLIANCE_COLOR alliance) {
+        double distanceMM = getDistanceToGoalMM(robotXInches, robotYInches, headingRad, alliance);
         TreeMap<Double, Double> table = (shooterMode == ShooterMode.POLLEN) ? POLLEN_RPM_TABLE : NECTAR_RPM_TABLE;
         return interpolateRPM(table, distanceMM);
     }
 
-    public double setShooterSpeedDependsOnDist(GOAL_SIDES goal_side, TeleopTemplate.ALLIANCE_COLOR alliance) {
+    public double setShooterSpeedDependsOnDist(TeleopTemplate.ALLIANCE_COLOR alliance) {
         double currentX = BarnRobot.getInstance().drive.follower.pose().x();
         double currentY = BarnRobot.getInstance().drive.follower.pose().y();
         double headingRad = BarnRobot.getInstance().drive.follower.pose().heading();
-        return calculateInterpolatedRPM(currentX, currentY, headingRad, goal_side, alliance);
+        return calculateInterpolatedRPM(currentX, currentY, headingRad, alliance);
     }
 
-    public RunCommand operateShooterBasedOnDistance(GOAL_SIDES goal_side, TeleopTemplate.ALLIANCE_COLOR alliance){
-        return new RunCommand(() -> setTargetRPM(setShooterSpeedDependsOnDist(goal_side, alliance)), this);
+    public void setGoalSide(GOAL_SIDES goal_side){
+        goalSide = goal_side;
+    }
+
+    public Command setGoalSideCommand(GOAL_SIDES goal_side){
+        return new InstantCommand(() -> setGoalSide(goal_side));
+    }
+
+    public GOAL_SIDES getGoalSide(){
+        return goalSide;
+    }
+
+    public RunCommand operateShooterBasedOnDistance(TeleopTemplate.ALLIANCE_COLOR alliance){
+        return new RunCommand(() -> setTargetRPM(setShooterSpeedDependsOnDist(alliance)), this);
+    }
+
+    public RunCommand stopShooter(){
+        return new RunCommand(() -> setTargetRPM(0), this);
     }
 }
