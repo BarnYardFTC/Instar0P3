@@ -14,16 +14,31 @@ public class CRTest extends CommandOpMode {
         robot = BarnRobot.getInstance();
         robot.turretTestInit(this);
         robot.drive.follower.setPose(new Pose(13.1, 118.5, 180));
+        robot.drive.setDefaultCommand(robot.drive.robotCentricCommand());
 
         robot.gamepadEx1.getGamepadButton(GamepadKeys.Button.CROSS).toggleWhenPressed(
                 robot.fcs.runAutomatic(),
                 robot.fcs.traverseToCommand(robot.frontTurret.getTgt())
         );
+
         robot.gamepadEx1.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER).whenPressed(
                 robot.fcs.adjustByCommand(-10)
         );
         robot.gamepadEx1.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER).whenPressed(
                 robot.fcs.adjustByCommand(10)
+        );
+
+        robot.gamepadEx1.getGamepadButton(GamepadKeys.Button.DPAD_UP).whenPressed(
+                robot.fcs.traverseToCommand(0)
+        );
+        robot.gamepadEx1.getGamepadButton(GamepadKeys.Button.DPAD_RIGHT).whenPressed(
+                robot.fcs.traverseToCommand(90)
+        );
+        robot.gamepadEx1.getGamepadButton(GamepadKeys.Button.DPAD_DOWN).whenPressed(
+                robot.fcs.traverseToCommand(180)
+        );
+        robot.gamepadEx1.getGamepadButton(GamepadKeys.Button.DPAD_LEFT).whenPressed(
+                robot.fcs.traverseToCommand(-90)
         );
     }
 

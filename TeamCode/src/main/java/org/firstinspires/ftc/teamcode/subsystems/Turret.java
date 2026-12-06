@@ -4,12 +4,11 @@ import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.seattlesolvers.solverslib.command.Command;
 import com.seattlesolvers.solverslib.command.InstantCommand;
+import com.seattlesolvers.solverslib.command.RunCommand;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
 import com.seattlesolvers.solverslib.hardware.motors.CRServoEx;
-
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.teamcode.general.BarnRobot;
-import org.firstinspires.ftc.teamcode.opmodes.teleop.TeleopTemplate;
 
 public class Turret extends SubsystemBase {
 
@@ -86,15 +85,15 @@ public class Turret extends SubsystemBase {
         }
     }
 
-    private void setTgt (double angle){
+    private void setTgt(double angle){
         tgt = Math.min(Math.max(angle, LIMIT_MIN), LIMIT_MAX);
     }
 
-    public void setTgtPose(Pose pose){ // only access in fcs !!!
+    private void setTgtPose(Pose pose){
         tgtPose = pose;
     }
 
-    public void setTracking(boolean tracking){ // only access in fcs !!!
+    private void setTracking(boolean tracking){ // only access in fcs !!!
         isTracking = tracking;
     }
 
@@ -116,5 +115,15 @@ public class Turret extends SubsystemBase {
 
     public Command setTrackingCommand(boolean tracking) {
         return new InstantCommand(() -> setTracking(tracking), this);
+    }
+
+    public RunCommand runAutomatic() {
+        Pose closestBasket = BarnRobot.getInstance().fcs.getClosestBasket();
+        return new RunCommand(() -> {
+            BarnRobot.getInstance().frontTurret.setTgtPose(closestBasket);
+            BarnRobot.getInstance().frontTurret.setTracking(true);
+            BarnRobot.getInstance().backTurret.setTgtPose(closestBasket);
+            BarnRobot.getInstance().backTurret.setTracking(true);
+        }, this);
     }
 }

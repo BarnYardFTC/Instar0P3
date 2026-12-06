@@ -1,7 +1,7 @@
 package org.firstinspires.ftc.teamcode.general;
 
 import com.pedropathing.math.Pose;
-import com.seattlesolvers.solverslib.command.RunCommand;
+import com.seattlesolvers.solverslib.command.ParallelCommandGroup;
 import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
 
 public class FireControl { // TODO: shooter implementation
@@ -12,7 +12,7 @@ public class FireControl { // TODO: shooter implementation
 
     public FireControl() {}
 
-    private Pose getClosestBasket() {
+    public Pose getClosestBasket() {
         Pose robotPose = BarnRobot.getInstance().drive.follower.pose();
         boolean isRed = robotPose.x() < 141.5 / 2;
         boolean isNorth = robotPose.y() < 141.5 / 2;
@@ -31,13 +31,11 @@ public class FireControl { // TODO: shooter implementation
         }
     }
 
-    public RunCommand runAutomatic() {
-        return new RunCommand(() -> {
-            BarnRobot.getInstance().frontTurret.setTgtPose(getClosestBasket());
-            BarnRobot.getInstance().frontTurret.setTracking(true);
-            BarnRobot.getInstance().backTurret.setTgtPose(getClosestBasket());
-            BarnRobot.getInstance().backTurret.setTracking(true);
-        });
+    public ParallelCommandGroup runAutomatic() {
+        return new ParallelCommandGroup(
+                BarnRobot.getInstance().frontTurret.runAutomatic(),
+                BarnRobot.getInstance().backTurret.runAutomatic()
+        );
     }
 
     public SequentialCommandGroup adjustByCommand(double angle) {
