@@ -5,11 +5,15 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.hardware.VoltageSensor;
+import com.qualcomm.robotcore.util.ElapsedTime;
 import com.seattlesolvers.solverslib.command.Command;
 import com.seattlesolvers.solverslib.command.InstantCommand;
 import com.seattlesolvers.solverslib.command.RunCommand;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
 
+import org.firstinspires.ftc.robotcore.external.Telemetry;
+import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 import org.firstinspires.ftc.teamcode.general.BarnRobot;
 import org.firstinspires.ftc.teamcode.opmodes.teleop.TeleopTemplate;
 
@@ -21,17 +25,23 @@ public class Shooter extends SubsystemBase {
     private static final double TICKS_PER_REVOLUTION = 28;
     private static final double DELTA_TIME = 20;
 
-    public static double p = 120.0, i = 0.0, d = 0.0, f = 14.0;
-    private double lastP = p, lastI = i, lastD = d, lastF = f;
+//    public static double p = 120.0, i = 0.0, d = 0.0, f = 14.0;
+//    private double lastP = p, lastI = i, lastD = d, lastF = f;
 
-    public static int CLOSE_RPM = 3400, MID_RPM = 3600, FAR_RPM = 3800;
-
+    public static double kS = 1, kV = 0.00211667, kP = 0.015;
     private DcMotorEx shooterMotor;
+    private final VoltageSensor voltageSensor;
+    private final ElapsedTime voltageTimer = new ElapsedTime();
 
     private double lastTime;
     private int lastPosition;
     private double rpm = 0;
+    public static double rpmOffset = 0;
     public static double tgtRpm = 0; // delete static when done testing!!!!!!!!!!!!!!!!!!
+    private double shooterVoltage;
+    private boolean isReady;
+    public enum READINESS {READY, UNREADY}
+    public static double power = 0;
 
     public enum ShooterMode {POLLEN, NECTAR}
 
@@ -51,7 +61,7 @@ public class Shooter extends SubsystemBase {
     public static final double WHEEL_RADIUS = 48.0;
 
     public final double RED_NORTH_SIDE_X = 1505.0;
-    public final double RED_NORTH_SIDE_Y = 2229.1;
+    public final double RED_NORTH_SIDE_Y = 2229.1; //2229.1 old one
 
     public final double RED_SOUTH_SIDE_X = 1505.0;
     public final double RED_SOUTH_SIDE_Y = 1428.5;
@@ -60,7 +70,7 @@ public class Shooter extends SubsystemBase {
     public final double BLUE_NORTH_SIDE_Y = 1428.5;
 
     public final double BLUE_SOUTH_SIDE_X = 2152.7;
-    public final double BLUE_SOUTH_SIDE_Y = 2229.1;
+    public final double BLUE_SOUTH_SIDE_Y = 2229.1; //2229.1 old one
 
     public final double GOAL_Z = 1512.6;
 
@@ -68,18 +78,18 @@ public class Shooter extends SubsystemBase {
     private static final TreeMap<Double, Double> NECTAR_RPM_TABLE = new TreeMap<>();
 
     static {
-        POLLEN_RPM_TABLE.put(800.0, 3450.0);
-        POLLEN_RPM_TABLE.put(900.0, 3565.0);
-        POLLEN_RPM_TABLE.put(1000.0, 3600.0);
-        POLLEN_RPM_TABLE.put(1100.0, 3665.0);
-        POLLEN_RPM_TABLE.put(1200.0, 3685.0);
-        POLLEN_RPM_TABLE.put(1300.0, 3785.0);
-        POLLEN_RPM_TABLE.put(1400.0, 3865.0);
-        POLLEN_RPM_TABLE.put(1450.0, 3950.0);
-        POLLEN_RPM_TABLE.put(1550.0, 4060.0);
-        POLLEN_RPM_TABLE.put(1650.0, 4125.0);
-        POLLEN_RPM_TABLE.put(1750.0, 4275.0);
-        POLLEN_RPM_TABLE.put(1850.0, 4450.0);
+        POLLEN_RPM_TABLE.put(800.0, 3480.0);
+        POLLEN_RPM_TABLE.put(900.0, 3595.0);
+        POLLEN_RPM_TABLE.put(1000.0, 3630.0);
+        POLLEN_RPM_TABLE.put(1100.0, 3695.0);
+        POLLEN_RPM_TABLE.put(1200.0, 3715.0);
+        POLLEN_RPM_TABLE.put(1300.0, 3815.0);
+        POLLEN_RPM_TABLE.put(1400.0, 3895.0);
+        POLLEN_RPM_TABLE.put(1450.0, 3980.0);
+        POLLEN_RPM_TABLE.put(1550.0, 4090.0);
+        POLLEN_RPM_TABLE.put(1650.0, 4155.0);
+        POLLEN_RPM_TABLE.put(1750.0, 4305.0);
+        POLLEN_RPM_TABLE.put(1850.0, 4480.0);
 
         NECTAR_RPM_TABLE.put(700.0, 3200.0);
         NECTAR_RPM_TABLE.put(1200.0, 3600.0);
@@ -93,26 +103,33 @@ public class Shooter extends SubsystemBase {
         shooterMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
         shooterMotor.setDirection(DcMotorSimple.Direction.FORWARD);
         shooterMotor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-        shooterMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        shooterMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        this.voltageSensor = hwMap.voltageSensor.iterator().next();
+        this.shooterVoltage = voltageSensor.getVoltage();
 
         lastTime = System.currentTimeMillis();
         lastPosition = shooterMotor.getCurrentPosition();
-        shooterMotor.setVelocityPIDFCoefficients(p, i, d, f);
         this.shooterMode = shooterMode;
+        this.isReady = false;
+        tgtRpm = 0;
+        power = 0;
     }
 
     @Override
     public void periodic() {
-        if (p != lastP || i != lastI || d != lastD || f != lastF) {
-            shooterMotor.setVelocityPIDFCoefficients(p, i, d, f);
-            lastP = p; lastI = i; lastD = d; lastF = f;
+        if(voltageTimer.milliseconds() >= 100){
+            double voltage = voltageSensor.getVoltage();
+            if (voltage > 5.0) shooterVoltage = voltage;
+            voltageTimer.reset();
         }
         updateRPM();
         updateMotorPower();
+        updateReadiness();
     }
 
     public void updateRPM() {
-        this.rpm = (shooterMotor.getVelocity() * 60.0) / TICKS_PER_REVOLUTION;
+        double rawRpm = (shooterMotor.getVelocity() * 60.0) / TICKS_PER_REVOLUTION;
+        this.rpm = (this.rpm == 0) ? rawRpm : (00.2 * rawRpm + 0.8 * this.rpm);
     }
 
     public double getRPM() {
@@ -124,30 +141,58 @@ public class Shooter extends SubsystemBase {
     }
 
     private void updateMotorPower() {
+
         if (tgtRpm <= 0) {
-            shooterMotor.setVelocity(0);
+            shooterMotor.setPower(0);
             return;
         }
 
-        double targetTicksPerSec = (tgtRpm * TICKS_PER_REVOLUTION) / 60.0;
-        shooterMotor.setVelocity(targetTicksPerSec);
+        if(tgtRpm - rpm > 120){
+            power = 1;
+        }else {
+            power = (kS + kV * tgtRpm + kP * (tgtRpm - rpm)) / shooterVoltage;
+        }
+
+        shooterMotor.setPower(Math.max(0.0, Math.min(power, 1)));
     }
 
-    /**
-     * Assumes robotXInches and robotYInches are passed in INCHES from Odometry/PedroPathing.
-     */
-
-    public boolean isReady() {
-        if (tgtRpm == 0) return false;
-        return Math.abs(rpm - tgtRpm) < 50;
+    private void updateReadiness() {
+        if (tgtRpm <= 0) {
+            isReady = false;
+            return;
+        }
+        if (!isReady && Math.abs(rpm - tgtRpm) < 30) {
+            isReady = true;
+        } else if (isReady && Math.abs(rpm - tgtRpm) > 75) {
+            isReady = false;
+        }
     }
 
+    public READINESS isReady() {
+        return isReady ? READINESS.READY : READINESS.UNREADY;
+    }
+
+    public boolean getReadiness() {
+        return isReady;
+    }
     public Command setCustomRPMCommand(double rpm) {
         return new InstantCommand(() -> setTargetRPM(rpm));
     }
 
     public Command adjustRPM(double adjustment){
         return new InstantCommand(() -> setTargetRPM(tgtRpm + adjustment));
+    }
+
+    public double getVoltage(){
+        return shooterVoltage;
+    }
+
+    public double getPower(){
+        return shooterMotor.getPower();
+    }
+
+    public double getTgtRpm(){
+        return tgtRpm;
     }
 
     public double getDistanceToGoalMM(double robotXInches, double robotYInches,double headingRad, TeleopTemplate.ALLIANCE_COLOR alliance) {
@@ -192,7 +237,7 @@ public class Shooter extends SubsystemBase {
     public double calculateInterpolatedRPM(double robotXInches, double robotYInches, double headingRad, TeleopTemplate.ALLIANCE_COLOR alliance) {
         double distanceMM = getDistanceToGoalMM(robotXInches, robotYInches, headingRad, alliance);
         TreeMap<Double, Double> table = (shooterMode == ShooterMode.POLLEN) ? POLLEN_RPM_TABLE : NECTAR_RPM_TABLE;
-        return interpolateRPM(table, distanceMM);
+        return interpolateRPM(table, distanceMM) + rpmOffset;
     }
 
     public double setShooterSpeedDependsOnDist(TeleopTemplate.ALLIANCE_COLOR alliance) {
@@ -220,5 +265,12 @@ public class Shooter extends SubsystemBase {
 
     public RunCommand stopShooter(){
         return new RunCommand(() -> setTargetRPM(0), this);
+    }
+
+    public void displayTelemetry(Telemetry telemetry){
+        telemetry.addData("Shooter rpm", getRPM());
+        telemetry.addData("Shooter target rpm", getTgtRpm());
+        telemetry.addData("Goal side ", getGoalSide());
+        telemetry.addData("Is shooter ready ", isReady());
     }
 }

@@ -2,7 +2,9 @@ package org.firstinspires.ftc.teamcode.general;
 
 import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.gamepad1;
 
+import com.bylazar.gamepad.PanelsGamepad;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
+import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.seattlesolvers.solverslib.command.InstantCommand;
 import com.seattlesolvers.solverslib.gamepad.GamepadEx;
@@ -24,6 +26,7 @@ import com.bylazar.telemetry.PanelsTelemetry;
 public class BarnRobot {
     private static BarnRobot instance;
     public Telemetry telemetry;
+    private Gamepad rawGamepad1;
     public GamepadEx gamepadEx1;
 
     public Drivetrain drive;
@@ -77,7 +80,8 @@ public class BarnRobot {
     }
 
     public void init(OpMode opMode) {
-        gamepadEx1 = new GamepadEx(opMode.gamepad1);
+        rawGamepad1 = opMode.gamepad1;
+        gamepadEx1 = new GamepadEx(rawGamepad1);
         telemetry = new JoinedTelemetry(opMode.telemetry, PanelsTelemetry.INSTANCE.getFtcTelemetry());
 
         pinpoint = new Pinpoint(opMode.hardwareMap, Hardware.PINPOINT.key);
@@ -101,6 +105,7 @@ public class BarnRobot {
 
     public void periodic() {
         telemetry.update();
+        updateGamepad();
         drive.follower.update();
     }
 
@@ -108,6 +113,14 @@ public class BarnRobot {
         return Math.abs(gamepadEx1.getLeftX()) > 0.05 ||
                 Math.abs(gamepadEx1.getLeftY()) > 0.05 ||
                 Math.abs(gamepadEx1.getRightX()) > 0.05;
+    }
+
+    public void updateGamepad() {
+        if (gamepadEx1 != null && rawGamepad1 != null) {
+            gamepadEx1.gamepad = PanelsGamepad.INSTANCE
+                    .getFirstManager()
+                    .asCombinedFTCGamepad(rawGamepad1);
+        }
     }
 
     public InstantCommand rumble(){

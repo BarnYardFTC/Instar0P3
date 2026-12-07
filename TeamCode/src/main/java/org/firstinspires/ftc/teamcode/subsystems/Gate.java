@@ -15,6 +15,7 @@ public class Gate extends SubsystemBase {
     public double openPos;
     public double servoPos = 0.9;
     public boolean isOpened = false;
+    public enum POSITIONS {FLOW, BLOCK}
 
     public Gate(HardwareMap hwMap, String servoName, double closePos, double openPos){
         gateServo = hwMap.get(Servo.class, servoName);
@@ -49,6 +50,10 @@ public class Gate extends SubsystemBase {
 
     public boolean getGatePosition(){
         return isOpened;
+    }
+
+    public POSITIONS getGatePositionEnum(){
+        return isOpened ? POSITIONS.FLOW : POSITIONS.BLOCK;
     }
 
     public Command closeCommand(){

@@ -19,7 +19,6 @@ public class TeleopTemplate {
     private static final ArrayList<String> binds = new ArrayList<>();
     private static final BarnRobot robot = BarnRobot.getInstance();
     public enum ALLIANCE_COLOR {RED, BLUE}
-    public static boolean isReady = false;
 
 
     public static void apply(OpMode opMode, boolean isFieldCentric, ALLIANCE_COLOR alliance) {
@@ -31,7 +30,7 @@ public class TeleopTemplate {
         robot.drive.follower.setPose(new Pose(8.6, 8.1, Math.toRadians(90)));
 
         robot.backShooter.setGoalSide(Shooter.GOAL_SIDES.NORTH);
-//        robot.backShooter.setDefaultCommand(robot.backShooter.operateShooterBasedOnDistance(alliance));
+        robot.backShooter.setDefaultCommand(robot.backShooter.operateShooterBasedOnDistance(alliance));
 //        else robot.drive.setDefaultCommand(robot.drive.followPollenCommand());
         // Binds
 //        triggerBind(GamepadKeys.Trigger.LEFT_TRIGGER, "Reverse Transfer & Intake", new ParallelCommandGroup(robot.intake.reverseCommand(), robot.transfer.reverseCommand()),new ParallelCommandGroup(robot.intake.disableCommand(),robot.transfer.disableCommand()));
@@ -46,7 +45,7 @@ public class TeleopTemplate {
                 .whileActiveOnce(
                         new ParallelCommandGroup(
                                 robot.intake.enableWithPowerCommand(() -> robot.gamepadEx1.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER)),
-                                robot.transfer.enableIfReady(() -> robot.backShooter.isReady(), () -> robot.gamepadEx1.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER))
+                                robot.transfer.enableIfReady(() -> robot.backShooter.getReadiness())
                         )
                 )
                 .whenInactive(
@@ -138,8 +137,6 @@ public class TeleopTemplate {
     }
 
     public static void periodic(){
-        binds.forEach(robot.telemetry::addLine);
-        isReady = robot.backShooter.isReady();
 
         robot.telemetry.addLine("________ ROBOT POSITION ________");
         robot.telemetry.addData("Robot x: ", robot.drive.follower.pose().x());
@@ -150,21 +147,21 @@ public class TeleopTemplate {
         robot.telemetry.addLine("________ SHOOTER ________");
 //        robot.telemetry.addData("Front shooter speed: ", robot.frontShooter.getRPM());
         robot.telemetry.addData("Distance to cell: ", robot.backShooter.getDistanceToGoalMM(robot.drive.follower.pose().x(), robot.drive.follower.pose().y(), robot.drive.follower.pose().heading(), ALLIANCE_COLOR.RED));
-        robot.telemetry.addData("Target RPM: ", Shooter.tgtRpm);
-        robot.telemetry.addData("Back shooter speed: ", robot.backShooter.getRPM());
-        robot.telemetry.addData("Cell target: ", robot.backShooter.getGoalSide());
-        robot.telemetry.addData("Is back Shooter ready? ", robot.backShooter.isReady());
+        robot.backShooter.displayTelemetry(robot.telemetry);
 
         robot.telemetry.addLine("________ TURRET ________");
 //        robot.telemetry.addData("Front turret angle: ", robot.frontTurret.getAngle());
 //        robot.telemetry.addData("Back turret angle: ", robot.backTurret.getAngle());
 
         robot.telemetry.addLine("________ GATE ________");
-        robot.telemetry.addData("Front gate position: ", robot.frontGate.getGatePosition());
-        robot.telemetry.addData("Back gate position: ", robot.backGate.getGatePosition());
+        robot.telemetry.addData("Front gate position: ", robot.frontGate.getGatePositionEnum());
+        robot.telemetry.addData("Back gate position: ", robot.backGate.getGatePositionEnum());
 
 //        robot.telemetry.addLine("________ LIMELIGHT ________");
 //        robot.telemetry.addData("isDanger?: ", robot.limelight.isTargetInDangerZone(Limelight.Colors.RED, robot.limelight.getPythonResults()));
+
+        binds.forEach(robot.telemetry::addLine);
+
         robot.periodic();
     }
 
