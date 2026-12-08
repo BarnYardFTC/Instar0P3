@@ -59,6 +59,8 @@ public class TeleopTemplate {
                         )
                 );
 
+
+
         binds.add(GamepadKeys.Trigger.RIGHT_TRIGGER + ": Intake & Transfer");
         new Trigger(() -> robot.gamepadEx1.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER) > 0.01)
                 .whileActiveOnce(
