@@ -46,18 +46,20 @@ public class TeleopTemplate {
         new Trigger(() -> robot.gamepadEx1.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER) > 0.01)
                 .whileActiveOnce(
                         new ParallelCommandGroup(
-                                robot.intake.enableCommand(),
-                                robot.transfer.enableIfReady(() -> robot.frontShooter.getReadiness() && robot.backShooter.getReadiness()) //&& robot.backShooter.getReadiness
+                                robot.frontGate.openCommand(), robot.backGate.openCommand(),
+                                robot.transfer.enableIfReady(() -> robot.frontShooter.getReadiness() && robot.backShooter.getReadiness()),//&& robot.backShooter.getReadiness
+                                robot.intake.enableCommand()
                         )
                 )
                 .whenInactive(
                         new ParallelCommandGroup(
+                                robot.frontGate.closeCommand(), robot.backGate.closeCommand(),
                                 robot.intake.disableCommand(),
                                 robot.transfer.disableCommand()
                         )
                 );
 
-        binds.add(GamepadKeys.Trigger.RIGHT_TRIGGER.toString() + ": Intake & Transfer");
+        binds.add(GamepadKeys.Trigger.RIGHT_TRIGGER + ": Intake & Transfer");
         new Trigger(() -> robot.gamepadEx1.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER) > 0.01)
                 .whileActiveOnce(
                         new ParallelCommandGroup(
@@ -71,7 +73,7 @@ public class TeleopTemplate {
                                 robot.intake.disableCommand()
                         )
                 );
-        binds.add(GamepadKeys.Trigger.LEFT_TRIGGER.toString() + ": activate reversed intake + transfer");
+        binds.add(GamepadKeys.Trigger.LEFT_TRIGGER + ": activate reversed intake + transfer");
 
         toggleBind(GamepadKeys.Button.A, "Change to opposite cell",
                 new ParallelCommandGroup(
