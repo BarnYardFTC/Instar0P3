@@ -6,6 +6,7 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.seattlesolvers.solverslib.command.CommandOpMode;
 
 import org.firstinspires.ftc.teamcode.general.BarnRobot;
+import org.firstinspires.ftc.teamcode.general.OpModeData;
 import org.firstinspires.ftc.teamcode.subsystems.Drivetrain;
 
 import java.util.ArrayList;
@@ -15,7 +16,13 @@ public class MainTeleop extends CommandOpMode {
 
     @Override
     public void initialize() {
-        TeleopTemplate.apply(this, true, TeleopTemplate.ALLIANCE_COLOR.RED);
+        OpModeData opModeData = new OpModeData(
+                OpModeData.AllianceColor.RED,
+                OpModeData.OpModeType.TELEOP,
+                OpModeData.lastPose != null ? OpModeData.lastPose : new Pose(8.6, 8.1, Math.toRadians(90))
+        );
+
+        TeleopTemplate.apply(this, true, opModeData);
     }
 
     @Override

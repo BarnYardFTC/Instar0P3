@@ -11,6 +11,7 @@ import com.seattlesolvers.solverslib.gamepad.GamepadKeys;
 import com.seattlesolvers.solverslib.photon.PhotonCore;
 
 import org.firstinspires.ftc.teamcode.general.BarnRobot;
+import org.firstinspires.ftc.teamcode.general.OpModeData;
 import org.firstinspires.ftc.teamcode.subsystems.Shooter;
 
 import java.util.ArrayList;
@@ -18,19 +19,18 @@ import java.util.ArrayList;
 public class TeleopTemplate {
     private static final ArrayList<String> binds = new ArrayList<>();
     private static final BarnRobot robot = BarnRobot.getInstance();
-    public enum ALLIANCE_COLOR {RED, BLUE}
 
 
-    public static void apply(OpMode opMode, boolean isFieldCentric, ALLIANCE_COLOR alliance) {
+    public static void apply(OpMode opMode, boolean isFieldCentric, OpModeData opModeData) {
         PhotonCore.enable();
-        robot.init(opMode);
+        robot.init(opMode, opModeData);
         if(isFieldCentric) robot.drive.setDefaultCommand(robot.drive.fieldCentricCommand());
 
         // Corner with red line
-        robot.drive.follower.setPose(new Pose(8.6, 8.1, Math.toRadians(90)));
+        robot.drive.follower.setPose(opModeData.initalPose);
 
         robot.backShooter.setGoalSide(Shooter.GOAL_SIDES.NORTH);
-        robot.backShooter.setDefaultCommand(robot.backShooter.operateShooterBasedOnDistance(alliance));
+        robot.backShooter.setDefaultCommand(robot.backShooter.operateShooterBasedOnDistance(opModeData.allianceColor));
 //        else robot.drive.setDefaultCommand(robot.drive.followPollenCommand());
         // Binds
 //        triggerBind(GamepadKeys.Trigger.LEFT_TRIGGER, "Reverse Transfer & Intake", new ParallelCommandGroup(robot.intake.reverseCommand(), robot.transfer.reverseCommand()),new ParallelCommandGroup(robot.intake.disableCommand(),robot.transfer.disableCommand()));
@@ -80,8 +80,10 @@ public class TeleopTemplate {
 
         toggleBind(GamepadKeys.Button.B, "Stop Shooter",
                 robot.backShooter.stopShooter(),
-                robot.backShooter.operateShooterBasedOnDistance(alliance)
+                robot.backShooter.operateShooterBasedOnDistance(opModeData.allianceColor)
         );
+
+        keyBind(GamepadKeys.Button.X, "Reset position", opModeData.resetPositionCommand(new Pose(8.6, 8.1, Math.toRadians(90))));
 
         keyBind(GamepadKeys.Button.RIGHT_BUMPER, "Turn Turret Right",
                 new ParallelCommandGroup(
@@ -146,7 +148,7 @@ public class TeleopTemplate {
         robot.telemetry.addData("Robot speed: ", robot.drive.speedModifier);
         robot.telemetry.addLine("________ SHOOTER ________");
 //        robot.telemetry.addData("Front shooter speed: ", robot.frontShooter.getRPM());
-        robot.telemetry.addData("Distance to cell: ", robot.backShooter.getDistanceToGoalMM(robot.drive.follower.pose().x(), robot.drive.follower.pose().y(), robot.drive.follower.pose().heading(), ALLIANCE_COLOR.RED));
+        robot.telemetry.addData("Distance to cell: ", robot.backShooter.getDistanceToGoalMM(robot.drive.follower.pose().x(), robot.drive.follower.pose().y(), robot.drive.follower.pose().heading(), robot.opModeData.allianceColor));
         robot.backShooter.displayTelemetry(robot.telemetry);
 
         robot.telemetry.addLine("________ TURRET ________");
@@ -166,6 +168,7 @@ public class TeleopTemplate {
     }
 
     public static void end() {
+        OpModeData.lastPose = robot.drive.follower.pose();
         binds.clear();
     }
 }

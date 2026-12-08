@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.general;
 import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.gamepad1;
 
 import com.bylazar.gamepad.PanelsGamepad;
+import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.Servo;
@@ -26,6 +27,7 @@ import com.bylazar.telemetry.PanelsTelemetry;
 public class BarnRobot {
     private static BarnRobot instance;
     public Telemetry telemetry;
+    public OpModeData opModeData;
     private Gamepad rawGamepad1;
     public GamepadEx gamepadEx1;
 
@@ -79,7 +81,12 @@ public class BarnRobot {
         return instance;
     }
 
-    public void init(OpMode opMode) {
+    public void init(OpMode opMode){
+        init(opMode, new OpModeData(OpModeData.AllianceColor.RED, OpModeData.OpModeType.TELEOP, new Pose(8.6, 8.1, Math.toRadians(90))));
+    }
+
+    public void init(OpMode opMode, OpModeData opModeData) {
+        this.opModeData = opModeData;
         rawGamepad1 = opMode.gamepad1;
         gamepadEx1 = new GamepadEx(rawGamepad1);
         telemetry = new JoinedTelemetry(opMode.telemetry, PanelsTelemetry.INSTANCE.getFtcTelemetry());
@@ -107,6 +114,7 @@ public class BarnRobot {
         telemetry.update();
         updateGamepad();
         drive.follower.update();
+        OpModeData.lastPose = drive.follower.pose();
     }
 
     public boolean sticksUsed() {

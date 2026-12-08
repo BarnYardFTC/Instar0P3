@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
 import com.bylazar.configurables.annotations.Configurable;
+import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
@@ -15,6 +16,7 @@ import com.seattlesolvers.solverslib.command.SubsystemBase;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 import org.firstinspires.ftc.teamcode.general.BarnRobot;
+import org.firstinspires.ftc.teamcode.general.OpModeData;
 import org.firstinspires.ftc.teamcode.opmodes.teleop.TeleopTemplate;
 
 import java.util.Map;
@@ -26,7 +28,6 @@ public class Shooter extends SubsystemBase {
     private static final double DELTA_TIME = 20;
 
 //    public static double p = 120.0, i = 0.0, d = 0.0, f = 14.0;
-//    private double lastP = p, lastI = i, lastD = d, lastF = f;
 
     public static double kS = 1, kV = 0.00211667, kP = 0.015;
     private DcMotorEx shooterMotor;
@@ -195,11 +196,11 @@ public class Shooter extends SubsystemBase {
         return tgtRpm;
     }
 
-    public double getDistanceToGoalMM(double robotXInches, double robotYInches,double headingRad, TeleopTemplate.ALLIANCE_COLOR alliance) {
+    public double getDistanceToGoalMM(double robotXInches, double robotYInches,double headingRad, OpModeData.AllianceColor alliance) {
         double goalX;
         double goalY;
 
-        if (alliance == TeleopTemplate.ALLIANCE_COLOR.RED) {
+        if (alliance == OpModeData.AllianceColor.RED) {
             goalX = (goalSide == GOAL_SIDES.NORTH) ? RED_NORTH_SIDE_X : RED_SOUTH_SIDE_X;
             goalY = (goalSide == GOAL_SIDES.NORTH) ? RED_NORTH_SIDE_Y : RED_SOUTH_SIDE_Y;
         } else {
@@ -234,13 +235,13 @@ public class Shooter extends SubsystemBase {
         return lower.getValue() + speedAddition;
     }
 
-    public double calculateInterpolatedRPM(double robotXInches, double robotYInches, double headingRad, TeleopTemplate.ALLIANCE_COLOR alliance) {
+    public double calculateInterpolatedRPM(double robotXInches, double robotYInches, double headingRad, OpModeData.AllianceColor alliance) {
         double distanceMM = getDistanceToGoalMM(robotXInches, robotYInches, headingRad, alliance);
         TreeMap<Double, Double> table = (shooterMode == ShooterMode.POLLEN) ? POLLEN_RPM_TABLE : NECTAR_RPM_TABLE;
         return interpolateRPM(table, distanceMM) + rpmOffset;
     }
 
-    public double setShooterSpeedDependsOnDist(TeleopTemplate.ALLIANCE_COLOR alliance) {
+    public double setShooterSpeedDependsOnDist(OpModeData.AllianceColor alliance) {
         double currentX = BarnRobot.getInstance().drive.follower.pose().x();
         double currentY = BarnRobot.getInstance().drive.follower.pose().y();
         double headingRad = BarnRobot.getInstance().drive.follower.pose().heading();
@@ -259,7 +260,7 @@ public class Shooter extends SubsystemBase {
         return goalSide;
     }
 
-    public RunCommand operateShooterBasedOnDistance(TeleopTemplate.ALLIANCE_COLOR alliance){
+    public RunCommand operateShooterBasedOnDistance(OpModeData.AllianceColor alliance){
         return new RunCommand(() -> setTargetRPM(setShooterSpeedDependsOnDist(alliance)), this);
     }
 
