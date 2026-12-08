@@ -6,6 +6,7 @@ import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.seattlesolvers.solverslib.command.Command;
 import com.seattlesolvers.solverslib.command.ParallelCommandGroup;
+import com.seattlesolvers.solverslib.command.ParallelRaceGroup;
 import com.seattlesolvers.solverslib.command.button.Trigger;
 import com.seattlesolvers.solverslib.gamepad.GamepadKeys;
 import com.seattlesolvers.solverslib.photon.PhotonCore;
@@ -28,9 +29,10 @@ public class TeleopTemplate {
 
         // Corner with red line
         robot.drive.follower.setPose(opModeData.initalPose);
+        robot.drive.follower.update();
 
-        robot.backShooter.setGoalSide(Shooter.GOAL_SIDES.NORTH);
         robot.backShooter.setDefaultCommand(robot.backShooter.operateShooterBasedOnDistance(opModeData.allianceColor));
+        robot.frontShooter.setDefaultCommand(robot.frontShooter.operateShooterBasedOnDistance(opModeData.allianceColor));
 //        else robot.drive.setDefaultCommand(robot.drive.followPollenCommand());
         // Binds
 //        triggerBind(GamepadKeys.Trigger.LEFT_TRIGGER, "Reverse Transfer & Intake", new ParallelCommandGroup(robot.intake.reverseCommand(), robot.transfer.reverseCommand()),new ParallelCommandGroup(robot.intake.disableCommand(),robot.transfer.disableCommand()));
@@ -44,8 +46,8 @@ public class TeleopTemplate {
         new Trigger(() -> robot.gamepadEx1.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER) > 0.01)
                 .whileActiveOnce(
                         new ParallelCommandGroup(
-                                robot.intake.enableWithPowerCommand(() -> robot.gamepadEx1.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER)),
-                                robot.transfer.enableIfReady(() -> robot.backShooter.getReadiness())
+                                robot.intake.enableCommand(),
+                                robot.transfer.enableIfReady(() -> robot.frontShooter.getReadiness() && robot.backShooter.getReadiness()) //&& robot.backShooter.getReadiness
                         )
                 )
                 .whenInactive(
@@ -71,7 +73,15 @@ public class TeleopTemplate {
                 );
         binds.add(GamepadKeys.Trigger.LEFT_TRIGGER.toString() + ": activate reversed intake + transfer");
 
-        toggleBind(GamepadKeys.Button.A, "Change to opposite cell", robot.backShooter.setGoalSideCommand(Shooter.GOAL_SIDES.SOUTH), robot.backShooter.setGoalSideCommand(Shooter.GOAL_SIDES.NORTH));
+        toggleBind(GamepadKeys.Button.A, "Change to opposite cell",
+                new ParallelCommandGroup(
+                    robot.backShooter.setGoalSideCommand(Shooter.GOAL_SIDES.SOUTH),
+                    robot.frontShooter.setGoalSideCommand(Shooter.GOAL_SIDES.SOUTH)
+                ),
+                new ParallelCommandGroup(
+                    robot.backShooter.setGoalSideCommand(Shooter.GOAL_SIDES.NORTH),
+                    robot.frontShooter.setGoalSideCommand(Shooter.GOAL_SIDES.NORTH)
+                ));
 
         holdBind(GamepadKeys.Button.LEFT_STICK_BUTTON, "Change speed", robot.drive.setSlowModeCommand(), robot.drive.setFastModeCommand());
 
@@ -79,11 +89,17 @@ public class TeleopTemplate {
         toggleBind(GamepadKeys.Button.DPAD_DOWN, "backGate", robot.backGate.openCommand(), robot.backGate.closeCommand());
 
         toggleBind(GamepadKeys.Button.B, "Stop Shooter",
-                robot.backShooter.stopShooter(),
-                robot.backShooter.operateShooterBasedOnDistance(opModeData.allianceColor)
+                new ParallelCommandGroup(
+                        robot.backShooter.stopShooter(),
+                        robot.frontShooter.stopShooter()
+                ),
+                new ParallelCommandGroup(
+                    robot.backShooter.operateShooterBasedOnDistance(opModeData.allianceColor),
+                    robot.frontShooter.operateShooterBasedOnDistance(opModeData.allianceColor)
+                )
         );
 
-        keyBind(GamepadKeys.Button.X, "Reset position", opModeData.resetPositionCommand(new Pose(8.6, 8.1, Math.toRadians(90))));
+        keyBind(GamepadKeys.Button.X, "Reset position", opModeData.resetPositionCommand(new Pose(8.6, 8.1, Math.toRadians(90)), robot));
 
         keyBind(GamepadKeys.Button.RIGHT_BUMPER, "Turn Turret Right",
                 new ParallelCommandGroup(
@@ -147,9 +163,12 @@ public class TeleopTemplate {
 
         robot.telemetry.addData("Robot speed: ", robot.drive.speedModifier);
         robot.telemetry.addLine("________ SHOOTER ________");
-//        robot.telemetry.addData("Front shooter speed: ", robot.frontShooter.getRPM());
-        robot.telemetry.addData("Distance to cell: ", robot.backShooter.getDistanceToGoalMM(robot.drive.follower.pose().x(), robot.drive.follower.pose().y(), robot.drive.follower.pose().heading(), robot.opModeData.allianceColor));
+        robot.telemetry.addData("Front shooter speed: ", robot.frontShooter.getRPM());
+        robot.telemetry.addData("Back shooter distance to cell: ", robot.backShooter.getDistanceToGoalMM(robot.drive.follower.pose().x(), robot.drive.follower.pose().y(), robot.drive.follower.pose().heading(), robot.opModeData.allianceColor));
         robot.backShooter.displayTelemetry(robot.telemetry);
+        robot.telemetry.addLine("------------------------------");
+        robot.telemetry.addData("Front shooter distance to cell", robot.frontShooter.getDistanceToGoalMM(robot.drive.follower.pose().x(), robot.drive.follower.pose().y(), robot.drive.follower.pose().heading(), robot.opModeData.allianceColor));
+        robot.frontShooter.displayTelemetry(robot.telemetry);
 
         robot.telemetry.addLine("________ TURRET ________");
 //        robot.telemetry.addData("Front turret angle: ", robot.frontTurret.getAngle());

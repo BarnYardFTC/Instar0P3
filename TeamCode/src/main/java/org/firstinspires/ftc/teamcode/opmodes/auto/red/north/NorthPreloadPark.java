@@ -6,6 +6,7 @@ import com.seattlesolvers.solverslib.command.Command;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.seattlesolvers.solverslib.command.CommandOpMode;
 import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
+import com.seattlesolvers.solverslib.command.WaitCommand;
 import com.seattlesolvers.solverslib.pedroCommand.FollowPathCommand;
 
 import org.firstinspires.ftc.teamcode.general.BarnRobot;
@@ -26,15 +27,21 @@ public class NorthPreloadPark extends CommandOpMode {
         robot = BarnRobot.getInstance();
         robot.init(this, opModeData);
         robot.drive.follower.setPose(startPose);
+        robot.backGate.closeCommand();
+        robot.backShooter.setDefaultCommand(robot.backShooter.operateShooterBasedOnDistance(opModeData.allianceColor));
 
         schedule(autoRoutine());
     }
 
     public Command autoRoutine(){
         return new SequentialCommandGroup(
-                new FollowPathCommand(robot.drive.follower, collectLine()),
-                new FollowPathCommand(robot.drive.follower, lineToShoot()),
-                new FollowPathCommand(robot.drive.follower, lineToShoot())
+                robot.intake.enableCommand(),
+                robot.transfer.enableCommand(),
+                new FollowPathCommand(robot.drive.follower, lineNShoot()),
+                robot.backGate.openCommand(),
+                new WaitCommand(3000),
+                robot.backGate.closeCommand(),
+                new FollowPathCommand(robot.drive.follower, shootToNorthPark())
         );
     }
 

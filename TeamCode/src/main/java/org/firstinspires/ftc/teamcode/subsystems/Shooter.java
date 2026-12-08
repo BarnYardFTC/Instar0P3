@@ -31,6 +31,7 @@ public class Shooter extends SubsystemBase {
 
     public static double kS = 1, kV = 0.00211667, kP = 0.015;
     private DcMotorEx shooterMotor;
+    private String motorName;
     private final VoltageSensor voltageSensor;
     private final ElapsedTime voltageTimer = new ElapsedTime();
 
@@ -49,13 +50,13 @@ public class Shooter extends SubsystemBase {
     public enum GOAL_SIDES {NORTH, SOUTH}
 
     private ShooterMode shooterMode;
-    private GOAL_SIDES goalSide;
+    private GOAL_SIDES goalSide = GOAL_SIDES.NORTH;
 
     public final double POLLEN_SHOOTER_ANGLE = 53.0;
     public final double NECTAR_SHOOTER_ANGLE = 47.0;
 
     public final double POLLEN_SHOOTER_OFFSET_Y = -156.6;
-    public final double NECTAR_SHOOTER_OFFSET_Y =27.4;
+    public final double NECTAR_SHOOTER_OFFSET_Y = 27.4;
 
     public static final double GRAVITY = 9810.0;
     public static final double SHOOTER_HEIGHT = 153.0;
@@ -92,10 +93,18 @@ public class Shooter extends SubsystemBase {
         POLLEN_RPM_TABLE.put(1750.0, 4305.0);
         POLLEN_RPM_TABLE.put(1850.0, 4480.0);
 
-        NECTAR_RPM_TABLE.put(700.0, 3200.0);
-        NECTAR_RPM_TABLE.put(1200.0, 3600.0);
-        NECTAR_RPM_TABLE.put(1775.0, 4400.0);
-        NECTAR_RPM_TABLE.put(2500.0, 5000.0);
+        NECTAR_RPM_TABLE.put(800.0, 3480.0);
+        NECTAR_RPM_TABLE.put(900.0, 3595.0);
+        NECTAR_RPM_TABLE.put(1000.0, 3630.0);
+        NECTAR_RPM_TABLE.put(1100.0, 3695.0);
+        NECTAR_RPM_TABLE.put(1200.0, 3715.0);
+        NECTAR_RPM_TABLE.put(1300.0, 3815.0);
+        NECTAR_RPM_TABLE.put(1400.0, 3895.0);
+        NECTAR_RPM_TABLE.put(1450.0, 3980.0);
+        NECTAR_RPM_TABLE.put(1550.0, 4090.0);
+        NECTAR_RPM_TABLE.put(1650.0, 4155.0);
+        NECTAR_RPM_TABLE.put(1750.0, 4305.0);
+        NECTAR_RPM_TABLE.put(1850.0, 4480.0);
     }
 
     public Shooter(HardwareMap hwMap, String motorName, ShooterMode shooterMode) {
@@ -112,6 +121,7 @@ public class Shooter extends SubsystemBase {
         lastPosition = shooterMotor.getCurrentPosition();
         this.shooterMode = shooterMode;
         this.isReady = false;
+        this.motorName = motorName;
         tgtRpm = 0;
         power = 0;
     }
@@ -269,9 +279,9 @@ public class Shooter extends SubsystemBase {
     }
 
     public void displayTelemetry(Telemetry telemetry){
-        telemetry.addData("Shooter rpm", getRPM());
-        telemetry.addData("Shooter target rpm", getTgtRpm());
+        telemetry.addData(motorName + " rpm", getRPM());
+        telemetry.addData(motorName + " target rpm", getTgtRpm());
         telemetry.addData("Goal side ", getGoalSide());
-        telemetry.addData("Is shooter ready ", isReady());
+        telemetry.addData("Is " + motorName + " ready ", isReady());
     }
 }

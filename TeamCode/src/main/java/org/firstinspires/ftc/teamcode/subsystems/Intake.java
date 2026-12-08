@@ -23,11 +23,11 @@ public class Intake extends SubsystemBase {
     }
 
     public RunCommand enableContiniousliCommand() {
-        return new RunCommand(() -> intakeMotor.setPower(1), this);
+        return new RunCommand(() -> intakeMotor.setPower(0.7), this);
     }
 
     public Command enableCommand() {
-        return new InstantCommand(() -> intakeMotor.setPower(1), this);
+        return new InstantCommand(() -> intakeMotor.setPower(0.7), this);
     }
 
     public Command enableWithPowerCommand(DoubleSupplier power){

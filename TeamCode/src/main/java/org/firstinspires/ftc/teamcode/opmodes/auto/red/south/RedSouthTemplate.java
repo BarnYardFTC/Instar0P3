@@ -9,7 +9,7 @@ public class RedSouthTemplate {
     //Positions
     private static final PoseFactory poseFactory = PoseFactory.degrees();
 
-    public static final Pose startPose = poseFactory.of(62.0822, 9.4311, 90);
+    public static final Pose startPose = poseFactory.of(62.0822, 9.4311, 180);
     public static final Pose lineShootPose = poseFactory.of(55.0079, 125.4001, 180);
     public static final Pose lineShootPoseControl1 = poseFactory.of(-82, 10, 0);
     public static final Pose lineShootPoseControl2 = poseFactory.of(110.5525, -3, 0);

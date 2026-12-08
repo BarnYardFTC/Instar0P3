@@ -7,10 +7,13 @@ import com.seattlesolvers.solverslib.command.Command;
 import com.seattlesolvers.solverslib.command.InstantCommand;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
 
+import org.firstinspires.ftc.robotcore.external.Telemetry;
+
 @Configurable
 public class Gate extends SubsystemBase {
 
     private final Servo gateServo;
+    private String servoName;
     public double closePos;
     public double openPos;
     public double servoPos = 0.9;
@@ -22,6 +25,7 @@ public class Gate extends SubsystemBase {
         gateServo.setDirection(Servo.Direction.FORWARD);
         this.openPos = openPos;
         this.closePos = closePos;
+        this.servoName = servoName;
         setClose();
     }
 
@@ -62,5 +66,9 @@ public class Gate extends SubsystemBase {
 
     public Command openCommand(){
         return new InstantCommand(this::setOpen, this);
+    }
+
+    public void displayTelemetry(Telemetry telemetry){
+        telemetry.addData(servoName + " position: ", getGatePosition());
     }
 }

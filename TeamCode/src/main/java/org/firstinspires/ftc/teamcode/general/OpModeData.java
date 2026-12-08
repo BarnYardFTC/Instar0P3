@@ -19,11 +19,12 @@ public class OpModeData {
         initalPose = initPose;
     }
 
-    public void resetPosition(Pose resetPose){
+    public void resetPosition(Pose resetPose, BarnRobot robot){
         lastPose = resetPose;
+        robot.drive.follower.setPose(lastPose);
     }
 
-    public Command resetPositionCommand(Pose resetPose){
-        return new InstantCommand(() -> resetPosition(resetPose));
+    public Command resetPositionCommand(Pose resetPose, BarnRobot robot){
+        return new InstantCommand(() -> resetPosition(resetPose, robot));
     }
 }
