@@ -8,6 +8,7 @@ import com.seattlesolvers.solverslib.gamepad.GamepadEx;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.subsystems.Drivetrain;
+import org.firstinspires.ftc.teamcode.subsystems.TurretControl;
 import org.firstinspires.ftc.teamcode.subsystems.Gate;
 import org.firstinspires.ftc.teamcode.subsystems.Intake;
 import org.firstinspires.ftc.teamcode.subsystems.Limelight;
@@ -38,7 +39,7 @@ public class BarnRobot {
     public Shooter backShooter;
     public Turret frontTurret;
     public Turret backTurret;
-    public FireControl fcs;
+    public TurretControl fcs;
     public Pinpoint pinpoint;
     public Limelight limelight;
 
@@ -114,7 +115,7 @@ public class BarnRobot {
 
         frontTurret = new Turret(opMode.hardwareMap, Hardware.FRONT_TURRET.key, Hardware.FRONT_TURRET_ENCODER.key, 90);
         backTurret = new Turret(opMode.hardwareMap, Hardware.BACK_TURRET.key, Hardware.BACK_TURRET_ENCODER.key, 90);
-        fcs = new FireControl();
+        fcs = new TurretControl();
 
     }
 
