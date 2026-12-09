@@ -36,8 +36,8 @@ public class BarnRobot {
     public Transfer transfer;
     public Gate frontGate;
     public Gate backGate;
-    public final double FRONT_OPEN_POS = 0.7;
-    public final double FRONT_CLOSE_POS = 0.27;
+    public final double FRONT_OPEN_POS = 0.25;
+    public final double FRONT_CLOSE_POS = 0.7;
     public final double BACK_OPEN_POS = 0.60;
     public final double BACK_CLOSE_POS = 0.35;
     public Shooter frontShooter;

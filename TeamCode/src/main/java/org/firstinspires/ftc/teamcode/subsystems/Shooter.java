@@ -93,7 +93,7 @@ public class Shooter extends SubsystemBase {
         POLLEN_RPM_TABLE.put(1750.0, 4305.0);
         POLLEN_RPM_TABLE.put(1850.0, 4480.0);
 
-        NECTAR_RPM_TABLE.put(800.0, 3480.0);
+        NECTAR_RPM_TABLE.put(800.0, 3300.0);
         NECTAR_RPM_TABLE.put(900.0, 3595.0);
         NECTAR_RPM_TABLE.put(1000.0, 3630.0);
         NECTAR_RPM_TABLE.put(1100.0, 3695.0);

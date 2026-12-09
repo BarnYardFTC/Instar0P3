@@ -33,17 +33,28 @@ public class TeleopTemplate {
 
         robot.backShooter.setDefaultCommand(robot.backShooter.operateShooterBasedOnDistance(opModeData.allianceColor));
         robot.frontShooter.setDefaultCommand(robot.frontShooter.operateShooterBasedOnDistance(opModeData.allianceColor));
-//        else robot.drive.setDefaultCommand(robot.drive.followPollenCommand());
-        // Binds
-//        triggerBind(GamepadKeys.Trigger.LEFT_TRIGGER, "Reverse Transfer & Intake", new ParallelCommandGroup(robot.intake.reverseCommand(), robot.transfer.reverseCommand()),new ParallelCommandGroup(robot.intake.disableCommand(),robot.transfer.disableCommand()));
-//        triggerBind(GamepadKeys.Trigger.RIGHT_TRIGGER, "Intake & Transfer", new ParallelCommandGroup(robot.intake.enableCommand(), robot.transfer.enableCommand()),new ParallelCommandGroup(robot.intake.disableCommand(),robot.transfer.disableCommand())) ;
 
-//        triggerBind(GamepadKeys.Trigger.RIGHT_TRIGGER, "Intake",
-//              robot.intake.stopIntakeOppALience(robot.limelight.isTargetInDangerZone(Limelight.Colors.RED, robot.limelight.getPythonResults())),
-//              robot.intake.stopIntakeOppALience(robot.limelight.isTargetInDangerZone(Limelight.Colors.RED, robot.limelight.getPythonResults()))
-//        );
+        robot.frontGate.closeCommand();
+        robot.backGate.closeCommand();
+        // Binds
 
         new Trigger(() -> robot.gamepadEx1.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER) > 0.01)
+                .whileActiveOnce(
+                        new ParallelCommandGroup(
+                                robot.intake.enableContiniousliCommand(),
+                                robot.transfer.enableIfReady(() -> robot.frontShooter.getReadiness() && robot.backShooter.getReadiness()) //&& robot.backShooter.getReadiness
+//                                robot.transfer.enableCommand()
+                        )
+                )
+                .whenInactive(
+                        new ParallelCommandGroup(
+                                robot.intake.disableCommand(),
+                                robot.transfer.disableCommand()
+                        )
+                );
+        binds.add(GamepadKeys.Trigger.RIGHT_TRIGGER + ": Intake & Transfer");
+
+        new Trigger(() -> robot.gamepadEx1.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER) > 0.01)
                 .whileActiveOnce(
                         new ParallelCommandGroup(
                                 robot.frontGate.openCommand(), robot.backGate.openCommand(),
@@ -59,23 +70,7 @@ public class TeleopTemplate {
                         )
                 );
 
-
-
-        binds.add(GamepadKeys.Trigger.RIGHT_TRIGGER + ": Intake & Transfer");
-        new Trigger(() -> robot.gamepadEx1.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER) > 0.01)
-                .whileActiveOnce(
-                        new ParallelCommandGroup(
-                                robot.transfer.enableWithPowerCommand(() -> -robot.gamepadEx1.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER)),
-                                robot.intake.enableWithPowerCommand(() -> -robot.gamepadEx1.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER))
-                        )
-                )
-                .whenInactive(
-                        new ParallelCommandGroup(
-                                robot.transfer.disableCommand(),
-                                robot.intake.disableCommand()
-                        )
-                );
-        binds.add(GamepadKeys.Trigger.LEFT_TRIGGER + ": activate reversed intake + transfer");
+        binds.add(GamepadKeys.Trigger.LEFT_TRIGGER + ": shoot sequence");
 
         toggleBind(GamepadKeys.Button.A, "Change to opposite cell",
                 new ParallelCommandGroup(
@@ -103,7 +98,16 @@ public class TeleopTemplate {
                 )
         );
 
-        keyBind(GamepadKeys.Button.X, "Reset position", opModeData.resetPositionCommand(new Pose(8.6, 8.1, Math.toRadians(90)), robot));
+        keyBind(GamepadKeys.Button.Y, "Reset position", opModeData.resetPositionCommand(new Pose(8.6, 8.1, Math.toRadians(90)), robot));
+        toggleBind(GamepadKeys.Button.X, "Outtake",
+                new ParallelCommandGroup(
+                        robot.intake.reverseCommand(),
+                        robot.transfer.reverseCommand()
+                ), new ParallelCommandGroup(
+                        robot.intake.disableCommand(),
+                        robot.transfer.disableCommand()
+                )
+                );
 
         keyBind(GamepadKeys.Button.RIGHT_BUMPER, "Turn Turret Right",
                 new ParallelCommandGroup(
@@ -175,8 +179,8 @@ public class TeleopTemplate {
         robot.frontShooter.displayTelemetry(robot.telemetry);
 
         robot.telemetry.addLine("________ TURRET ________");
-//        robot.telemetry.addData("Front turret angle: ", robot.frontTurret.getAngle());
-//        robot.telemetry.addData("Back turret angle: ", robot.backTurret.getAngle());
+        robot.telemetry.addData("Front turret angle: ", robot.frontTurret.getAbsoluteAngle());
+        robot.telemetry.addData("Back turret angle: ", robot.backTurret.getAbsoluteAngle());
 
         robot.telemetry.addLine("________ GATE ________");
         robot.telemetry.addData("Front gate position: ", robot.frontGate.getGatePositionEnum());
