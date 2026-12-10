@@ -39,7 +39,7 @@ public class Shooter extends SubsystemBase {
     private int lastPosition;
     private double rpm = 0;
     public static double rpmOffset = 0;
-    public static double tgtRpm = 0; // delete static when done testing!!!!!!!!!!!!!!!!!!
+    public double tgtRpm = 0; // delete static when done testing!!!!!!!!!!!!!!!!!!
     private double shooterVoltage;
     private boolean isReady;
     public enum READINESS {READY, UNREADY}
@@ -139,7 +139,8 @@ public class Shooter extends SubsystemBase {
     }
 
     public void updateRPM() {
-        double rawRpm = (shooterMotor.getVelocity() * 60.0) / TICKS_PER_REVOLUTION;
+        double encoderSign = (shooterMode == ShooterMode.POLLEN) ? -1.0 : 1.0;
+        double rawRpm = encoderSign * (shooterMotor.getVelocity() * 60.0) / TICKS_PER_REVOLUTION;
         this.rpm = (this.rpm == 0) ? rawRpm : (00.2 * rawRpm + 0.8 * this.rpm);
     }
 

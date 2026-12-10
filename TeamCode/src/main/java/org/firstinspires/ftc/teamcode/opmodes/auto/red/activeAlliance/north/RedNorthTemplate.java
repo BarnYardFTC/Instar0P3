@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.opmodes.auto.red.north;
+package org.firstinspires.ftc.teamcode.opmodes.auto.red.activeAlliance.north;
 
 import com.pedropathing.api.Paths;
 import com.pedropathing.api.PoseFactory;
@@ -24,26 +24,24 @@ public class RedNorthTemplate {
 //    public static final Pose northParkPose = poseFactory.of(10.0558, 119.0276, 180);
 //    public static final Pose southParkPose = poseFactory.of(7.67, 95.69, 180);
 
-    public static final Pose startPose = poseFactory.of(62.2004, 132.7015, 270);
-    public static final Pose lineCollectPose = poseFactory.of(8.5857, 8.1841, 270);
-    public static final Pose lineCollectPoseControl1 = poseFactory.of(4.5217, 75.7703, 0);
-    public static final Pose lineCollectPoseControl2 = poseFactory.of(23.092, 20.2829, 0);
-    public static final Pose lineCollectPoseControl3 = poseFactory.of(8.8112, 33.0443, 0);
-    public static final Pose shootPose = poseFactory.of(46.7633, 122.1377, 270);
-    public static final Pose shootPoseControl1 = poseFactory.of(20.9082, 88.7016, 0);
-    public static final Pose northParkPose = poseFactory.of(11.891, 118.3113, 270);
+    public static final Pose start = poseFactory.of(62.2004, 132.7015, 270);
+    public static final Pose point1 = poseFactory.of(8.5857, 8.1841, 270);
+    public static final Pose point1Control1 = poseFactory.of(4.5217, 75.7703, 0);
+    public static final Pose point1Control2 = poseFactory.of(23.092, 20.2829, 0);
+    public static final Pose point1Control3 = poseFactory.of(8.8112, 33.0443, 0);
+    public static final Pose point2 = poseFactory.of(46.7633, 122.1377, 270);
+    public static final Pose point2Control1 = poseFactory.of(20.9082, 88.7016, 0);
+    public static final Pose point3 = poseFactory.of(11.891, 118.3113, 270);
 
-    //Paths
-
-    public static Path collectLine() {
-        return Paths.curve(startPose, lineCollectPoseControl1, lineCollectPoseControl2, lineCollectPoseControl3, lineCollectPose).constant(lineCollectPose);
+    public static Path path1() {
+        return Paths.curve(start, point1Control1, point1Control2, point1Control3, point1).constant(point1);
     }
 
-    public static Path lineToShoot() {
-        return Paths.curve(lineCollectPose, shootPoseControl1, shootPose).constant(shootPose);
+    public static Path path2() {
+        return Paths.curve(point1, point2Control1, point2).constant(point2);
     }
 
-    public static Path shootToPark() {
-        return Paths.line(shootPose, northParkPose).constant(northParkPose);
+    public static Path path3() {
+        return Paths.line(point2, point3).constant(point3);
     }
 }

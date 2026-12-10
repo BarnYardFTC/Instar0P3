@@ -1,8 +1,7 @@
-package org.firstinspires.ftc.teamcode.opmodes.auto.red.north;
-import static org.firstinspires.ftc.teamcode.opmodes.auto.red.north.RedNorthTemplate.*;
+package org.firstinspires.ftc.teamcode.opmodes.auto.red.activeAlliance.north;
+import static org.firstinspires.ftc.teamcode.opmodes.auto.red.activeAlliance.north.RedNorthTemplate.*;
 
 
-import com.pedropathing.follower.Follower;
 import com.seattlesolvers.solverslib.command.Command;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.seattlesolvers.solverslib.command.CommandOpMode;
@@ -24,11 +23,11 @@ public class NorthPreloadPark extends CommandOpMode {
         OpModeData opModeData = new OpModeData(
                 OpModeData.AllianceColor.RED,
                 OpModeData.OpModeType.AUTONOMOUS,
-                startPose
+                start
         );
         robot = BarnRobot.getInstance();
         robot.init(this, opModeData);
-        robot.drive.follower.setPose(startPose);
+        robot.drive.follower.setPose(start);
         robot.backGate.closeCommand();
         robot.backShooter.setDefaultCommand(robot.backShooter.operateShooterBasedOnDistance(opModeData.allianceColor));
 
@@ -38,15 +37,19 @@ public class NorthPreloadPark extends CommandOpMode {
     public Command autoRoutine(){
         return new SequentialCommandGroup(
                 new ParallelCommandGroup(robot.intake.enableCommand(), robot.transfer.enableCommand()),
-                new FollowPathCommand(robot.drive.follower, collectLine()),
-                new WaitCommand(200),
+                new ParallelCommandGroup(robot.frontGate.openCommand(), robot.backGate.openCommand()),
+                new WaitCommand(8000),
+                new ParallelCommandGroup(robot.frontGate.closeCommand(), robot.backGate.closeCommand()),
+                new ParallelCommandGroup(robot.intake.enableCommand(), robot.transfer.enableCommand()),
+                new FollowPathCommand(robot.drive.follower, path1()),
+                new WaitCommand(1000),
                 new ParallelCommandGroup(robot.intake.disableCommand(), robot.transfer.disableCommand()),
-                new FollowPathCommand(robot.drive.follower, lineToShoot()),
+                new FollowPathCommand(robot.drive.follower, path2()),
                 new ParallelCommandGroup(robot.intake.enableCommand(), robot.transfer.enableCommand()),
                 new ParallelCommandGroup(robot.frontGate.openCommand(), robot.backGate.openCommand()),
-                new WaitCommand(4000),
+                new WaitCommand(8000),
                 new ParallelCommandGroup(robot.frontGate.closeCommand(), robot.backGate.closeCommand()),
-                new FollowPathCommand(robot.drive.follower, shootToPark())
+                new FollowPathCommand(robot.drive.follower, path3())
                 );
     }
 

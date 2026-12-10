@@ -43,7 +43,6 @@ public class TeleopTemplate {
                         new ParallelCommandGroup(
                                 robot.intake.enableContiniousliCommand(),
                                 robot.transfer.enableIfReady(() -> robot.frontShooter.getReadiness() && robot.backShooter.getReadiness()) //&& robot.backShooter.getReadiness
-//                                robot.transfer.enableCommand()
                         )
                 )
                 .whenInactive(
@@ -82,7 +81,7 @@ public class TeleopTemplate {
                     robot.frontShooter.setGoalSideCommand(Shooter.GOAL_SIDES.NORTH)
                 ));
 
-        holdBind(GamepadKeys.Button.LEFT_STICK_BUTTON, "Change speed", robot.drive.setSlowModeCommand(), robot.drive.setFastModeCommand());
+        toggleBind(GamepadKeys.Button.A, "Change speed", robot.drive.setSlowModeCommand(), robot.drive.setFastModeCommand());
 
         toggleBind(GamepadKeys.Button.DPAD_UP, "frontGate", robot.frontGate.openCommand(), robot.frontGate.closeCommand());
         toggleBind(GamepadKeys.Button.DPAD_DOWN, "backGate", robot.backGate.openCommand(), robot.backGate.closeCommand());
@@ -163,14 +162,17 @@ public class TeleopTemplate {
     }
 
     public static void periodic(){
+        robot.telemetry.addLine("----------------------Important data-------------------");
+        robot.telemetry.addData("GOAL SIDE: ", robot.frontShooter.getGoalSide());
+        robot.telemetry.addLine("----------------------Other Data-----------------------");
 
         robot.telemetry.addLine("________ ROBOT POSITION ________");
         robot.telemetry.addData("Robot x: ", robot.drive.follower.pose().x());
         robot.telemetry.addData("Robot y: ", robot.drive.follower.pose().y());
         robot.telemetry.addData("Robot heading: ", robot.drive.follower.pose().heading());
 
-        robot.telemetry.addData("Robot speed: ", robot.drive.speedModifier);
-        robot.telemetry.addLine("________ SHOOTER ________");
+//        robot.telemetry.addData("Robot speed: ", robot.drive.speedModifier);
+        robot.telemetry.addLine("____________ SHOOTER ____________");
         robot.telemetry.addData("Front shooter speed: ", robot.frontShooter.getRPM());
         robot.telemetry.addData("Back shooter distance to cell: ", robot.backShooter.getDistanceToGoalMM(robot.drive.follower.pose().x(), robot.drive.follower.pose().y(), robot.drive.follower.pose().heading(), robot.opModeData.allianceColor));
         robot.backShooter.displayTelemetry(robot.telemetry);
