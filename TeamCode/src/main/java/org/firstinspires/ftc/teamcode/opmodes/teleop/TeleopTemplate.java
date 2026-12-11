@@ -109,16 +109,10 @@ public class TeleopTemplate {
                 );
 
         keyBind(GamepadKeys.Button.RIGHT_BUMPER, "Turn Turret Right",
-                new ParallelCommandGroup(
-                        robot.backTurret.addTgtCommand(10),
-                        robot.frontTurret.addTgtCommand(10)
-                )
+                        robot.fcs.adjustByCommand(10)
         );
         keyBind(GamepadKeys.Button.LEFT_BUMPER, "Turn Turret Left",
-            new ParallelCommandGroup(
-                    robot.backTurret.addTgtCommand(-10),
-                    robot.frontTurret.addTgtCommand(-10)
-            )
+            robot.fcs.adjustByCommand(-10)
         );
     }
 
@@ -181,8 +175,8 @@ public class TeleopTemplate {
         robot.frontShooter.displayTelemetry(robot.telemetry);
 
         robot.telemetry.addLine("________ TURRET ________");
-        robot.telemetry.addData("Front turret angle: ", robot.frontTurret.getAbsoluteAngle());
-        robot.telemetry.addData("Back turret angle: ", robot.backTurret.getAbsoluteAngle());
+        robot.telemetry.addData("Front turret angle: ", robot.frontTurret.getNominalAngle());
+        robot.telemetry.addData("Back turret angle: ", robot.backTurret.getNominalAngle());
 
         robot.telemetry.addLine("________ GATE ________");
         robot.telemetry.addData("Front gate position: ", robot.frontGate.getGatePositionEnum());

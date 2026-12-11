@@ -81,11 +81,11 @@ public class TestTeleop extends CommandOpMode {
                 );
         robot.gamepadEx1.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER)
                 .whenPressed(
-                        robot.backTurret.addTgtCommand(-10)
+                        robot.fcs.adjustByCommand(-10)
                 );
         robot.gamepadEx1.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER)
                 .whenPressed(
-                        robot.backTurret.addTgtCommand(10)
+                        robot.fcs.adjustByCommand(10)
                 );
     }
 
