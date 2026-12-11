@@ -110,9 +110,10 @@ public class BarnRobot {
         backShooter = new Shooter(opMode.hardwareMap, Hardware.SHOOTER_BACK.key, Shooter.ShooterMode.POLLEN);
         frontTurret = new Turret(opMode.hardwareMap, Hardware.FRONT_TURRET.key, Hardware.FRONT_TURRET_ENCODER.key, 90);
         backTurret = new Turret(opMode.hardwareMap, Hardware.BACK_TURRET.key, Hardware.BACK_TURRET_ENCODER.key, 90);
+        fcs = new TurretControl();
     }
 
-    public void turretTestInit(OpMode opMode) { // keep separate for now
+    public void turretTestInit(OpMode opMode) { // only for Comrades testing
         gamepadEx1 = new GamepadEx(opMode.gamepad1);
         telemetry = new JoinedTelemetry(opMode.telemetry, PanelsTelemetry.INSTANCE.getFtcTelemetry());
         pinpoint = new Pinpoint(opMode.hardwareMap, Hardware.PINPOINT.key);
