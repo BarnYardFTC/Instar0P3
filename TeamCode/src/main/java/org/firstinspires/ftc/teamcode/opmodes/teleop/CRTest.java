@@ -6,12 +6,14 @@ import com.seattlesolvers.solverslib.command.CommandOpMode;
 import com.seattlesolvers.solverslib.gamepad.GamepadEx;
 import com.seattlesolvers.solverslib.gamepad.GamepadKeys;
 
+import org.firstinspires.ftc.teamcode.general.BarnRobot;
 import org.firstinspires.ftc.teamcode.subsystems.Turret;
 
 @TeleOp(name = "CRTest", group = "Test")
 public class CRTest extends CommandOpMode {
     Turret backTurret;
     GamepadEx gamepad;
+
     @Override
     public void initialize() {
         backTurret = new Turret(this.hardwareMap, "backTurret", "backTurretEncoder");
@@ -24,9 +26,9 @@ public class CRTest extends CommandOpMode {
     @Override
     public void run() {
         super.run();
-        this.telemetry.addData("Back Turret", backTurret.getNominalAngle());
-        this.telemetry.addData("Back Raw angle", backTurret.getAbsoluteAngle());
-        this.telemetry.addData("Back Target angle", backTurret.getTgt());
-        this.telemetry.update();
+        BarnRobot.getInstance().telemetry.addData("Back Turret", backTurret.getNominalAngle());
+        BarnRobot.getInstance().telemetry.addData("Back Raw angle", backTurret.getAbsoluteAngle());
+        BarnRobot.getInstance().telemetry.addData("Back Target angle", backTurret.getTgt());
+        BarnRobot.getInstance().telemetry.update();
     }
 }

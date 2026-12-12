@@ -5,6 +5,7 @@ import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.gam
 import com.bylazar.gamepad.PanelsGamepad;
 import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.seattlesolvers.solverslib.command.InstantCommand;
@@ -104,8 +105,8 @@ public class BarnRobot {
         transfer = new Transfer(opMode.hardwareMap, Hardware.TRANSFER.key);
         frontGate = new Gate(opMode.hardwareMap, Hardware.FRONT_GATE.key, FRONT_CLOSE_POS, FRONT_OPEN_POS);
         backGate = new Gate(opMode.hardwareMap, Hardware.BACK_GATE.key, BACK_CLOSE_POS, BACK_OPEN_POS);
-        frontShooter = new Shooter(opMode.hardwareMap, Hardware.SHOOTER_FRONT.key, Shooter.ShooterMode.NECTAR);
-        backShooter = new Shooter(opMode.hardwareMap, Hardware.SHOOTER_BACK.key, Shooter.ShooterMode.POLLEN);
+        frontShooter = new Shooter(opMode.hardwareMap, Hardware.SHOOTER_FRONT.key, Shooter.ShooterMode.NECTAR, DcMotorSimple.Direction.FORWARD);
+        backShooter = new Shooter(opMode.hardwareMap, Hardware.SHOOTER_BACK.key, Shooter.ShooterMode.POLLEN, DcMotorSimple.Direction.REVERSE);
         frontTurret = new Turret(opMode.hardwareMap, Hardware.FRONT_TURRET.key, Hardware.FRONT_TURRET_ENCODER.key);
         backTurret = new Turret(opMode.hardwareMap, Hardware.BACK_TURRET.key, Hardware.BACK_TURRET_ENCODER.key);
     }

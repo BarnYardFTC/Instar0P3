@@ -31,8 +31,8 @@ public class TeleopTemplate {
         robot.drive.follower.setPose(opModeData.initalPose);
         robot.drive.follower.update();
 
-        robot.backShooter.setDefaultCommand(robot.backShooter.operateShooterBasedOnDistance(opModeData.allianceColor));
-        robot.frontShooter.setDefaultCommand(robot.frontShooter.operateShooterBasedOnDistance(opModeData.allianceColor));
+//        robot.backShooter.setDefaultCommand(robot.backShooter.operateShooterBasedOnDistance(opModeData.allianceColor));
+//        robot.frontShooter.setDefaultCommand(robot.frontShooter.operateShooterBasedOnDistance(opModeData.allianceColor));
 
         robot.frontGate.closeCommand();
         robot.backGate.closeCommand();
@@ -81,7 +81,7 @@ public class TeleopTemplate {
                     robot.frontShooter.setGoalSideCommand(Shooter.GOAL_SIDES.NORTH)
                 ));
 
-        toggleBind(GamepadKeys.Button.A, "Change speed", robot.drive.setSlowModeCommand(), robot.drive.setFastModeCommand());
+//        toggleBind(GamepadKeys.Button.A, "Change speed", robot.drive.setSlowModeCommand(), robot.drive.setFastModeCommand());
 
         toggleBind(GamepadKeys.Button.DPAD_UP, "frontGate", robot.frontGate.openCommand(), robot.frontGate.closeCommand());
         toggleBind(GamepadKeys.Button.DPAD_DOWN, "backGate", robot.backGate.openCommand(), robot.backGate.closeCommand());
@@ -181,8 +181,8 @@ public class TeleopTemplate {
         robot.frontShooter.displayTelemetry(robot.telemetry);
 
         robot.telemetry.addLine("________ TURRET ________");
-        robot.telemetry.addData("Front turret angle: ", robot.frontTurret.getAbsoluteAngle());
-        robot.telemetry.addData("Back turret angle: ", robot.backTurret.getAbsoluteAngle());
+        robot.telemetry.addData("Front turret angle: ", robot.frontTurret.getNominalAngle());
+        robot.telemetry.addData("Back turret angle: ", robot.backTurret.getNominalAngle());
 
         robot.telemetry.addLine("________ GATE ________");
         robot.telemetry.addData("Front gate position: ", robot.frontGate.getGatePositionEnum());
