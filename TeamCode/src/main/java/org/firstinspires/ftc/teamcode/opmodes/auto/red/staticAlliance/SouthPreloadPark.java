@@ -5,7 +5,9 @@ import static org.firstinspires.ftc.teamcode.opmodes.auto.red.staticAlliance.Red
 import com.seattlesolvers.solverslib.command.Command;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.seattlesolvers.solverslib.command.CommandOpMode;
+import com.seattlesolvers.solverslib.command.InstantCommand;
 import com.seattlesolvers.solverslib.command.ParallelCommandGroup;
+import com.seattlesolvers.solverslib.command.RunCommand;
 import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
 import com.seattlesolvers.solverslib.command.WaitCommand;
 import com.seattlesolvers.solverslib.pedroCommand.FollowPathCommand;
@@ -36,7 +38,6 @@ public class SouthPreloadPark extends CommandOpMode {
 
     public Command autoRoutine(){
         return new SequentialCommandGroup(
-                robot.backShooter.setGoalSideCommand(Shooter.GOAL_SIDES.SOUTH),
                 robot.backTurret.setTgtCommand(78),
                 new WaitCommand(1000),
                 new ParallelCommandGroup(robot.intake.enableCommand(), robot.transfer.enableCommand()),
@@ -46,7 +47,6 @@ public class SouthPreloadPark extends CommandOpMode {
                 robot.backTurret.setTgtCommand(-95),
                 new FollowPathCommand(robot.drive.follower, goCollectLineNShoot()),
                 new ParallelCommandGroup(robot.intake.disableCommand(), robot.transfer.disableCommand()),
-                robot.backShooter.setGoalSideCommand(Shooter.GOAL_SIDES.NORTH),
                 new WaitCommand(1000),
 //                new WaitCommand(5000), // time to aim turret by hands
                 new ParallelCommandGroup(robot.intake.enableCommand(), robot.transfer.enableCommand()),

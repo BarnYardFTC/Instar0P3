@@ -31,24 +31,21 @@ public class TeleopTemplate {
         robot.drive.follower.setPose(opModeData.initalPose);
         robot.drive.follower.update();
 
-//        robot.backShooter.setDefaultCommand(robot.backShooter.operateShooterBasedOnDistance(opModeData.allianceColor));
-//        robot.frontShooter.setDefaultCommand(robot.frontShooter.operateShooterBasedOnDistance(opModeData.allianceColor));
+        robot.backShooter.setDefaultCommand(robot.backShooter.operateShooterBasedOnDistance(opModeData.allianceColor));
+        robot.frontShooter.setDefaultCommand(robot.frontShooter.operateShooterBasedOnDistance(opModeData.allianceColor));
 
-        robot.frontGate.closeCommand();
-        robot.backGate.closeCommand();
+        robot.commandGroups.closeBothGates();
         // Binds
 
         new Trigger(() -> robot.gamepadEx1.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER) > 0.01)
                 .whileActiveOnce(
                         new ParallelCommandGroup(
-                                robot.intake.enableContiniousliCommand(),
-                                robot.transfer.enableIfReady(() -> robot.frontShooter.getReadiness() && robot.backShooter.getReadiness()) //&& robot.backShooter.getReadiness
+                                robot.commandGroups.startCollecting()
                         )
                 )
                 .whenInactive(
                         new ParallelCommandGroup(
-                                robot.intake.disableCommand(),
-                                robot.transfer.disableCommand()
+                                robot.commandGroups.stopCollecting()
                         )
                 );
         binds.add(GamepadKeys.Trigger.RIGHT_TRIGGER + ": Intake & Transfer");
@@ -56,30 +53,24 @@ public class TeleopTemplate {
         new Trigger(() -> robot.gamepadEx1.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER) > 0.01)
                 .whileActiveOnce(
                         new ParallelCommandGroup(
-                                robot.frontGate.openCommand(), robot.backGate.openCommand(),
+                                robot.commandGroups.openBothGates(),
                                 robot.transfer.enableIfReady(() -> robot.frontShooter.getReadiness() && robot.backShooter.getReadiness()),//&& robot.backShooter.getReadiness
                                 robot.intake.enableCommand()
                         )
                 )
                 .whenInactive(
                         new ParallelCommandGroup(
-                                robot.frontGate.closeCommand(), robot.backGate.closeCommand(),
-                                robot.intake.disableCommand(),
-                                robot.transfer.disableCommand()
+                                robot.commandGroups.closeBothGates(),
+                                robot.commandGroups.stopCollecting()
                         )
                 );
 
         binds.add(GamepadKeys.Trigger.LEFT_TRIGGER + ": shoot sequence");
 
         toggleBind(GamepadKeys.Button.A, "Change to opposite cell",
-                new ParallelCommandGroup(
-                    robot.backShooter.setGoalSideCommand(Shooter.GOAL_SIDES.SOUTH),
-                    robot.frontShooter.setGoalSideCommand(Shooter.GOAL_SIDES.SOUTH)
-                ),
-                new ParallelCommandGroup(
-                    robot.backShooter.setGoalSideCommand(Shooter.GOAL_SIDES.NORTH),
-                    robot.frontShooter.setGoalSideCommand(Shooter.GOAL_SIDES.NORTH)
-                ));
+                robot.commandGroups.setShooterGoal(Shooter.GOAL_SIDES.SOUTH),
+                robot.commandGroups.setShooterGoal(Shooter.GOAL_SIDES.NORTH)
+                );
 
 //        toggleBind(GamepadKeys.Button.A, "Change speed", robot.drive.setSlowModeCommand(), robot.drive.setFastModeCommand());
 
@@ -87,38 +78,22 @@ public class TeleopTemplate {
         toggleBind(GamepadKeys.Button.DPAD_DOWN, "backGate", robot.backGate.openCommand(), robot.backGate.closeCommand());
 
         toggleBind(GamepadKeys.Button.B, "Stop Shooter",
-                new ParallelCommandGroup(
-                        robot.backShooter.stopShooter(),
-                        robot.frontShooter.stopShooter()
-                ),
-                new ParallelCommandGroup(
-                    robot.backShooter.operateShooterBasedOnDistance(opModeData.allianceColor),
-                    robot.frontShooter.operateShooterBasedOnDistance(opModeData.allianceColor)
-                )
+                        robot.commandGroups.deactivateShooters(),
+                        robot.commandGroups.activateShooters(opModeData.allianceColor)
         );
 
         keyBind(GamepadKeys.Button.Y, "Reset position", opModeData.resetPositionCommand(new Pose(8.6, 8.1, Math.toRadians(90)), robot));
         toggleBind(GamepadKeys.Button.X, "Outtake",
-                new ParallelCommandGroup(
-                        robot.intake.reverseCommand(),
-                        robot.transfer.reverseCommand()
-                ), new ParallelCommandGroup(
-                        robot.intake.disableCommand(),
-                        robot.transfer.disableCommand()
-                )
+                robot.commandGroups.reverseCollecting(),
+                robot.commandGroups.stopCollecting()
                 );
 
         keyBind(GamepadKeys.Button.RIGHT_BUMPER, "Turn Turret Right",
-                new ParallelCommandGroup(
-                        robot.backTurret.addTgtCommand(10),
-                        robot.frontTurret.addTgtCommand(10)
-                )
+                robot.commandGroups.setTurretTargetAngles(10, 10)
         );
         keyBind(GamepadKeys.Button.LEFT_BUMPER, "Turn Turret Left",
-            new ParallelCommandGroup(
-                    robot.backTurret.addTgtCommand(-10),
-                    robot.frontTurret.addTgtCommand(-10)
-            )
+                robot.commandGroups.setTurretTargetAngles(-10, -10)
+
         );
     }
 
@@ -163,7 +138,11 @@ public class TeleopTemplate {
 
     public static void periodic(){
         robot.telemetry.addLine("----------------------Important data-------------------");
-        robot.telemetry.addData("GOAL SIDE: ", robot.frontShooter.getGoalSide());
+        robot.telemetry.addData("GOAL SIDE: ", robot.backShooter.getGoalSide());
+
+        robot.telemetry.addLine("________ GATE ________");
+        robot.telemetry.addData("Front gate position: ", robot.frontGate.getGatePositionEnum());
+        robot.telemetry.addData("Back gate position: ", robot.backGate.getGatePositionEnum());
         robot.telemetry.addLine("----------------------Other Data-----------------------");
 
         robot.telemetry.addLine("________ ROBOT POSITION ________");
@@ -183,10 +162,6 @@ public class TeleopTemplate {
         robot.telemetry.addLine("________ TURRET ________");
         robot.telemetry.addData("Front turret angle: ", robot.frontTurret.getNominalAngle());
         robot.telemetry.addData("Back turret angle: ", robot.backTurret.getNominalAngle());
-
-        robot.telemetry.addLine("________ GATE ________");
-        robot.telemetry.addData("Front gate position: ", robot.frontGate.getGatePositionEnum());
-        robot.telemetry.addData("Back gate position: ", robot.backGate.getGatePositionEnum());
 
 //        robot.telemetry.addLine("________ LIMELIGHT ________");
 //        robot.telemetry.addData("isDanger?: ", robot.limelight.isTargetInDangerZone(Limelight.Colors.RED, robot.limelight.getPythonResults()));

@@ -38,7 +38,7 @@ public class NorthPreloadPark extends CommandOpMode {
         return new SequentialCommandGroup(
                 new ParallelCommandGroup(robot.intake.enableCommand(), robot.transfer.enableCommand()),
                 new ParallelCommandGroup(robot.frontGate.openCommand(), robot.backGate.openCommand()),
-                new WaitCommand(8000),
+                new WaitCommand(4000),
                 new ParallelCommandGroup(robot.frontGate.closeCommand(), robot.backGate.closeCommand()),
                 new ParallelCommandGroup(robot.intake.enableCommand(), robot.transfer.enableCommand()),
                 new FollowPathCommand(robot.drive.follower, path1()),
@@ -48,7 +48,7 @@ public class NorthPreloadPark extends CommandOpMode {
                 new WaitCommand(5000), // time to aim turret by hands
                 new ParallelCommandGroup(robot.intake.enableCommand(), robot.transfer.enableCommand()),
                 new ParallelCommandGroup(robot.frontGate.openCommand(), robot.backGate.openCommand()),
-                new WaitCommand(8000),
+                new WaitCommand(4000),
                 new ParallelCommandGroup(robot.frontGate.closeCommand(), robot.backGate.closeCommand()),
                 new FollowPathCommand(robot.drive.follower, path3())
                 );

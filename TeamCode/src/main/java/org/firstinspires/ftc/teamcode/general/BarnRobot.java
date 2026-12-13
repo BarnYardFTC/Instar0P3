@@ -12,6 +12,7 @@ import com.seattlesolvers.solverslib.command.InstantCommand;
 import com.seattlesolvers.solverslib.gamepad.GamepadEx;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
+import org.firstinspires.ftc.teamcode.subsystems.CommandGroups;
 import org.firstinspires.ftc.teamcode.subsystems.Drivetrain;
 import org.firstinspires.ftc.teamcode.subsystems.Gate;
 import org.firstinspires.ftc.teamcode.subsystems.Intake;
@@ -47,6 +48,7 @@ public class BarnRobot {
     public Turret backTurret;
     public Pinpoint pinpoint;
     public Limelight limelight;
+    public CommandGroups commandGroups;
 
     public enum Hardware {
         DRIVETRAIN_LB("leftBackDrivetrain"),
@@ -109,6 +111,7 @@ public class BarnRobot {
         backShooter = new Shooter(opMode.hardwareMap, Hardware.SHOOTER_BACK.key, Shooter.ShooterMode.POLLEN, DcMotorSimple.Direction.REVERSE);
         frontTurret = new Turret(opMode.hardwareMap, Hardware.FRONT_TURRET.key, Hardware.FRONT_TURRET_ENCODER.key);
         backTurret = new Turret(opMode.hardwareMap, Hardware.BACK_TURRET.key, Hardware.BACK_TURRET_ENCODER.key);
+        commandGroups = new CommandGroups(this);
     }
 
     public void periodic() {

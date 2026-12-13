@@ -1,7 +1,6 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
 import com.bylazar.configurables.annotations.Configurable;
-import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
@@ -14,10 +13,8 @@ import com.seattlesolvers.solverslib.command.RunCommand;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
-import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 import org.firstinspires.ftc.teamcode.general.BarnRobot;
 import org.firstinspires.ftc.teamcode.general.OpModeData;
-import org.firstinspires.ftc.teamcode.opmodes.teleop.TeleopTemplate;
 
 import java.util.Map;
 import java.util.TreeMap;
@@ -50,7 +47,7 @@ public class Shooter extends SubsystemBase {
     public enum GOAL_SIDES {NORTH, SOUTH}
 
     private ShooterMode shooterMode;
-    private GOAL_SIDES goalSide = GOAL_SIDES.NORTH;
+    public GOAL_SIDES goalSide = GOAL_SIDES.NORTH;
 
     public final double POLLEN_SHOOTER_ANGLE = 53.0;
     public final double NECTAR_SHOOTER_ANGLE = 47.0;
@@ -210,6 +207,7 @@ public class Shooter extends SubsystemBase {
     public double getDistanceToGoalMM(double robotXInches, double robotYInches,double headingRad, OpModeData.AllianceColor alliance) {
         double goalX;
         double goalY;
+        autoSideSetter(robotYInches);
 
         if (alliance == OpModeData.AllianceColor.RED) {
             goalX = (goalSide == GOAL_SIDES.NORTH) ? RED_NORTH_SIDE_X : RED_SOUTH_SIDE_X;
@@ -271,12 +269,12 @@ public class Shooter extends SubsystemBase {
         return goalSide;
     }
 
-//    public void autoSideSetter(double robotX, double robotY, OpModeData.AllianceColor alliance){
-//        switch(alliance){
-//            case RED:
-//                if (robot)
-//        }
-//    }
+    private void autoSideSetter(double robotY){
+        if (robotY < 72.0){
+            setGoalSide(GOAL_SIDES.SOUTH);
+        }
+        else setGoalSide(GOAL_SIDES.NORTH);
+    }
 
     public RunCommand operateShooterBasedOnDistance(OpModeData.AllianceColor alliance){
         return new RunCommand(() -> setTargetRPM(setShooterSpeedDependsOnDist(alliance)), this);
