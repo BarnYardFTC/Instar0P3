@@ -39,7 +39,7 @@ public class Shooter extends SubsystemBase {
     private int lastPosition;
     private double rpm = 0;
     public static double rpmOffset = 0;
-    public double tgtRpm = 0; // delete static when done testing!!!!!!!!!!!!!!!!!!
+    public static double tgtRpm = 0; // delete static when done testing!!!!!!!!!!!!!!!!!!
     private double shooterVoltage;
     private boolean isReady;
     public enum READINESS {READY, UNREADY}
@@ -82,11 +82,11 @@ public class Shooter extends SubsystemBase {
     static {
         POLLEN_RPM_TABLE.put(800.0, 3480.0);
         POLLEN_RPM_TABLE.put(900.0, 3595.0);
-        POLLEN_RPM_TABLE.put(1000.0, 3630.0);
-        POLLEN_RPM_TABLE.put(1100.0, 3695.0);
-        POLLEN_RPM_TABLE.put(1200.0, 3715.0);
-        POLLEN_RPM_TABLE.put(1300.0, 3815.0);
-        POLLEN_RPM_TABLE.put(1400.0, 3895.0);
+        POLLEN_RPM_TABLE.put(1000.0, 3330.0);
+        POLLEN_RPM_TABLE.put(1100.0, 3370.0);
+        POLLEN_RPM_TABLE.put(1200.0, 3450.0);
+        POLLEN_RPM_TABLE.put(1300.0, 3550.0);
+        POLLEN_RPM_TABLE.put(1400.0, 3600.0);
         POLLEN_RPM_TABLE.put(1450.0, 3980.0);
         POLLEN_RPM_TABLE.put(1550.0, 4090.0);
         POLLEN_RPM_TABLE.put(1650.0, 4155.0);
@@ -107,11 +107,11 @@ public class Shooter extends SubsystemBase {
         NECTAR_RPM_TABLE.put(1850.0, 4480.0);
     }
 
-    public Shooter(HardwareMap hwMap, String motorName, ShooterMode shooterMode) {
+    public Shooter(HardwareMap hwMap, String motorName, ShooterMode shooterMode, DcMotorSimple.Direction direction) {
         shooterMotor = hwMap.get(DcMotorEx.class, motorName);
 
         shooterMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
-        shooterMotor.setDirection(DcMotorSimple.Direction.FORWARD);
+        shooterMotor.setDirection(direction);
         shooterMotor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         shooterMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         this.voltageSensor = hwMap.voltageSensor.iterator().next();
@@ -139,8 +139,8 @@ public class Shooter extends SubsystemBase {
     }
 
     public void updateRPM() {
-        double encoderSign = (shooterMode == ShooterMode.POLLEN) ? -1.0 : 1.0;
-        double rawRpm = encoderSign * (shooterMotor.getVelocity() * 60.0) / TICKS_PER_REVOLUTION;
+//        double encoderSign = (shooterMode == ShooterMode.POLLEN) ? -1.0 : 1.0;
+        double rawRpm = (shooterMotor.getVelocity() * 60.0) / TICKS_PER_REVOLUTION;
         this.rpm = (this.rpm == 0) ? rawRpm : (00.2 * rawRpm + 0.8 * this.rpm);
     }
 
@@ -270,6 +270,13 @@ public class Shooter extends SubsystemBase {
     public GOAL_SIDES getGoalSide(){
         return goalSide;
     }
+
+//    public void autoSideSetter(double robotX, double robotY, OpModeData.AllianceColor alliance){
+//        switch(alliance){
+//            case RED:
+//                if (robot)
+//        }
+//    }
 
     public RunCommand operateShooterBasedOnDistance(OpModeData.AllianceColor alliance){
         return new RunCommand(() -> setTargetRPM(setShooterSpeedDependsOnDist(alliance)), this);
