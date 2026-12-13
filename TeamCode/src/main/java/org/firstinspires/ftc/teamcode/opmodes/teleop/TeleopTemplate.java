@@ -34,19 +34,14 @@ public class TeleopTemplate {
         robot.backShooter.setDefaultCommand(robot.backShooter.operateShooterBasedOnDistance(opModeData.allianceColor));
         robot.frontShooter.setDefaultCommand(robot.frontShooter.operateShooterBasedOnDistance(opModeData.allianceColor));
 
-        robot.commandGroups.closeBothGates();
         // Binds
 
         new Trigger(() -> robot.gamepadEx1.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER) > 0.01)
                 .whileActiveOnce(
-                        new ParallelCommandGroup(
-                                robot.commandGroups.startCollecting()
-                        )
+                        robot.commandGroups.startCollecting()
                 )
                 .whenInactive(
-                        new ParallelCommandGroup(
-                                robot.commandGroups.stopCollecting()
-                        )
+                        robot.commandGroups.stopCollecting()
                 );
         binds.add(GamepadKeys.Trigger.RIGHT_TRIGGER + ": Intake & Transfer");
 

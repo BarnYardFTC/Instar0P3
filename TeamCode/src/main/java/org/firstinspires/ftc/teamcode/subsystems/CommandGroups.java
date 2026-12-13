@@ -4,6 +4,7 @@ import com.seattlesolvers.solverslib.command.Command;
 import com.seattlesolvers.solverslib.command.ParallelCommandGroup;
 import com.seattlesolvers.solverslib.command.ParallelRaceGroup;
 import com.seattlesolvers.solverslib.command.RunCommand;
+import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
 import com.seattlesolvers.solverslib.command.WaitCommand;
 
 import org.firstinspires.ftc.teamcode.general.BarnRobot;
@@ -74,12 +75,12 @@ public class CommandGroups {
 
     public Command setTurretTargetAngles(double frontAngleDeg, double backAngleDeg) {
         return new ParallelCommandGroup(
-                robot.frontTurret.setTgtCommand(frontAngleDeg),
-                robot.backTurret.setTgtCommand(backAngleDeg)
+                robot.frontTurret.addTgtCommand(frontAngleDeg),
+                robot.backTurret.addTgtCommand(backAngleDeg)
         );
     }
     public Command autoShootingSequence(){
-        return new ParallelCommandGroup(
+        return new SequentialCommandGroup(
                 startCollecting(),
                 openBothGates(),
                 new WaitCommand(3000),
