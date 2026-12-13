@@ -37,7 +37,7 @@ public class Transfer extends SubsystemBase {
 
     public Command enableIfReady(BooleanSupplier isReady) {
         return new RunCommand(
-                () -> transferMotor.setPower(isReady.getAsBoolean() ? 1.0 : 0.0),
+                () -> transferMotor.setPower(isReady.getAsBoolean() ? 1: 0.0),
                 this
         );
     }

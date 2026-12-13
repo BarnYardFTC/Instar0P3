@@ -19,7 +19,8 @@ public class Turret { // techically not subsystem anymore, rather a CRServoEx wr
 
     private Pose tgtPose;
     private Pose robotPose;
-    private boolean isTracking = false; // only changed from fcs
+    public enum InputSource {POWER, ANGLE, POSE}
+    private InputSource inputSource = InputSource.ANGLE;
 
     private boolean isInitialized = false;
     private final double MAX_TICK_DELTA = 45.0;
@@ -38,7 +39,7 @@ public class Turret { // techically not subsystem anymore, rather a CRServoEx wr
     }
 
     public void operate() {
-        if (isTracking) {
+        if (inputSource == InputSource.POSE) {
             robotPose = BarnRobot.getInstance().drive.follower.pose();
             double dx = tgtPose.x() - robotPose.x();
             double dy = tgtPose.y() - robotPose.y();
@@ -70,13 +71,15 @@ public class Turret { // techically not subsystem anymore, rather a CRServoEx wr
         }
         lastRawAngle = currentRawAngle;
 
-        // smooth proportional deceleration near target to stop mechanical shaft slip
-        double error = tgt - nominal;
-        if (Math.abs(error) < 1.0) { // change back to 3.0 if the turret is acting out
-            servo.set(0);
-        } else {
-            double power = Math.signum(error) * Math.min(0.1, Math.max(0.03, Math.abs(error) * 0.01));
-            servo.set(power);
+        if (inputSource != InputSource.POWER) {
+            // smooth proportional deceleration near target to stop mechanical shaft slip
+            double error = tgt - nominal;
+            if (Math.abs(error) < 1.0) { // change back to 3.0 if the turret is acting out
+                servo.set(0);
+            } else {
+                double power = Math.signum(error) * Math.min(0.1, Math.max(0.03, Math.abs(error) * 0.01));
+                servo.set(power);
+            }
         }
     }
 
@@ -88,8 +91,12 @@ public class Turret { // techically not subsystem anymore, rather a CRServoEx wr
         tgtPose = pose;
     }
 
-    public void setTracking(boolean tracking){
-        isTracking = tracking;
+    public void setSource(InputSource newSource){
+        inputSource = newSource;
+    }
+
+    public void applyPower(double power){
+        servo.set(power);
     }
 
     public double getNominalAngle(){

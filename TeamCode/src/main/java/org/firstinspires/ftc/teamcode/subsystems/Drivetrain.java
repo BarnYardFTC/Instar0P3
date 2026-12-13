@@ -4,6 +4,7 @@ import static com.pedropathing.api.Paths.line;
 
 import com.pedropathing.drivetrain.DrivePowers;
 import com.pedropathing.follower.Follower;
+import com.pedropathing.follower.ManualDrive;
 import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
@@ -94,8 +95,15 @@ public class Drivetrain extends SubsystemBase {
     }
 
     // ==========================================
-    // Drive Methods
+    // Drive Methods & Periodic
     // ==========================================
+
+
+    @Override
+    public void periodic() {
+        super.periodic();
+        follower.update();
+    }
 
     public void fieldCentric() {
         GamepadEx gamepad = BarnRobot.getInstance().gamepadEx1;
@@ -104,7 +112,7 @@ public class Drivetrain extends SubsystemBase {
                 -gamepad.getLeftX() * speedModifier,
                 -gamepad.getRightX() * speedModifier * 0.7
         );
-        follower.manual(powers);
+        follower.manual(ManualDrive.fieldCentric(powers, follower.pose().heading()));
         follower.update();
     }
 

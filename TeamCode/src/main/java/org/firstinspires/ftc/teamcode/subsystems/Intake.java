@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
+import com.bylazar.configurables.annotations.Configurable;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
@@ -12,8 +13,10 @@ import com.seattlesolvers.solverslib.command.SubsystemBase;
 
 import java.util.function.DoubleSupplier;
 
+@Configurable
 public class Intake extends SubsystemBase {
     private final DcMotor intakeMotor;
+    public static double motorPower = 0.5;
 
     public Intake(HardwareMap hwMap, String motorName) {
         intakeMotor = hwMap.get(DcMotor.class, motorName);
@@ -23,7 +26,7 @@ public class Intake extends SubsystemBase {
     }
 
     public RunCommand enableContiniousliCommand() {
-        return new RunCommand(() -> intakeMotor.setPower(1), this);
+        return new RunCommand(() -> intakeMotor.setPower(0.7), this);
     }
 
     public Command enableCommand() {
@@ -39,10 +42,10 @@ public class Intake extends SubsystemBase {
     }
 
     public Command stopIntakeOppALience(boolean isDangerous){
-        if(!isDangerous) return new InstantCommand(() -> intakeMotor.setPower(1));
+        if(!isDangerous) return new InstantCommand(() -> intakeMotor.setPower(0.7));
         else return new InstantCommand(() -> intakeMotor.setPower(0));
     }
-    public Command reverseCommand(){
-        return new InstantCommand(() -> intakeMotor.setPower(-1), this);
+    public RunCommand reverseCommand(){
+        return new RunCommand(() -> intakeMotor.setPower(-1), this);
     }
 }

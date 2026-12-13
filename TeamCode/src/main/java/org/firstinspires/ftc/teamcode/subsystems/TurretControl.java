@@ -14,6 +14,8 @@ public class TurretControl extends SubsystemBase { // shooter implementation can
     private final Pose BLUE_NORTH = new Pose(83, 87);
     private final Pose BLUE_SOUTH = new Pose(83, 53);
 
+    private Turret.InputSource inputSource = Turret.InputSource.ANGLE;
+
     public TurretControl() {}
 
     public Pose getClosestBasket() {
@@ -41,32 +43,68 @@ public class TurretControl extends SubsystemBase { // shooter implementation can
         BarnRobot.getInstance().backTurret.operate();
     }
 
-    private void backFollowsFront() { // idk what else to call this lol
-        BarnRobot.getInstance().backTurret.setTgt(BarnRobot.getInstance().frontTurret.getNominalAngle()); // this is really strange but if it proves to be good ill keep it
+    private void backFollowsFront() {// idk what else to call this lol
+        if (inputSource != Turret.InputSource.POWER) {
+            BarnRobot.getInstance().backTurret.setTgt(BarnRobot.getInstance().frontTurret.getTgt());
+        } else {
+            BarnRobot.getInstance().backTurret.setTgt(BarnRobot.getInstance().frontTurret.getNominalAngle());
+        }
     }
 
     public RunCommand runAutomatic() {
-        Pose closestBasket = BarnRobot.getInstance().fcs.getClosestBasket();
         return new RunCommand(() -> {
-                BarnRobot.getInstance().frontTurret.setTgtPose(closestBasket);
-                BarnRobot.getInstance().frontTurret.setTracking(true);
-                backFollowsFront();
+            inputSource = Turret.InputSource.POSE;
+            BarnRobot.getInstance().frontTurret.setTgtPose(getClosestBasket());
+            BarnRobot.getInstance().frontTurret.setSource(Turret.InputSource.POSE);
+            backFollowsFront();
         }, this);
+    }
+
+    public Command turnRightCommand() {
+        return new RunCommand(() -> {
+            inputSource = Turret.InputSource.POWER;
+            BarnRobot.getInstance().frontTurret.setSource(Turret.InputSource.POWER);
+            BarnRobot.getInstance().frontTurret.applyPower(1);
+            backFollowsFront();
+        }, this).whenFinished(() -> {
+            BarnRobot.getInstance().frontTurret.applyPower(0);
+            BarnRobot.getInstance().frontTurret.setTgt(BarnRobot.getInstance().frontTurret.getNominalAngle());
+            BarnRobot.getInstance().frontTurret.setSource(Turret.InputSource.ANGLE);
+            inputSource = Turret.InputSource.ANGLE;
+            backFollowsFront();
+        });
+    }
+
+    public Command turnLeftCommand() {
+        return new RunCommand(() -> {
+            inputSource = Turret.InputSource.POWER;
+            BarnRobot.getInstance().frontTurret.setSource(Turret.InputSource.POWER);
+            BarnRobot.getInstance().frontTurret.applyPower(-1);
+            backFollowsFront();
+        }, this).whenFinished(() -> {
+            BarnRobot.getInstance().frontTurret.applyPower(0);
+            BarnRobot.getInstance().frontTurret.setTgt(BarnRobot.getInstance().frontTurret.getNominalAngle());
+            BarnRobot.getInstance().frontTurret.setSource(Turret.InputSource.ANGLE);
+            inputSource = Turret.InputSource.ANGLE;
+            backFollowsFront();
+        });
     }
 
     public Command adjustByCommand(double angle) {
         return new InstantCommand(() -> {
-                BarnRobot.getInstance().frontTurret.setTgt(BarnRobot.getInstance().frontTurret.getTgt() + angle);
-                BarnRobot.getInstance().frontTurret.setTracking(false);
-                backFollowsFront();
+            inputSource = Turret.InputSource.ANGLE;
+            BarnRobot.getInstance().frontTurret.setTgt(BarnRobot.getInstance().frontTurret.getTgt() + angle);
+            BarnRobot.getInstance().frontTurret.setSource(Turret.InputSource.ANGLE);
+            backFollowsFront();
         }, this);
     }
 
     public Command traverseToCommand(double angle) {
         return new InstantCommand(() -> {
-                    BarnRobot.getInstance().frontTurret.setTgt(angle);
-                    BarnRobot.getInstance().frontTurret.setTracking(false);
-                    backFollowsFront();
+            inputSource = Turret.InputSource.ANGLE;
+            BarnRobot.getInstance().frontTurret.setTgt(angle);
+            BarnRobot.getInstance().frontTurret.setSource(Turret.InputSource.ANGLE);
+            backFollowsFront();
         }, this);
     }
 }
