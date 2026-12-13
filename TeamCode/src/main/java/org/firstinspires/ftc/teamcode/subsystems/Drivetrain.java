@@ -99,7 +99,7 @@ public class Drivetrain extends SubsystemBase {
         follower.update();
     }
 
-    public void fieldCentric() {
+    private void fieldCentric() {
         GamepadEx gamepad = BarnRobot.getInstance().gamepadEx1;
         powers = new DrivePowers(
                 gamepad.getLeftY() * speedModifier,

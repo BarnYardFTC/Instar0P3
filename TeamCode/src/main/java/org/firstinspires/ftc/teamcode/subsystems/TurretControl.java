@@ -62,9 +62,12 @@ public class TurretControl extends SubsystemBase { // shooter implementation can
 
     public Command turnRightCommand() {
         return new RunCommand(() -> {
-            inputSource = Turret.InputSource.POWER;
-            BarnRobot.getInstance().frontTurret.setSource(Turret.InputSource.POWER);
-            BarnRobot.getInstance().frontTurret.applyPower(1);
+//            inputSource = Turret.InputSource.POWER;
+//            BarnRobot.getInstance().frontTurret.setSource(Turret.InputSource.POWER);
+//            BarnRobot.getInstance().frontTurret.applyPower(0.1);
+            inputSource = Turret.InputSource.ANGLE;
+            BarnRobot.getInstance().frontTurret.setSource(Turret.InputSource.ANGLE);
+            BarnRobot.getInstance().frontTurret.setTgt(BarnRobot.getInstance().frontTurret.getNominalAngle() + 10);
             backFollowsFront();
         }, this).whenFinished(() -> {
             BarnRobot.getInstance().frontTurret.applyPower(0);
@@ -77,10 +80,14 @@ public class TurretControl extends SubsystemBase { // shooter implementation can
 
     public Command turnLeftCommand() {
         return new RunCommand(() -> {
-            inputSource = Turret.InputSource.POWER;
-            BarnRobot.getInstance().frontTurret.setSource(Turret.InputSource.POWER);
-            BarnRobot.getInstance().frontTurret.applyPower(-1);
+//            inputSource = Turret.InputSource.POWER;
+//            BarnRobot.getInstance().frontTurret.setSource(Turret.InputSource.POWER);
+//            BarnRobot.getInstance().frontTurret.applyPower(-0.1);
+            inputSource = Turret.InputSource.ANGLE;
+            BarnRobot.getInstance().frontTurret.setSource(Turret.InputSource.ANGLE);
+            BarnRobot.getInstance().frontTurret.setTgt(BarnRobot.getInstance().frontTurret.getNominalAngle() - 10);
             backFollowsFront();
+
         }, this).whenFinished(() -> {
             BarnRobot.getInstance().frontTurret.applyPower(0);
             BarnRobot.getInstance().frontTurret.setTgt(BarnRobot.getInstance().frontTurret.getNominalAngle());
