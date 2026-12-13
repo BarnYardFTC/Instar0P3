@@ -88,12 +88,6 @@ public class Drivetrain extends SubsystemBase {
         motor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
     }
 
-    @Override
-    public void periodic() {
-        super.periodic();
-        follower.update();
-    }
-
     // ==========================================
     // Drive Methods & Periodic
     // ==========================================

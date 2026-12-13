@@ -21,11 +21,11 @@ public class CRTest extends CommandOpMode {
                 robot.fcs.traverseToCommand(robot.frontTurret.getTgt())
         );
 
-        robot.gamepadEx1.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER).whenPressed(
-                robot.fcs.adjustByCommand(-10)
+        robot.gamepadEx1.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER).whileHeld(
+                robot.fcs.turnLeftCommand()
         );
-        robot.gamepadEx1.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER).whenPressed(
-                robot.fcs.adjustByCommand(10)
+        robot.gamepadEx1.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER).whileHeld(
+                robot.fcs.turnRightCommand()
         );
 
         robot.gamepadEx1.getGamepadButton(GamepadKeys.Button.DPAD_UP).whenPressed(
