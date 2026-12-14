@@ -36,7 +36,7 @@ public class Shooter extends SubsystemBase {
     private int lastPosition;
     private double rpm = 0;
     public static double rpmOffset = 0;
-    public static double tgtRpm = 0; // delete static when done testing!!!!!!!!!!!!!!!!!!
+    public double tgtRpm = 0; // delete static when done testing!!!!!!!!!!!!!!!!!!
     private double shooterVoltage;
     private boolean isReady;
     public enum READINESS {READY, UNREADY}

@@ -1,7 +1,6 @@
 package org.firstinspires.ftc.teamcode.opmodes.teleop;
 
 import com.pedropathing.math.Pose;
-import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.seattlesolvers.solverslib.command.CommandOpMode;
 import com.seattlesolvers.solverslib.command.ParallelCommandGroup;
@@ -30,48 +29,49 @@ public class TestTeleop extends CommandOpMode {
         );
         robot.init(this, opModeData);
         robot.drive.setDefaultCommand(robot.drive.fieldCentricCommand());
-        robot.drive.follower.setPose(opModeData.initalPose);
 
-        robot.backShooter.setGoalSide(Shooter.GOAL_SIDES.SOUTH);
-//        robot.backShooter.setDefaultCommand(robot.backShooter.operateShooterBasedOnDistance(TeleopTemplate.ALLIANCE_COLOR.RED));
+        robot.drive.follower.setPose(opModeData.initalPose);
+        robot.drive.follower.update();
+
+        robot.backShooter.setDefaultCommand(robot.backShooter.operateShooterBasedOnDistance(opModeData.allianceColor));
+        robot.frontShooter.setDefaultCommand(robot.frontShooter.operateShooterBasedOnDistance(opModeData.allianceColor));
+
 
         new Trigger(() -> robot.gamepadEx1.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER) > 0.01)
                 .whileActiveOnce(
                         new ParallelCommandGroup(
-                                robot.intake.enableWithPowerCommand(() -> robot.gamepadEx1.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER)),
-                                robot.transfer.enableIfReady(() -> robot.backShooter.getReadiness())
+                                robot.intake.pulseIntakeCommand(),
+                                robot.transfer.enableCommand()
                         )
                 )
                 .whenInactive(
-                        new ParallelCommandGroup(
-                                robot.intake.disableCommand(),
-                                robot.transfer.disableCommand()
-                        )
+                        robot.commandGroups.stopCollecting()
                 );
 
         new Trigger(() -> robot.gamepadEx1.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER) > 0.01)
                 .whileActiveOnce(
                         new ParallelCommandGroup(
-                                robot.transfer.enableWithPowerCommand(() -> -robot.gamepadEx1.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER)),
-                                robot.intake.enableWithPowerCommand(() -> -robot.gamepadEx1.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER))
+                                robot.commandGroups.openBothGates(),
+                                robot.transfer.enableIfReady(() -> robot.frontShooter.getReadiness() && robot.backShooter.getReadiness()),//&& robot.backShooter.getReadiness
+                                robot.intake.enableCommand()
                         )
                 )
                 .whenInactive(
                         new ParallelCommandGroup(
-                                robot.transfer.disableCommand(),
-                                robot.intake.disableCommand()
+                                robot.commandGroups.closeBothGates(),
+                                robot.commandGroups.stopCollecting()
                         )
                 );
 
         robot.gamepadEx1.getGamepadButton(GamepadKeys.Button.A)
                 .toggleWhenPressed(
-                        robot.backShooter.setGoalSideCommand(Shooter.GOAL_SIDES.SOUTH),
-                        robot.backShooter.setGoalSideCommand(Shooter.GOAL_SIDES.NORTH)
+                        robot.commandGroups.setShooterGoal(Shooter.GOAL_SIDES.SOUTH),
+                        robot.commandGroups.setShooterGoal(Shooter.GOAL_SIDES.NORTH)
                         );
         robot.gamepadEx1.getGamepadButton(GamepadKeys.Button.B)
                 .toggleWhenPressed(
-                        robot.backShooter.stopShooter(),
-                        robot.backShooter.operateShooterBasedOnDistance(OpModeData.AllianceColor.RED)
+                        robot.commandGroups.deactivateShooters(),
+                        robot.commandGroups.activateShooters(opModeData.allianceColor)
                 );
 
         robot.gamepadEx1.getGamepadButton(GamepadKeys.Button.DPAD_DOWN)
@@ -79,13 +79,32 @@ public class TestTeleop extends CommandOpMode {
                         robot.backGate.openCommand(),
                         robot.backGate.closeCommand()
                 );
+
+        robot.gamepadEx1.getGamepadButton(GamepadKeys.Button.DPAD_UP)
+                .toggleWhenPressed(
+                        robot.frontGate.openCommand(),
+                        robot.frontGate.closeCommand()
+                );
+
+        robot.gamepadEx1.getGamepadButton(GamepadKeys.Button.X)
+                .toggleWhenPressed(
+                        robot.commandGroups.reverseCollecting(),
+                        robot.commandGroups.stopCollecting()
+                );
+
+        robot.gamepadEx1.getGamepadButton(GamepadKeys.Button.Y)
+                .whenPressed(
+                        opModeData.resetPositionCommand(new Pose(8.6, 8.1, Math.toRadians(90)), robot)
+                );
+
         robot.gamepadEx1.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER)
                 .whenPressed(
-                        robot.backTurret.addTgtCommand(-10)
+                        robot.commandGroups.addTurretTargetAngles(-10, -10)
                 );
+
         robot.gamepadEx1.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER)
                 .whenPressed(
-                        robot.backTurret.addTgtCommand(10)
+                        robot.commandGroups.addTurretTargetAngles(10, 10)
                 );
     }
 

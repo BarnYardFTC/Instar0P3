@@ -2,8 +2,6 @@ package org.firstinspires.ftc.teamcode.subsystems;
 
 import com.seattlesolvers.solverslib.command.Command;
 import com.seattlesolvers.solverslib.command.ParallelCommandGroup;
-import com.seattlesolvers.solverslib.command.ParallelRaceGroup;
-import com.seattlesolvers.solverslib.command.RunCommand;
 import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
 import com.seattlesolvers.solverslib.command.WaitCommand;
 
@@ -33,7 +31,7 @@ public class CommandGroups {
 
     public Command startCollecting(){
         return new ParallelCommandGroup(
-                robot.intake.enableCommand(),
+                robot.intake.pulseIntakeCommand(),
                 robot.transfer.enableCommand()
         );
     }
@@ -73,19 +71,26 @@ public class CommandGroups {
         );
     }
 
-    public Command setTurretTargetAngles(double frontAngleDeg, double backAngleDeg) {
+    public Command addTurretTargetAngles(double frontAngleDeg, double backAngleDeg) {
         return new ParallelCommandGroup(
                 robot.frontTurret.addTgtCommand(frontAngleDeg),
                 robot.backTurret.addTgtCommand(backAngleDeg)
         );
     }
+
+    public Command setTurretTargetAngles(double frontAngleDeg, double backAngleDeg) {
+        return new ParallelCommandGroup(
+                robot.frontTurret.setTgtCommand(frontAngleDeg),
+                robot.backTurret.setTgtCommand(backAngleDeg)
+        );
+    }
+
     public Command autoShootingSequence(){
         return new SequentialCommandGroup(
-                startCollecting(),
                 openBothGates(),
+                startCollecting(),
                 new WaitCommand(3000),
-                closeBothGates(),
-                stopCollecting()
+                closeBothGates()
         );
     }
 

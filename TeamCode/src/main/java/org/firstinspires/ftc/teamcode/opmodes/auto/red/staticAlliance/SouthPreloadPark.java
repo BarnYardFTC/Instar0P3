@@ -31,28 +31,22 @@ public class SouthPreloadPark extends CommandOpMode {
         robot = BarnRobot.getInstance();
         robot.init(this, opModeData);
         robot.drive.follower.setPose(startPose);
-        robot.backGate.closeCommand();
+        robot.commandGroups.closeBothGates();
+        robot.commandGroups.startCollecting();
         robot.backShooter.setDefaultCommand(robot.backShooter.operateShooterBasedOnDistance(opModeData.allianceColor));
         schedule(autoRoutine());
     }
 
     public Command autoRoutine(){
         return new SequentialCommandGroup(
-                robot.backTurret.setTgtCommand(78),
+                robot.commandGroups.setTurretTargetAngles(78, 78),
                 new WaitCommand(1000),
-                new ParallelCommandGroup(robot.intake.enableCommand(), robot.transfer.enableCommand()),
-                new ParallelCommandGroup(robot.frontGate.openCommand(), robot.backGate.openCommand()),
-                new WaitCommand(4000),
-                new ParallelCommandGroup(robot.frontGate.closeCommand(), robot.backGate.closeCommand()),
-                robot.backTurret.setTgtCommand(-95),
+                robot.commandGroups.autoShootingSequence(),
+                robot.commandGroups.setTurretTargetAngles(-95, -95),
                 new FollowPathCommand(robot.drive.follower, goCollectLineNShoot()),
-                new ParallelCommandGroup(robot.intake.disableCommand(), robot.transfer.disableCommand()),
                 new WaitCommand(1000),
-//                new WaitCommand(5000), // time to aim turret by hands
-                new ParallelCommandGroup(robot.intake.enableCommand(), robot.transfer.enableCommand()),
-                new ParallelCommandGroup(robot.frontGate.openCommand(), robot.backGate.openCommand()),
-                new WaitCommand(4000),
-                new ParallelCommandGroup(robot.frontGate.closeCommand(), robot.backGate.closeCommand()),
+                robot.commandGroups.autoShootingSequence(),
+                robot.commandGroups.setTurretTargetAngles(0, 0),
                 new FollowPathCommand(robot.drive.follower, goParkNorth())
         );
     }

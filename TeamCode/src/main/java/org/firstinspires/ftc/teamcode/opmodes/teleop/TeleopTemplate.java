@@ -6,7 +6,6 @@ import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.seattlesolvers.solverslib.command.Command;
 import com.seattlesolvers.solverslib.command.ParallelCommandGroup;
-import com.seattlesolvers.solverslib.command.ParallelRaceGroup;
 import com.seattlesolvers.solverslib.command.button.Trigger;
 import com.seattlesolvers.solverslib.gamepad.GamepadKeys;
 import com.seattlesolvers.solverslib.photon.PhotonCore;
@@ -50,7 +49,7 @@ public class TeleopTemplate {
                         new ParallelCommandGroup(
                                 robot.commandGroups.openBothGates(),
                                 robot.transfer.enableIfReady(() -> robot.frontShooter.getReadiness() && robot.backShooter.getReadiness()),//&& robot.backShooter.getReadiness
-                                robot.intake.enableCommand()
+                                robot.intake.pulseIntakeCommand()
                         )
                 )
                 .whenInactive(
@@ -84,11 +83,10 @@ public class TeleopTemplate {
                 );
 
         keyBind(GamepadKeys.Button.RIGHT_BUMPER, "Turn Turret Right",
-                robot.commandGroups.setTurretTargetAngles(10, 10)
+                robot.commandGroups.addTurretTargetAngles(10, 10)
         );
         keyBind(GamepadKeys.Button.LEFT_BUMPER, "Turn Turret Left",
-                robot.commandGroups.setTurretTargetAngles(-10, -10)
-
+                robot.commandGroups.addTurretTargetAngles(-10, -10)
         );
     }
 
