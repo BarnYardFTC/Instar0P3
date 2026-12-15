@@ -23,7 +23,7 @@ import java.util.TreeMap;
 public class Shooter extends SubsystemBase {
     private static final double TICKS_PER_REVOLUTION = 28;
     private static final double DELTA_TIME = 20;
-    public static double kS = 1.3, kV = 0.00211667, kP = 0.01;
+    public static double kS = 0.6, kV = 0.00211667, kP = 0.015;
     private DcMotorEx shooterMotor;
     private String motorName;
     private final VoltageSensor voltageSensor;
