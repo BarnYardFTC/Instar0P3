@@ -29,7 +29,7 @@ public class CommandGroups {
         );
     }
 
-    //Wont work in autonomous
+    //Won't work in autonomous
     public Command autoCollecting(){
         return new ParallelCommandGroup(
                 robot.intake.pulseIntakeCommand(),
