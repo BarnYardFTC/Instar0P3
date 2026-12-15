@@ -33,15 +33,15 @@ public class RedNorthTemplate {
     public static final Pose point2Control1 = poseFactory.of(20.9082, 88.7016, 0);
     public static final Pose point3 = poseFactory.of(11.891, 118.3113, 270);
 
-    public static Path path1() {
+    public static Path goCollectGarden() {
         return Paths.curve(start, point1Control1, point1Control2, point1Control3, point1).constant(point1);
     }
 
-    public static Path path2() {
+    public static Path goShootNorth() {
         return Paths.curve(point1, point2Control1, point2).constant(point2);
     }
 
-    public static Path path3() {
+    public static Path parkFromNorth() {
         return Paths.line(point2, point3).constant(point3);
     }
 }
