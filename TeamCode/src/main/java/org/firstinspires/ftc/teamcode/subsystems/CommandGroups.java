@@ -29,6 +29,7 @@ public class CommandGroups {
         );
     }
 
+    //Wont work in autonomous
     public Command autoCollecting(){
         return new ParallelCommandGroup(
                 robot.intake.pulseIntakeCommand(),
@@ -95,7 +96,6 @@ public class CommandGroups {
     public Command autoShootingSequence(){
         return new SequentialCommandGroup(
                 openBothGates(),
-                autoCollecting(),
                 new WaitCommand(3000),
                 closeBothGates()
         );

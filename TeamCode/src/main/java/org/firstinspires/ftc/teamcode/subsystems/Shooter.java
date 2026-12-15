@@ -23,9 +23,6 @@ import java.util.TreeMap;
 public class Shooter extends SubsystemBase {
     private static final double TICKS_PER_REVOLUTION = 28;
     private static final double DELTA_TIME = 20;
-
-//    public static double p = 120.0, i = 0.0, d = 0.0, f = 14.0;
-
     public static double kS = 1.3, kV = 0.00211667, kP = 0.01;
     private DcMotorEx shooterMotor;
     private String motorName;
@@ -60,7 +57,7 @@ public class Shooter extends SubsystemBase {
     public static final double WHEEL_RADIUS = 48.0;
 
     public final double RED_NORTH_SIDE_X = 1505.0;
-    public final double RED_NORTH_SIDE_Y = 2229.1; //2229.1 old one
+    public final double RED_NORTH_SIDE_Y = 2229.1;
 
     public final double RED_SOUTH_SIDE_X = 1505.0;
     public final double RED_SOUTH_SIDE_Y = 1428.5;
@@ -69,7 +66,7 @@ public class Shooter extends SubsystemBase {
     public final double BLUE_NORTH_SIDE_Y = 1428.5;
 
     public final double BLUE_SOUTH_SIDE_X = 2152.7;
-    public final double BLUE_SOUTH_SIDE_Y = 2229.1; //2229.1 old one
+    public final double BLUE_SOUTH_SIDE_Y = 2229.1;
 
     public final double GOAL_Z = 1512.6;
 
