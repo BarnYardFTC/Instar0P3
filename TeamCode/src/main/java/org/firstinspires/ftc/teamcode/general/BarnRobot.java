@@ -6,7 +6,6 @@ import com.bylazar.gamepad.PanelsGamepad;
 import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.Gamepad;
-import com.qualcomm.robotcore.hardware.Servo;
 import com.seattlesolvers.solverslib.command.InstantCommand;
 import com.seattlesolvers.solverslib.gamepad.GamepadEx;
 
@@ -19,7 +18,6 @@ import org.firstinspires.ftc.teamcode.subsystems.Pinpoint;
 import org.firstinspires.ftc.teamcode.subsystems.Shooter;
 import org.firstinspires.ftc.teamcode.subsystems.Transfer;
 import org.firstinspires.ftc.teamcode.subsystems.Turret;
-import org.firstinspires.ftc.teamcode.subsystems.TurretControl;
 
 import com.bylazar.telemetry.JoinedTelemetry;
 import com.bylazar.telemetry.PanelsTelemetry;
@@ -45,7 +43,6 @@ public class BarnRobot {
     public Shooter backShooter;
     public Turret frontTurret;
     public Turret backTurret;
-    public TurretControl fcs;
     public Pinpoint pinpoint;
     public Limelight limelight;
 
@@ -110,26 +107,6 @@ public class BarnRobot {
         backShooter = new Shooter(opMode.hardwareMap, Hardware.SHOOTER_BACK.key, Shooter.ShooterMode.POLLEN);
         frontTurret = new Turret(opMode.hardwareMap, Hardware.FRONT_TURRET.key, Hardware.FRONT_TURRET_ENCODER.key, 90);
         backTurret = new Turret(opMode.hardwareMap, Hardware.BACK_TURRET.key, Hardware.BACK_TURRET_ENCODER.key, 90);
-        fcs = new TurretControl();
-    }
-
-    public void turretTestInit(OpMode opMode) { // only for Comrades testing
-        gamepadEx1 = new GamepadEx(opMode.gamepad1);
-        telemetry = new JoinedTelemetry(opMode.telemetry, PanelsTelemetry.INSTANCE.getFtcTelemetry());
-        pinpoint = new Pinpoint(opMode.hardwareMap, Hardware.PINPOINT.key);
-
-        drive = new Drivetrain(
-                opMode.hardwareMap,
-                Hardware.DRIVETRAIN_LF.key,
-                Hardware.DRIVETRAIN_RF.key,
-                Hardware.DRIVETRAIN_LB.key,
-                Hardware.DRIVETRAIN_RB.key
-        );
-
-        frontTurret = new Turret(opMode.hardwareMap, Hardware.FRONT_TURRET.key, Hardware.FRONT_TURRET_ENCODER.key, 90);
-        backTurret = new Turret(opMode.hardwareMap, Hardware.BACK_TURRET.key, Hardware.BACK_TURRET_ENCODER.key, 90);
-        fcs = new TurretControl();
-
     }
 
     public void periodic() {

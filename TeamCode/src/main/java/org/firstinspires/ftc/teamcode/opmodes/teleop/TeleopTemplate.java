@@ -6,7 +6,6 @@ import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.seattlesolvers.solverslib.command.Command;
 import com.seattlesolvers.solverslib.command.ParallelCommandGroup;
-import com.seattlesolvers.solverslib.command.ParallelRaceGroup;
 import com.seattlesolvers.solverslib.command.button.Trigger;
 import com.seattlesolvers.solverslib.gamepad.GamepadKeys;
 import com.seattlesolvers.solverslib.photon.PhotonCore;
@@ -108,12 +107,12 @@ public class TeleopTemplate {
                 )
                 );
 
-        keyBind(GamepadKeys.Button.RIGHT_BUMPER, "Turn Turret Right",
-                        robot.fcs.adjustByCommand(10)
-        );
-        keyBind(GamepadKeys.Button.LEFT_BUMPER, "Turn Turret Left",
-            robot.fcs.adjustByCommand(-10)
-        );
+//        keyBind(GamepadKeys.Button.RIGHT_BUMPER, "Turn Turret Right",
+//                        robot.fcs.adjustByCommand(10)
+//        );
+//        keyBind(GamepadKeys.Button.LEFT_BUMPER, "Turn Turret Left",
+//            robot.fcs.adjustByCommand(-10)
+//        );
     }
 
     public static void toggleBind(GamepadKeys.Button button, String description, Command command1, Command command2) {

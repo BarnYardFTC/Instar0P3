@@ -12,33 +12,34 @@ public class CRTest extends CommandOpMode {
     @Override
     public void initialize() {
         robot = BarnRobot.getInstance();
-        robot.turretTestInit(this);
+        robot.init(this);
+        robot.backTurret.setDefaultCommand(robot.backTurret.followOtherCommand(robot.frontTurret));
         robot.drive.follower.setPose(new Pose(13.1, 118.5, 180));
         robot.drive.setDefaultCommand(robot.drive.fieldCentricCommand());
 
         robot.gamepadEx1.getGamepadButton(GamepadKeys.Button.CROSS).toggleWhenPressed(
-                robot.fcs.runAutomatic(),
-                robot.fcs.traverseToCommand(robot.frontTurret.getTgt())
+                robot.frontTurret.autoTrackCommand(),
+                robot.frontTurret.stopCommand()
         );
 
         robot.gamepadEx1.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER).whileActiveOnce(
-                robot.fcs.turnLeftCommand()
+                robot.frontTurret.setPowerCommand(-1)
         );
         robot.gamepadEx1.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER).whileActiveOnce(
-                robot.fcs.turnRightCommand()
+                robot.frontTurret.setPowerCommand(1)
         );
 
         robot.gamepadEx1.getGamepadButton(GamepadKeys.Button.DPAD_UP).whenPressed(
-                robot.fcs.traverseToCommand(0)
+                robot.frontTurret.setTgtCommand(0)
         );
         robot.gamepadEx1.getGamepadButton(GamepadKeys.Button.DPAD_RIGHT).whenPressed(
-                robot.fcs.traverseToCommand(90)
+                robot.frontTurret.setTgtCommand(90)
         );
         robot.gamepadEx1.getGamepadButton(GamepadKeys.Button.DPAD_DOWN).whenPressed(
-                robot.fcs.traverseToCommand(180)
+                robot.frontTurret.setTgtCommand(180)
         );
         robot.gamepadEx1.getGamepadButton(GamepadKeys.Button.DPAD_LEFT).whenPressed(
-                robot.fcs.traverseToCommand(-90)
+                robot.frontTurret.setTgtCommand(-90)
         );
     }
 

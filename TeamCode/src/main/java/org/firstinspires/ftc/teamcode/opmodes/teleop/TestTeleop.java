@@ -79,14 +79,14 @@ public class TestTeleop extends CommandOpMode {
                         robot.backGate.openCommand(),
                         robot.backGate.closeCommand()
                 );
-        robot.gamepadEx1.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER)
-                .whenPressed(
-                        robot.fcs.adjustByCommand(-10)
-                );
-        robot.gamepadEx1.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER)
-                .whenPressed(
-                        robot.fcs.adjustByCommand(10)
-                );
+//        robot.gamepadEx1.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER)
+//                .whenPressed(
+//                        robot.fcs.adjustByCommand(-10)
+//                );
+//        robot.gamepadEx1.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER)
+//                .whenPressed(
+//                        robot.fcs.adjustByCommand(10)
+//                );
     }
 
     @Override
