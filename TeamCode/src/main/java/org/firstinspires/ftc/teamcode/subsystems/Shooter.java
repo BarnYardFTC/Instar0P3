@@ -26,7 +26,7 @@ public class Shooter extends SubsystemBase {
 
 //    public static double p = 120.0, i = 0.0, d = 0.0, f = 14.0;
 
-    public static double kS = 1, kV = 0.00211667, kP = 0.015;
+    public static double kS = 1.3, kV = 0.00211667, kP = 0.01;
     private DcMotorEx shooterMotor;
     private String motorName;
     private final VoltageSensor voltageSensor;
@@ -36,7 +36,7 @@ public class Shooter extends SubsystemBase {
     private int lastPosition;
     private double rpm = 0;
     public static double rpmOffset = 0;
-    public double tgtRpm = 0; // delete static when done testing!!!!!!!!!!!!!!!!!!
+    public static double tgtRpm = 0; // delete static when done testing!!!!!!!!!!!!!!!!!!
     private double shooterVoltage;
     private boolean isReady;
     public enum READINESS {READY, UNREADY}
@@ -287,6 +287,7 @@ public class Shooter extends SubsystemBase {
     public void displayTelemetry(Telemetry telemetry){
         telemetry.addData(motorName + " rpm", getRPM());
         telemetry.addData(motorName + " target rpm", getTgtRpm());
+        telemetry.addData(motorName + " voltage", getVoltage());
         telemetry.addData("Goal side ", getGoalSide());
         telemetry.addData("Is " + motorName + " ready ", isReady());
     }

@@ -29,9 +29,16 @@ public class CommandGroups {
         );
     }
 
-    public Command startCollecting(){
+    public Command autoCollecting(){
         return new ParallelCommandGroup(
                 robot.intake.pulseIntakeCommand(),
+                robot.transfer.enableCommand()
+        );
+    }
+
+    public Command startCollecting(){
+        return new ParallelCommandGroup(
+                robot.intake.enableCommand(),
                 robot.transfer.enableCommand()
         );
     }
@@ -88,7 +95,7 @@ public class CommandGroups {
     public Command autoShootingSequence(){
         return new SequentialCommandGroup(
                 openBothGates(),
-                startCollecting(),
+                autoCollecting(),
                 new WaitCommand(3000),
                 closeBothGates()
         );

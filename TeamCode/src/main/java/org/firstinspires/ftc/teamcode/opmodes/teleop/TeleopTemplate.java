@@ -30,14 +30,14 @@ public class TeleopTemplate {
         robot.drive.follower.setPose(opModeData.initalPose);
         robot.drive.follower.update();
 
-        robot.backShooter.setDefaultCommand(robot.backShooter.operateShooterBasedOnDistance(opModeData.allianceColor));
-        robot.frontShooter.setDefaultCommand(robot.frontShooter.operateShooterBasedOnDistance(opModeData.allianceColor));
+//        robot.backShooter.setDefaultCommand(robot.backShooter.operateShooterBasedOnDistance(opModeData.allianceColor));
+//        robot.frontShooter.setDefaultCommand(robot.frontShooter.operateShooterBasedOnDistance(opModeData.allianceColor));
 
         // Binds
 
         new Trigger(() -> robot.gamepadEx1.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER) > 0.01)
                 .whileActiveOnce(
-                        robot.commandGroups.startCollecting()
+                        robot.commandGroups.autoCollecting()
                 )
                 .whenInactive(
                         robot.commandGroups.stopCollecting()

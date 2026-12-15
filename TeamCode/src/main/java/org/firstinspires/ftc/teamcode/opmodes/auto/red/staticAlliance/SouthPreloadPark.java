@@ -5,16 +5,12 @@ import static org.firstinspires.ftc.teamcode.opmodes.auto.red.staticAlliance.Red
 import com.seattlesolvers.solverslib.command.Command;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.seattlesolvers.solverslib.command.CommandOpMode;
-import com.seattlesolvers.solverslib.command.InstantCommand;
-import com.seattlesolvers.solverslib.command.ParallelCommandGroup;
-import com.seattlesolvers.solverslib.command.RunCommand;
 import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
 import com.seattlesolvers.solverslib.command.WaitCommand;
 import com.seattlesolvers.solverslib.pedroCommand.FollowPathCommand;
 
 import org.firstinspires.ftc.teamcode.general.BarnRobot;
 import org.firstinspires.ftc.teamcode.general.OpModeData;
-import org.firstinspires.ftc.teamcode.subsystems.Shooter;
 
 @Autonomous(name = "SouthPreloadPark", group = "Red South")
 public class SouthPreloadPark extends CommandOpMode {
@@ -32,7 +28,7 @@ public class SouthPreloadPark extends CommandOpMode {
         robot.init(this, opModeData);
         robot.drive.follower.setPose(startPose);
         robot.commandGroups.closeBothGates();
-        robot.commandGroups.startCollecting();
+        robot.commandGroups.autoCollecting();
         robot.backShooter.setDefaultCommand(robot.backShooter.operateShooterBasedOnDistance(opModeData.allianceColor));
         schedule(autoRoutine());
     }
@@ -44,7 +40,6 @@ public class SouthPreloadPark extends CommandOpMode {
                 robot.commandGroups.autoShootingSequence(),
                 robot.commandGroups.setTurretTargetAngles(-95, -95),
                 new FollowPathCommand(robot.drive.follower, goCollectLineNShoot()),
-                new WaitCommand(1000),
                 robot.commandGroups.autoShootingSequence(),
                 robot.commandGroups.setTurretTargetAngles(0, 0),
                 new FollowPathCommand(robot.drive.follower, goParkNorth())
