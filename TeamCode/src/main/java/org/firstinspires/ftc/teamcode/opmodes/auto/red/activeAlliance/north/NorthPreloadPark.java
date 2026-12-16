@@ -49,6 +49,7 @@ public class NorthPreloadPark extends CommandOpMode {
 //                robot.commandGroups.setTurretTargetAngles(-95, -95),
                 robot.backTurret.setTgtCommand(-95),
                 new FollowPathCommand(robot.drive.follower, goCollectGarden()),
+                new WaitCommand(500),
                 new FollowPathCommand(robot.drive.follower, goShootNorth()),
                 robot.commandGroups.autoShootingSequence(),
                 robot.backTurret.setTgtCommand(0),
