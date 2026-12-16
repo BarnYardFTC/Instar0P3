@@ -50,6 +50,7 @@ public class CRTest extends CommandOpMode {
     public void run() {
         super.run();
         robot.telemetry.addData("pose: ", robot.drive.follower.pose().toString());
+        robot.telemetry.addData("closest basket: ", robot.frontTurret.getClosestBasket().toString());
         robot.telemetry.addLine("_____ FRONT TURRET _____");
         robot.telemetry.addData("front nominal: ", robot.frontTurret.getNominalAngle());
         robot.telemetry.addData("front tgt: ", robot.frontTurret.getTgt());

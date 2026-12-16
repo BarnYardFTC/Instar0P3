@@ -2,10 +2,12 @@ package org.firstinspires.ftc.teamcode.subsystems;
 
 import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.hardware.HardwareMap;
+
 import com.seattlesolvers.solverslib.command.Command;
 import com.seattlesolvers.solverslib.command.InstantCommand;
 import com.seattlesolvers.solverslib.command.RunCommand;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
+import com.seattlesolvers.solverslib.controller.PIDFController;
 import com.seattlesolvers.solverslib.hardware.motors.CRServoEx;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.teamcode.general.BarnRobot;
@@ -38,21 +40,26 @@ public class Turret extends SubsystemBase {
     private final Pose BLUE_NORTH = new Pose(83, 87);
     private final Pose BLUE_SOUTH = new Pose(83, 53);
 
+    public final PIDFController controller = new PIDFController(0.06, 0.0, 0.003, 0.0);
+
     public Turret(HardwareMap hardwareMap, String servoName, String encoderName, double startingAngle) {
         nominal = startingAngle;
         tgt = startingAngle;
         LIMIT_MIN = startingAngle - 160;
         LIMIT_MAX = startingAngle + 160;
         servo = new CRServoEx(hardwareMap, servoName, encoderName, 3.3, AngleUnit.DEGREES, CRServoEx.RunMode.RawPower);
+        controller.setMinOutput(0.1);
+        controller.setMaxOutput(0.7);
+        controller.setTolerance(0.5);
         currentRawAngle = servo.getAbsoluteEncoder().getCurrentPosition();
         lastRawAngle = currentRawAngle;
     }
 
     @Override
     public void periodic() {
+        keepTrack();
         switch (inputSource) {
             case POWER:
-                keepTrack();
                 servo.set(power);
                 power = 0;
                 break;
@@ -61,7 +68,7 @@ public class Turret extends SubsystemBase {
                 double dx = tgtPose.x() - robotPose.x();
                 double dy = tgtPose.y() - robotPose.y();
                 double targetFieldAngleRad = Math.atan2(dy, dx);
-                double targetRobotAngleRad = targetFieldAngleRad - robotPose.heading();
+                double targetRobotAngleRad = robotPose.heading() - targetFieldAngleRad;
                 double targetAngleDeg = Math.toDegrees(targetRobotAngleRad);
 
                 double diffDeg = targetAngleDeg - nominal;
@@ -70,14 +77,12 @@ public class Turret extends SubsystemBase {
                 tgt = Math.min(Math.max(candidateTgt, LIMIT_MIN), LIMIT_MAX);
                 // dont add break this is intentional
             case ANGLE:
-                keepTrack();
-
-                // smooth proportional deceleration near target to stop mechanical shaft slip
                 double error = tgt - nominal;
-                if (Math.abs(error) < 1.0) { // change back to 3.0 if the turret is acting out
+                if (Math.abs(error) < 0.5) {
                     servo.set(0);
+                    controller.reset();
                 } else {
-                    double power = Math.signum(error) * Math.min(0.1, Math.max(0.03, Math.abs(error) * 0.01));
+                    double power = controller.calculate(nominal, tgt);
                     servo.set(power);
                 }
                 break;
@@ -128,10 +133,10 @@ public class Turret extends SubsystemBase {
         return tgt;
     }
 
-    private Pose getClosestBasket() {
+    public Pose getClosestBasket() {
         Pose robotPose = BarnRobot.getInstance().drive.follower.pose();
         boolean isRed = robotPose.x() < 141.5 / 2;
-        boolean isNorth = robotPose.y() < 141.5 / 2;
+        boolean isNorth = robotPose.y() > 141.5 / 2;
         if (isRed) {
             if (isNorth) {
                 return RED_NORTH;
@@ -147,7 +152,7 @@ public class Turret extends SubsystemBase {
         }
     }
 
-    private Pose getClosestBasket(OpModeData.AllianceColor color) {
+    public Pose getClosestBasket(OpModeData.AllianceColor color) {
         Pose robotPose = BarnRobot.getInstance().drive.follower.pose();
         boolean isNorth = robotPose.y() < 141.5 / 2;
         if (color == OpModeData.AllianceColor.RED) {
