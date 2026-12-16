@@ -26,11 +26,11 @@ public class NorthPreloadPark extends CommandOpMode {
         OpModeData opModeData = new OpModeData(
                 OpModeData.AllianceColor.RED,
                 OpModeData.OpModeType.AUTONOMOUS,
-                startPose
+                start
         );
         robot = BarnRobot.getInstance();
         robot.init(this, opModeData);
-        robot.drive.follower.setPose(startPose);
+        robot.drive.follower.setPose(start);
         robot.commandGroups.closeBothGates();
         robot.backShooter.setDefaultCommand(robot.backShooter.operateShooterBasedOnDistance(opModeData.allianceColor));
         robot.intake.setDefaultCommand(robot.intake.pulseIntakeCommand());
@@ -49,10 +49,10 @@ public class NorthPreloadPark extends CommandOpMode {
 //                robot.commandGroups.setTurretTargetAngles(-95, -95),
                 robot.backTurret.setTgtCommand(-95),
                 new FollowPathCommand(robot.drive.follower, goCollectGarden()),
+                new WaitCommand(500),
                 new FollowPathCommand(robot.drive.follower, goShootNorth()),
                 robot.commandGroups.autoShootingSequence(),
                 robot.backTurret.setTgtCommand(0),
-
 //                robot.commandGroups.setTurretTargetAngles(0, 0),
                 new FollowPathCommand(robot.drive.follower, parkFromNorth())
                 );
