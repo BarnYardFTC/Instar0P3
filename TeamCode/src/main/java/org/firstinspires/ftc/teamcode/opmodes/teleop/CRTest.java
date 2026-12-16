@@ -4,6 +4,8 @@ import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.seattlesolvers.solverslib.command.CommandOpMode;
 import com.seattlesolvers.solverslib.gamepad.GamepadKeys;
+import com.seattlesolvers.solverslib.photon.PhotonCore;
+
 import org.firstinspires.ftc.teamcode.general.BarnRobot;
 
 @TeleOp(name = "CRTest", group = "Test")
@@ -11,10 +13,11 @@ public class CRTest extends CommandOpMode {
     BarnRobot robot;
     @Override
     public void initialize() {
+        PhotonCore.enable();
         robot = BarnRobot.getInstance();
         robot.init(this);
         robot.backTurret.setDefaultCommand(robot.backTurret.followOtherCommand(robot.frontTurret));
-        robot.drive.follower.setPose(new Pose(13.1, 118.5, 180));
+        robot.drive.follower.setPose(new Pose(8.6, 8.1, Math.toRadians(90)));
         robot.drive.setDefaultCommand(robot.drive.fieldCentricCommand());
 
         robot.gamepadEx1.getGamepadButton(GamepadKeys.Button.CROSS).toggleWhenPressed(
