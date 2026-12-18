@@ -20,7 +20,6 @@ public class SouthPreloadPark extends CommandOpMode {
     @Override
     public void initialize() {
         OpModeData opModeData = new OpModeData(
-                OpModeData.AllianceColor.RED,
                 OpModeData.OpModeType.AUTONOMOUS,
                 startPose
         );
@@ -28,7 +27,7 @@ public class SouthPreloadPark extends CommandOpMode {
         robot.init(this, opModeData);
         robot.drive.follower.setPose(startPose);
         robot.commandGroups.closeBothGates();
-        robot.backShooter.setDefaultCommand(robot.backShooter.operateShooterBasedOnDistance(opModeData.allianceColor));
+        robot.backShooter.setDefaultCommand(robot.backShooter.operateShooterBasedOnDistance());
         robot.intake.setDefaultCommand(robot.intake.pulseIntakeCommand());
         schedule(autoRoutine());
     }

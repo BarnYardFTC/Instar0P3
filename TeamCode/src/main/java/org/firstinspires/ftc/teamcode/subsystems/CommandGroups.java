@@ -58,10 +58,10 @@ public class CommandGroups {
         );
     }
 
-    public Command activateShooters(OpModeData.AllianceColor color){
+    public Command activateShooters(){
         return new ParallelCommandGroup(
-                robot.frontShooter.operateShooterBasedOnDistance(color),
-                robot.backShooter.operateShooterBasedOnDistance(color)
+                robot.frontShooter.operateShooterBasedOnDistance(),
+                robot.backShooter.operateShooterBasedOnDistance()
         );
     }
 

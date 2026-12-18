@@ -17,7 +17,6 @@ public class MainTeleop extends CommandOpMode {
     @Override
     public void initialize() {
         OpModeData opModeData = new OpModeData(
-                OpModeData.AllianceColor.RED,
                 OpModeData.OpModeType.TELEOP,
                 OpModeData.lastPose != null ? OpModeData.lastPose : new Pose(8.6, 8.1, Math.toRadians(90))
         );

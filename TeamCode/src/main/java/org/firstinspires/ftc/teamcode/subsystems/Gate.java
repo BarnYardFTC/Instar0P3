@@ -16,7 +16,7 @@ public class Gate extends SubsystemBase {
     private String servoName;
     public double closePos;
     public double openPos;
-    public double servoPos = 0.9;
+    public double servoPos = 0.5;
     public boolean isOpened = false;
     public enum POSITIONS {FLOW, BLOCK}
 

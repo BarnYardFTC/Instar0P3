@@ -38,7 +38,7 @@ public class BarnRobot {
     public Transfer transfer;
     public Gate frontGate;
     public Gate backGate;
-    public final double FRONT_OPEN_POS = 0.25;
+    public final double FRONT_OPEN_POS = 0.23;
     public final double FRONT_CLOSE_POS = 0.7;
     public final double BACK_OPEN_POS = 0.60;
     public final double BACK_CLOSE_POS = 0.35;
@@ -85,7 +85,7 @@ public class BarnRobot {
     }
 
     public void init(OpMode opMode){
-        init(opMode, new OpModeData(OpModeData.AllianceColor.RED, OpModeData.OpModeType.TELEOP, new Pose(8.6, 8.1, Math.toRadians(90))));
+        init(opMode, new OpModeData(OpModeData.OpModeType.TELEOP, new Pose(8.6, 8.1, Math.toRadians(90))));
     }
 
     public void init(OpMode opMode, OpModeData opModeData) {

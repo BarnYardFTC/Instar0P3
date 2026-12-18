@@ -26,8 +26,13 @@ public class TeleopTemplate {
         robot.init(opMode, opModeData);
         if(isFieldCentric) robot.drive.setDefaultCommand(robot.drive.fieldCentricCommand());
 
-        // Corner with red line
+        // Corner with red lin
+        robot.telemetry.addData("Saved pose", OpModeData.lastPose);
+        robot.telemetry.addData("Requested pose", opModeData.initalPose);
+
+
         robot.drive.follower.setPose(opModeData.initalPose);
+        robot.telemetry.addData("After setPose", robot.drive.follower.pose().toString());
         robot.drive.follower.update();
 
 //        robot.backShooter.setDefaultCommand(robot.backShooter.operateShooterBasedOnDistance(opModeData.allianceColor));
@@ -73,7 +78,7 @@ public class TeleopTemplate {
 
         toggleBind(GamepadKeys.Button.B, "Stop Shooter",
                         robot.commandGroups.deactivateShooters(),
-                        robot.commandGroups.activateShooters(opModeData.allianceColor)
+                        robot.commandGroups.activateShooters()
         );
 
         keyBind(GamepadKeys.Button.Y, "Reset position", opModeData.resetPositionCommand(new Pose(8.6, 8.1, Math.toRadians(90)), robot));
@@ -142,19 +147,22 @@ public class TeleopTemplate {
         robot.telemetry.addData("Robot x: ", robot.drive.follower.pose().x());
         robot.telemetry.addData("Robot y: ", robot.drive.follower.pose().y());
         robot.telemetry.addData("Robot heading: ", robot.drive.follower.pose().heading());
+        robot.telemetry.addData("After update", robot.drive.follower.pose().toString());
 
 //        robot.telemetry.addData("Robot speed: ", robot.drive.speedModifier);
         robot.telemetry.addLine("____________ SHOOTER ____________");
         robot.telemetry.addData("Front shooter speed: ", robot.frontShooter.getRPM());
-        robot.telemetry.addData("Back shooter distance to cell: ", robot.backShooter.getDistanceToGoalMM(robot.drive.follower.pose().x(), robot.drive.follower.pose().y(), robot.drive.follower.pose().heading(), robot.opModeData.allianceColor));
+        robot.telemetry.addData("Back shooter distance to cell: ", robot.backShooter.getDistanceToGoalMM(robot.drive.follower.pose().x(), robot.drive.follower.pose().y(), robot.drive.follower.pose().heading()));
         robot.backShooter.displayTelemetry(robot.telemetry);
         robot.telemetry.addLine("------------------------------");
-        robot.telemetry.addData("Front shooter distance to cell", robot.frontShooter.getDistanceToGoalMM(robot.drive.follower.pose().x(), robot.drive.follower.pose().y(), robot.drive.follower.pose().heading(), robot.opModeData.allianceColor));
+        robot.telemetry.addData("Front shooter distance to cell", robot.frontShooter.getDistanceToGoalMM(robot.drive.follower.pose().x(), robot.drive.follower.pose().y(), robot.drive.follower.pose().heading()));
         robot.frontShooter.displayTelemetry(robot.telemetry);
 
         robot.telemetry.addLine("________ TURRET ________");
         robot.telemetry.addData("Front turret angle: ", robot.frontTurret.getNominalAngle());
         robot.telemetry.addData("Back turret angle: ", robot.backTurret.getNominalAngle());
+
+        robot.telemetry.addLine("______________________ BINDS ____________________");
 
 //        robot.telemetry.addLine("________ LIMELIGHT ________");
 //        robot.telemetry.addData("isDanger?: ", robot.limelight.isTargetInDangerZone(Limelight.Colors.RED, robot.limelight.getPythonResults()));

@@ -62,11 +62,11 @@ public class Shooter extends SubsystemBase {
     public final double RED_SOUTH_SIDE_X = 1505.0;
     public final double RED_SOUTH_SIDE_Y = 1428.5;
 
-    public final double BLUE_NORTH_SIDE_X = 2152.7;
-    public final double BLUE_NORTH_SIDE_Y = 1428.5;
-
-    public final double BLUE_SOUTH_SIDE_X = 2152.7;
-    public final double BLUE_SOUTH_SIDE_Y = 2229.1;
+//    public final double BLUE_NORTH_SIDE_X = 2152.7;
+//    public final double BLUE_NORTH_SIDE_Y = 1428.5;
+//
+//    public final double BLUE_SOUTH_SIDE_X = 2152.7;
+//    public final double BLUE_SOUTH_SIDE_Y = 2229.1;
 
     public final double GOAL_Z = 1512.6;
 
@@ -74,18 +74,18 @@ public class Shooter extends SubsystemBase {
     private static final TreeMap<Double, Double> NECTAR_RPM_TABLE = new TreeMap<>();
 
     static {
-        POLLEN_RPM_TABLE.put(800.0, 3480.0);
-        POLLEN_RPM_TABLE.put(900.0, 3595.0);
-        POLLEN_RPM_TABLE.put(1000.0, 3330.0);
-        POLLEN_RPM_TABLE.put(1100.0, 3370.0);
-        POLLEN_RPM_TABLE.put(1200.0, 3450.0);
-        POLLEN_RPM_TABLE.put(1300.0, 3550.0);
-        POLLEN_RPM_TABLE.put(1400.0, 3600.0);
-        POLLEN_RPM_TABLE.put(1450.0, 3980.0);
-        POLLEN_RPM_TABLE.put(1550.0, 4090.0);
-        POLLEN_RPM_TABLE.put(1650.0, 4155.0);
-        POLLEN_RPM_TABLE.put(1750.0, 4305.0);
-        POLLEN_RPM_TABLE.put(1850.0, 4480.0);
+//        POLLEN_RPM_TABLE.put(800.0, 3480.0);
+//        POLLEN_RPM_TABLE.put(900.0, 3595.0);
+//        POLLEN_RPM_TABLE.put(1000.0, 3330.0);
+//        POLLEN_RPM_TABLE.put(1100.0, 3370.0);
+        POLLEN_RPM_TABLE.put(1200.0, 3300.0);
+        POLLEN_RPM_TABLE.put(1300.0, 3300.0);
+        POLLEN_RPM_TABLE.put(1400.0, 3300.0);
+        POLLEN_RPM_TABLE.put(1450.0, 3300.0);
+        POLLEN_RPM_TABLE.put(1550.0, 3300.0);
+        POLLEN_RPM_TABLE.put(1650.0, 3350.0);
+        POLLEN_RPM_TABLE.put(1750.0, 3350.0);
+        POLLEN_RPM_TABLE.put(1850.0, 3350.0);
 
         NECTAR_RPM_TABLE.put(800.0, 3300.0);
         NECTAR_RPM_TABLE.put(900.0, 3595.0);
@@ -201,18 +201,19 @@ public class Shooter extends SubsystemBase {
         return tgtRpm;
     }
 
-    public double getDistanceToGoalMM(double robotXInches, double robotYInches,double headingRad, OpModeData.AllianceColor alliance) {
+    public double getDistanceToGoalMM(double robotXInches, double robotYInches,double headingRad) {
         double goalX;
         double goalY;
         autoSideSetter(robotYInches);
 
-        if (alliance == OpModeData.AllianceColor.RED) {
-            goalX = (goalSide == GOAL_SIDES.NORTH) ? RED_NORTH_SIDE_X : RED_SOUTH_SIDE_X;
-            goalY = (goalSide == GOAL_SIDES.NORTH) ? RED_NORTH_SIDE_Y : RED_SOUTH_SIDE_Y;
-        } else {
-            goalX = (goalSide == GOAL_SIDES.NORTH) ? BLUE_NORTH_SIDE_X : BLUE_SOUTH_SIDE_X;
-            goalY = (goalSide == GOAL_SIDES.NORTH) ? BLUE_NORTH_SIDE_Y : BLUE_SOUTH_SIDE_Y;
-        }
+//        if (alliance == OpModeData.AllianceColor.RED) {
+        goalX = (goalSide == GOAL_SIDES.NORTH) ? RED_NORTH_SIDE_X : RED_SOUTH_SIDE_X;
+        goalY = (goalSide == GOAL_SIDES.NORTH) ? RED_NORTH_SIDE_Y : RED_SOUTH_SIDE_Y;
+//        }
+//        else {
+//            goalX = (goalSide == GOAL_SIDES.NORTH) ? BLUE_NORTH_SIDE_X : BLUE_SOUTH_SIDE_X;
+//            goalY = (goalSide == GOAL_SIDES.NORTH) ? BLUE_NORTH_SIDE_Y : BLUE_SOUTH_SIDE_Y;
+//        }
 
         double offsetMM = (shooterMode == ShooterMode.POLLEN) ? POLLEN_SHOOTER_OFFSET_Y : NECTAR_SHOOTER_OFFSET_Y;
         double shooterYMM = (robotYInches * 25.4) + offsetMM * Math.sin(headingRad);
@@ -241,17 +242,17 @@ public class Shooter extends SubsystemBase {
         return lower.getValue() + speedAddition;
     }
 
-    public double calculateInterpolatedRPM(double robotXInches, double robotYInches, double headingRad, OpModeData.AllianceColor alliance) {
-        double distanceMM = getDistanceToGoalMM(robotXInches, robotYInches, headingRad, alliance);
+    public double calculateInterpolatedRPM(double robotXInches, double robotYInches, double headingRad) {
+        double distanceMM = getDistanceToGoalMM(robotXInches, robotYInches, headingRad);
         TreeMap<Double, Double> table = (shooterMode == ShooterMode.POLLEN) ? POLLEN_RPM_TABLE : NECTAR_RPM_TABLE;
         return interpolateRPM(table, distanceMM) + rpmOffset;
     }
 
-    public double setShooterSpeedDependsOnDist(OpModeData.AllianceColor alliance) {
+    public double setShooterSpeedDependsOnDist() {
         double currentX = BarnRobot.getInstance().drive.follower.pose().x();
         double currentY = BarnRobot.getInstance().drive.follower.pose().y();
         double headingRad = BarnRobot.getInstance().drive.follower.pose().heading();
-        return calculateInterpolatedRPM(currentX, currentY, headingRad, alliance);
+        return calculateInterpolatedRPM(currentX, currentY, headingRad);
     }
 
     public void setGoalSide(GOAL_SIDES goal_side){
@@ -273,8 +274,8 @@ public class Shooter extends SubsystemBase {
         else setGoalSide(GOAL_SIDES.NORTH);
     }
 
-    public RunCommand operateShooterBasedOnDistance(OpModeData.AllianceColor alliance){
-        return new RunCommand(() -> setTargetRPM(setShooterSpeedDependsOnDist(alliance)), this);
+    public RunCommand operateShooterBasedOnDistance(){
+        return new RunCommand(() -> setTargetRPM(setShooterSpeedDependsOnDist()), this);
     }
 
     public RunCommand stopShooter(){
@@ -284,7 +285,7 @@ public class Shooter extends SubsystemBase {
     public void displayTelemetry(Telemetry telemetry){
         telemetry.addData(motorName + " rpm", getRPM());
         telemetry.addData(motorName + " target rpm", getTgtRpm());
-        telemetry.addData(motorName + " voltage", getVoltage());
+//        telemetry.addData(motorName + " voltage", getVoltage());
         telemetry.addData("Goal side ", getGoalSide());
         telemetry.addData("Is " + motorName + " ready ", isReady());
     }

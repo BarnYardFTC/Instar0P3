@@ -23,7 +23,6 @@ public class TestTeleop extends CommandOpMode {
     public void initialize() {
         PhotonCore.enable();
         OpModeData opModeData = new OpModeData(
-                OpModeData.AllianceColor.RED,
                 OpModeData.OpModeType.TELEOP,
                 OpModeData.lastPose != null ? OpModeData.lastPose : new Pose(8.6, 8.1, Math.toRadians(90))
         );
@@ -33,8 +32,8 @@ public class TestTeleop extends CommandOpMode {
         robot.drive.follower.setPose(opModeData.initalPose);
         robot.drive.follower.update();
 
-        robot.backShooter.setDefaultCommand(robot.backShooter.operateShooterBasedOnDistance(opModeData.allianceColor));
-        robot.frontShooter.setDefaultCommand(robot.frontShooter.operateShooterBasedOnDistance(opModeData.allianceColor));
+        robot.backShooter.setDefaultCommand(robot.backShooter.operateShooterBasedOnDistance());
+        robot.frontShooter.setDefaultCommand(robot.frontShooter.operateShooterBasedOnDistance());
 
 
         new Trigger(() -> robot.gamepadEx1.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER) > 0.01)
@@ -71,7 +70,7 @@ public class TestTeleop extends CommandOpMode {
         robot.gamepadEx1.getGamepadButton(GamepadKeys.Button.B)
                 .toggleWhenPressed(
                         robot.commandGroups.deactivateShooters(),
-                        robot.commandGroups.activateShooters(opModeData.allianceColor)
+                        robot.commandGroups.activateShooters()
                 );
 
         robot.gamepadEx1.getGamepadButton(GamepadKeys.Button.DPAD_DOWN)
@@ -111,7 +110,7 @@ public class TestTeleop extends CommandOpMode {
     @Override
     public void run() {
         super.run();
-        robot.telemetry.addData("Distance to cell: ", robot.backShooter.getDistanceToGoalMM(robot.drive.follower.pose().x(), robot.drive.follower.pose().y(), robot.drive.follower.pose().heading(), robot.opModeData.allianceColor));
+        robot.telemetry.addData("Distance to cell: ", robot.backShooter.getDistanceToGoalMM(robot.drive.follower.pose().x(), robot.drive.follower.pose().y(), robot.drive.follower.pose().heading()));
         robot.backShooter.displayTelemetry(robot.telemetry);
 
         robot.periodic();
