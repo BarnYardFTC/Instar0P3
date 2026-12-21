@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
+import com.bylazar.configurables.annotations.Configurable;
 import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
@@ -13,6 +14,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.teamcode.general.BarnRobot;
 import org.firstinspires.ftc.teamcode.general.OpModeData;
 
+@Configurable
 public class Turret extends SubsystemBase {
 
     CRServoEx servo;
@@ -24,6 +26,7 @@ public class Turret extends SubsystemBase {
     private double lastRawAngle;
     private double currentRawAngle;
     private final double GEAR_RATIO = 2.75;
+    public static double magicMultiplier = 1; // to correct nominal because raw readings are off depending on the servo
 
     private Pose tgtPose;
     private Pose robotPose;
@@ -40,7 +43,14 @@ public class Turret extends SubsystemBase {
     private final Pose BLUE_NORTH = new Pose(83, 87);
     private final Pose BLUE_SOUTH = new Pose(83, 53);
 
-    public final PIDFController controller = new PIDFController(0.06, 0.0, 0.003, 0.0);
+    // var + number format so its viewed in the correct order in panels
+    public static double var1P = 0.06;
+    public static double var2I = 0.0;
+    public static double var3D = 0.003;
+    public static double var4F = 0.0;
+
+
+    private final PIDFController controller = new PIDFController(var1P, var2I, var3D, var4F);
 
     public Turret(HardwareMap hardwareMap, String servoName, String encoderName, double startingAngle) {
         nominal = startingAngle;
@@ -82,8 +92,7 @@ public class Turret extends SubsystemBase {
                     servo.set(0);
                     controller.reset();
                 } else {
-                    double power = controller.calculate(nominal, tgt);
-                    servo.set(power);
+                    servo.set(controller.calculate(nominal, tgt));
                 }
                 break;
         }
@@ -105,7 +114,7 @@ public class Turret extends SubsystemBase {
 
         // glitch & Slip Rejection: drop impossible single-tick jumps (>45° in 20ms) to protect nominal
         if (Math.abs(delta) < MAX_TICK_DELTA) {
-            nominal += delta / GEAR_RATIO;
+            nominal += delta / GEAR_RATIO * magicMultiplier;
         }
         lastRawAngle = currentRawAngle;
     }
