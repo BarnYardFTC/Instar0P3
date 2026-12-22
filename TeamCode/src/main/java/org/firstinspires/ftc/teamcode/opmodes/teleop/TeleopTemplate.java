@@ -35,8 +35,8 @@ public class TeleopTemplate {
         robot.telemetry.addData("After setPose", robot.drive.follower.pose().toString());
         robot.drive.follower.update();
 
-//        robot.backShooter.setDefaultCommand(robot.backShooter.operateShooterBasedOnDistance(opModeData.allianceColor));
-//        robot.frontShooter.setDefaultCommand(robot.frontShooter.operateShooterBasedOnDistance(opModeData.allianceColor));
+        robot.backShooter.setDefaultCommand(robot.backShooter.operateShooterBasedOnDistance());
+        robot.frontShooter.setDefaultCommand(robot.frontShooter.operateShooterBasedOnDistance());
 
         // Binds
 
@@ -54,7 +54,7 @@ public class TeleopTemplate {
                         new ParallelCommandGroup(
                                 robot.commandGroups.openBothGates(),
                                 robot.transfer.enableIfReady(() -> robot.frontShooter.getReadiness() && robot.backShooter.getReadiness()),//&& robot.backShooter.getReadiness
-                                robot.intake.pulseIntakeCommand()
+                                robot.intake.enableCommand()
                         )
                 )
                 .whenInactive(
