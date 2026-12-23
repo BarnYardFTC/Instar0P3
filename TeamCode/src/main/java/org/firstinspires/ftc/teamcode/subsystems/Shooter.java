@@ -23,7 +23,7 @@ import java.util.TreeMap;
 public class Shooter extends SubsystemBase {
     private static final double TICKS_PER_REVOLUTION = 28;
     private static final double DELTA_TIME = 20;
-    public static double kS = 1, kV = 0.00211667, kP = 0.015;
+    public static double kS = 0.8, kV = 0.00211667, kP = 0.015;
     private DcMotorEx shooterMotor;
     private String motorName;
     private final VoltageSensor voltageSensor;
@@ -33,7 +33,7 @@ public class Shooter extends SubsystemBase {
     private int lastPosition;
     private double rpm = 0;
     public static double rpmOffset = 0;
-    public double tgtRpm = 0; // delete static when done testing!!!!!!!!!!!!!!!!!!
+    public static double tgtRpm = 0; // delete static when done testing!!!!!!!!!!!!!!!!!!
     private double shooterVoltage;
     private boolean isReady;
     public enum READINESS {READY, UNREADY}
@@ -74,18 +74,19 @@ public class Shooter extends SubsystemBase {
     private static final TreeMap<Double, Double> NECTAR_RPM_TABLE = new TreeMap<>();
 
     static {
-        POLLEN_RPM_TABLE.put(800.0, 3680.0);
-        POLLEN_RPM_TABLE.put(900.0, 3795.0);
-        POLLEN_RPM_TABLE.put(1000.0, 3530.0);
-        POLLEN_RPM_TABLE.put(1100.0, 3570.0);
-        POLLEN_RPM_TABLE.put(1200.0, 3650.0);
-        POLLEN_RPM_TABLE.put(1300.0, 3750.0);
-        POLLEN_RPM_TABLE.put(1400.0, 3800.0);
-        POLLEN_RPM_TABLE.put(1450.0, 4080.0);
-        POLLEN_RPM_TABLE.put(1550.0, 4290.0);
-        POLLEN_RPM_TABLE.put(1650.0, 4355.0);
-        POLLEN_RPM_TABLE.put(1750.0, 4505.0);
-        POLLEN_RPM_TABLE.put(1850.0, 4680.0);
+        POLLEN_RPM_TABLE.put(800.0, 3630.0);
+        POLLEN_RPM_TABLE.put(900.0, 3745.0);
+        POLLEN_RPM_TABLE.put(1000.0, 3480.0);
+        POLLEN_RPM_TABLE.put(1100.0, 3520.0);
+        POLLEN_RPM_TABLE.put(1200.0, 3600.0);
+        POLLEN_RPM_TABLE.put(1300.0, 3620.0);
+        POLLEN_RPM_TABLE.put(1400.0, 3720.0);
+        POLLEN_RPM_TABLE.put(1450.0, 3720.0);
+        POLLEN_RPM_TABLE.put(1550.0, 3840.0);
+        POLLEN_RPM_TABLE.put(1650.0, 4305.0);
+        POLLEN_RPM_TABLE.put(1750.0, 4455.0);
+        POLLEN_RPM_TABLE.put(1850.0, 4630.0);
+
 
         NECTAR_RPM_TABLE.put(800.0, 3300.0);
         NECTAR_RPM_TABLE.put(900.0, 3595.0);

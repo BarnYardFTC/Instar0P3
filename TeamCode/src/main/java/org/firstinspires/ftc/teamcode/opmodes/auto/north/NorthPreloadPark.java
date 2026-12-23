@@ -1,14 +1,10 @@
-package org.firstinspires.ftc.teamcode.opmodes.auto.red.activeAlliance.north;
-import static org.firstinspires.ftc.teamcode.opmodes.auto.red.activeAlliance.north.RedNorthTemplate.*;
-import static org.firstinspires.ftc.teamcode.opmodes.auto.red.staticAlliance.RedStaticAllianceTemplate.goCollectLineNShoot;
-import static org.firstinspires.ftc.teamcode.opmodes.auto.red.staticAlliance.RedStaticAllianceTemplate.goParkNorth;
-import static org.firstinspires.ftc.teamcode.opmodes.auto.red.staticAlliance.RedStaticAllianceTemplate.startPose;
+package org.firstinspires.ftc.teamcode.opmodes.auto.north;
+import static org.firstinspires.ftc.teamcode.opmodes.auto.north.NorthTemplate.*;
 
 
 import com.seattlesolvers.solverslib.command.Command;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.seattlesolvers.solverslib.command.CommandOpMode;
-import com.seattlesolvers.solverslib.command.ParallelCommandGroup;
 import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
 import com.seattlesolvers.solverslib.command.WaitCommand;
 import com.seattlesolvers.solverslib.pedroCommand.FollowPathCommand;

@@ -1,11 +1,11 @@
-package org.firstinspires.ftc.teamcode.opmodes.auto.red.staticAlliance;
+package org.firstinspires.ftc.teamcode.opmodes.auto.south;
 
 import com.pedropathing.api.Paths;
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 
-public class RedStaticAllianceTemplate {
+public class SouthTemplate {
     public static final PoseFactory poseFactory = PoseFactory.degrees();
 
     public static final Pose startPose = poseFactory.of(62.2611, 8.8944, 180);

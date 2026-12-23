@@ -5,6 +5,7 @@ package org.firstinspires.ftc.teamcode.opmodes.teleop;
 import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.seattlesolvers.solverslib.command.Command;
+import com.seattlesolvers.solverslib.command.InstantCommand;
 import com.seattlesolvers.solverslib.command.ParallelCommandGroup;
 import com.seattlesolvers.solverslib.command.button.Trigger;
 import com.seattlesolvers.solverslib.gamepad.GamepadKeys;
@@ -12,16 +13,17 @@ import com.seattlesolvers.solverslib.photon.PhotonCore;
 
 import org.firstinspires.ftc.teamcode.general.BarnRobot;
 import org.firstinspires.ftc.teamcode.general.OpModeData;
-import org.firstinspires.ftc.teamcode.subsystems.Shooter;
 
 import java.util.ArrayList;
 
 public class TeleopTemplate {
     private static final ArrayList<String> binds = new ArrayList<>();
     private static final BarnRobot robot = BarnRobot.getInstance();
+    public static boolean isShooterReadyOperated = true;
 
 
     public static void apply(OpMode opMode, boolean isFieldCentric, OpModeData opModeData) {
+        isShooterReadyOperated = true;
         PhotonCore.enable();
         robot.init(opMode, opModeData);
         if(isFieldCentric) robot.drive.setDefaultCommand(robot.drive.fieldCentricCommand());
@@ -42,7 +44,11 @@ public class TeleopTemplate {
 
         new Trigger(() -> robot.gamepadEx1.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER) > 0.01)
                 .whileActiveOnce(
-                        robot.commandGroups.autoCollecting()
+                        new ParallelCommandGroup(
+                                robot.transfer.enableIfReady(
+                                        () -> !isShooterReadyOperated || robot.backShooter.getReadiness()),
+                                robot.intake.enableCommand()
+                        )
                 )
                 .whenInactive(
                         robot.commandGroups.stopCollecting()
@@ -51,27 +57,37 @@ public class TeleopTemplate {
 
         new Trigger(() -> robot.gamepadEx1.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER) > 0.01)
                 .whileActiveOnce(
-                        new ParallelCommandGroup(
-                                robot.commandGroups.openBothGates(),
-                                robot.transfer.enableIfReady(() -> robot.frontShooter.getReadiness() && robot.backShooter.getReadiness()),//&& robot.backShooter.getReadiness
-                                robot.intake.enableCommand()
-                        )
+                        robot.commandGroups.openBothGates()
                 )
                 .whenInactive(
-                        new ParallelCommandGroup(
-                                robot.commandGroups.closeBothGates(),
-                                robot.commandGroups.stopCollecting()
-                        )
+                        robot.commandGroups.closeBothGates()
                 );
 
-        binds.add(GamepadKeys.Trigger.LEFT_TRIGGER + ": shoot sequence");
 
-        toggleBind(GamepadKeys.Button.A, "Change to opposite cell",
-                robot.commandGroups.setShooterGoal(Shooter.GOAL_SIDES.SOUTH),
-                robot.commandGroups.setShooterGoal(Shooter.GOAL_SIDES.NORTH)
-                );
+//        new Trigger(() -> robot.gamepadEx1.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER) > 0.01)
+//                .whileActiveOnce(
+//                        new ParallelCommandGroup(
+//                                robot.commandGroups.openBothGates(),
+//                                robot.transfer.enableIfReady(() -> robot.backShooter.getReadiness()),//&& robot.backShooter.getReadiness robot.frontShooter.getReadiness()
+//                                robot.intake.enableCommand()
+//                        )
+//                )
+//                .whenInactive(
+//                        new ParallelCommandGroup(
+//                                robot.commandGroups.closeBothGates(),
+//                                robot.commandGroups.stopCollecting()
+//                        )
+//                );
 
-//        toggleBind(GamepadKeys.Button.A, "Change speed", robot.drive.setSlowModeCommand(), robot.drive.setFastModeCommand());
+        binds.add(GamepadKeys.Trigger.LEFT_TRIGGER + ": open/close gates");
+
+//        toggleBind(GamepadKeys.Button.A, "Change to opposite cell",
+//                robot.commandGroups.setShooterGoal(Shooter.GOAL_SIDES.SOUTH),
+//                robot.commandGroups.setShooterGoal(Shooter.GOAL_SIDES.NORTH)
+//                );
+
+        keyBind(GamepadKeys.Button.A, "Toggle transfer RPM check",
+                new InstantCommand(() -> isShooterReadyOperated = !isShooterReadyOperated));
 
         toggleBind(GamepadKeys.Button.DPAD_UP, "frontGate", robot.frontGate.openCommand(), robot.frontGate.closeCommand());
         toggleBind(GamepadKeys.Button.DPAD_DOWN, "backGate", robot.backGate.openCommand(), robot.backGate.closeCommand());
@@ -137,6 +153,7 @@ public class TeleopTemplate {
     public static void periodic(){
         robot.telemetry.addLine("----------------------Important data-------------------");
         robot.telemetry.addData("GOAL SIDE: ", robot.backShooter.getGoalSide());
+        robot.telemetry.addData("Transfer RPM check", isShooterReadyOperated ? "ON" : "OFF");
 
         robot.telemetry.addLine("________ GATE ________");
         robot.telemetry.addData("Front gate position: ", robot.frontGate.getGatePositionEnum());

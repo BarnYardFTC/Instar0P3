@@ -1,5 +1,5 @@
-package org.firstinspires.ftc.teamcode.opmodes.auto.red.staticAlliance;
-import static org.firstinspires.ftc.teamcode.opmodes.auto.red.staticAlliance.RedStaticAllianceTemplate.*;
+package org.firstinspires.ftc.teamcode.opmodes.auto.south;
+import static org.firstinspires.ftc.teamcode.opmodes.auto.south.SouthTemplate.*;
 
 
 import com.seattlesolvers.solverslib.command.Command;

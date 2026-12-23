@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.opmodes.auto.red.activeAlliance.north;
+package org.firstinspires.ftc.teamcode.opmodes.auto.north;
 
 import com.pedropathing.api.Paths;
 import com.pedropathing.api.PoseFactory;
@@ -6,7 +6,7 @@ import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 
 
-public class RedNorthTemplate {
+public class NorthTemplate {
     //Positions
 
     public static final PoseFactory poseFactory = PoseFactory.degrees();
