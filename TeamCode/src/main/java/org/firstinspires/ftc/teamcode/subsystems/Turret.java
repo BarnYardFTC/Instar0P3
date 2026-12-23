@@ -188,8 +188,16 @@ public class Turret extends SubsystemBase {
         }
     }
 
+    public InputSource getSource() {
+        return inputSource;
+    }
+
     private void followOther(Turret leader) {
-        setTgt(leader.getNominalAngle());
+        if (leader.getSource() == InputSource.POSE) {
+            setTgtPose(getClosestBasket());
+        } else {
+            setTgt(leader.getNominalAngle());
+        }
     }
 
     public Command setTgtCommand(double angle) {
