@@ -32,6 +32,7 @@ public class Turret extends SubsystemBase {
     private Pose robotPose;
     public enum InputSource {POWER, ANGLE, POSE}
     private InputSource inputSource = InputSource.ANGLE;
+    private double offset;
 
     private boolean isInitialized = false;
     private final double MAX_TICK_DELTA = 45.0;
@@ -48,22 +49,22 @@ public class Turret extends SubsystemBase {
     public static double var2I = 0.0;
     public static double var3D = 0.003;
     public static double var4F = 0.0;
-    public static double minPower = 0.005;
 
 
     private final PIDFController controller = new PIDFController(var1P, var2I, var3D, var4F);
 
-    public Turret(HardwareMap hardwareMap, String servoName, String encoderName, double startingAngle) {
+    public Turret(HardwareMap hardwareMap, String servoName, String encoderName, double startingAngle, double offset) {
         nominal = startingAngle;
         tgt = startingAngle;
         LIMIT_MIN = startingAngle - 160;
         LIMIT_MAX = startingAngle + 160;
         servo = new CRServoEx(hardwareMap, servoName, encoderName, 3.3, AngleUnit.DEGREES, CRServoEx.RunMode.RawPower);
-        controller.setMinOutput(minPower);
+        controller.setMinOutput(0.001);
         controller.setMaxOutput(0.7);
         controller.setTolerance(0.5);
         currentRawAngle = servo.getAbsoluteEncoder().getCurrentPosition();
         lastRawAngle = currentRawAngle;
+        this.offset = offset;
     }
 
     @Override
@@ -72,7 +73,6 @@ public class Turret extends SubsystemBase {
 
         // for pidf tuning
         controller.setPIDF(var1P, var2I, var3D, var4F);
-        controller.setMinOutput(minPower);
 
         switch (inputSource) {
             case POWER:
@@ -81,8 +81,11 @@ public class Turret extends SubsystemBase {
                 break;
             case POSE:
                 robotPose = BarnRobot.getInstance().drive.follower.pose();
-                double dx = tgtPose.x() - robotPose.x();
-                double dy = tgtPose.y() - robotPose.y();
+
+                // delta of coordinates with the turret position (parallax correction)
+                double dx = tgtPose.x() - (robotPose.x() + offset * Math.cos(robotPose.heading()));
+                double dy = tgtPose.y() - (robotPose.y() + offset * Math.sin(robotPose.heading()));
+
                 double targetFieldAngleRad = Math.atan2(dy, dx);
                 double targetRobotAngleRad = robotPose.heading() - targetFieldAngleRad;
                 double targetAngleDeg = Math.toDegrees(targetRobotAngleRad);
