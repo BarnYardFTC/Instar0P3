@@ -1,7 +1,6 @@
 package org.firstinspires.ftc.teamcode.opmodes.auto.south;
 import static org.firstinspires.ftc.teamcode.opmodes.auto.south.SouthTemplate.*;
 
-
 import com.seattlesolvers.solverslib.command.Command;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.seattlesolvers.solverslib.command.CommandOpMode;
@@ -21,28 +20,33 @@ public class SouthPreloadPark extends CommandOpMode {
     public void initialize() {
         OpModeData opModeData = new OpModeData(
                 OpModeData.OpModeType.AUTONOMOUS,
-                startPose
+                start
         );
         robot = BarnRobot.getInstance();
         robot.init(this, opModeData);
-        robot.drive.follower.setPose(startPose);
+        robot.drive.follower.setPose(start);
         robot.commandGroups.closeBothGates();
-        robot.backShooter.setDefaultCommand(robot.backShooter.operateShooterBasedOnDistance());
-        robot.intake.setDefaultCommand(robot.intake.pulseIntakeCommand());
+        robot.backShooter.setDefaultCommand(
+                robot.backShooter.operateShooterBasedOnDistance()
+        );
+        robot.intake.setDefaultCommand(
+                robot.intake.pulseIntakeCommand()
+        );
         schedule(autoRoutine());
     }
 
-    public Command autoRoutine(){
+    public Command autoRoutine() {
         return new SequentialCommandGroup(
                 robot.transfer.enableCommand(),
                 robot.commandGroups.setTurretTargetAngles(78, 78),
                 new WaitCommand(1000),
                 robot.commandGroups.autoShootingSequence(),
                 robot.commandGroups.setTurretTargetAngles(-95, -95),
-                new FollowPathCommand(robot.drive.follower, goCollectLineNShoot(), 0.7),
+                new FollowPathCommand(robot.drive.follower, goCollect(), 0.7),
+                new FollowPathCommand(robot.drive.follower, goShoot()),
                 robot.commandGroups.autoShootingSequence(),
                 robot.commandGroups.setTurretTargetAngles(0, 0),
-                new FollowPathCommand(robot.drive.follower, goParkNorth())
+                new FollowPathCommand(robot.drive.follower, goPark())
         );
     }
 
