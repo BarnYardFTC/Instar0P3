@@ -12,7 +12,6 @@ import com.seattlesolvers.solverslib.controller.PIDFController;
 import com.seattlesolvers.solverslib.hardware.motors.CRServoEx;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.teamcode.general.BarnRobot;
-import org.firstinspires.ftc.teamcode.general.OpModeData;
 
 @Configurable
 public class Turret extends SubsystemBase {
@@ -26,7 +25,8 @@ public class Turret extends SubsystemBase {
     private double lastRawAngle;
     private double currentRawAngle;
     private final double GEAR_RATIO = 2.75;
-    public static double magicMultiplier = 1; // to correct nominal because raw readings are off depending on the servo
+    private double encoderMultiplier;
+    public static double tunableMultiplier = 1;
 
     private Pose tgtPose;
     private Pose robotPose;
@@ -35,7 +35,7 @@ public class Turret extends SubsystemBase {
     private double offset;
 
     private boolean isInitialized = false;
-    private final double MAX_TICK_DELTA = 45.0;
+    private final double MAX_TICK_DELTA = 180.0;
     private final double LIMIT_MAX = 170;
     private final double LIMIT_MIN = - 170;
 
@@ -50,7 +50,7 @@ public class Turret extends SubsystemBase {
 
     private final PIDFController controller = new PIDFController(var1P, var2I, var3D, var4F);
 
-    public Turret(HardwareMap hardwareMap, String servoName, String encoderName, double startingAngle, double offset) {
+    public Turret(HardwareMap hardwareMap, String servoName, String encoderName, double startingAngle, double offset, double encoderMultiplier) {
         nominal = startingAngle;
         tgt = startingAngle;
         servo = new CRServoEx(hardwareMap, servoName, encoderName, 3.3, AngleUnit.DEGREES, CRServoEx.RunMode.RawPower);
@@ -60,14 +60,17 @@ public class Turret extends SubsystemBase {
         currentRawAngle = servo.getAbsoluteEncoder().getCurrentPosition();
         lastRawAngle = currentRawAngle;
         this.offset = offset;
+        this.encoderMultiplier = encoderMultiplier; // to correct nominal because raw readings are off depending on the servo
     }
 
     @Override
     public void periodic() {
-        keepTrack();
 
         // for tuning
         controller.setPIDF(var1P, var2I, var3D, var4F);
+        encoderMultiplier = tunableMultiplier;
+
+        keepTrack();
 
         switch (inputSource) {
             case POWER:
@@ -85,19 +88,18 @@ public class Turret extends SubsystemBase {
                 double targetRobotAngleRad = robotPose.heading() - targetFieldAngleRad;
                 double targetAngleDeg = Math.toDegrees(targetRobotAngleRad);
 
-                double diffDeg = targetAngleDeg - nominal;
-                double shortestDeltaDeg = Math.toDegrees(Math.atan2(Math.sin(Math.toRadians(diffDeg)), Math.cos(Math.toRadians(diffDeg))));
-                double candidateTgt = nominal + shortestDeltaDeg;
-                tgt = Math.min(Math.max(candidateTgt, LIMIT_MIN), LIMIT_MAX);
+                double targetNorm = Math.toDegrees(Math.atan2(Math.sin(Math.toRadians(targetAngleDeg)), Math.cos(Math.toRadians(targetAngleDeg))));
+                tgt = Math.min(Math.max(targetNorm, LIMIT_MIN), LIMIT_MAX);
                 // dont add break this is intentional
             case ANGLE:
                 double error = tgt - nominal;
                 if (Math.abs(error) < 0.5) {
-                    servo.set(0);
+                    power = 0;
                     controller.reset();
                 } else {
-                    servo.set(controller.calculate(nominal, tgt));
+                    power = controller.calculate(nominal, tgt);
                 }
+                servo.set(power);
                 break;
         }
     }
@@ -116,11 +118,12 @@ public class Turret extends SubsystemBase {
         double deltaRad = Math.toRadians(currentRawAngle - lastRawAngle);
         double delta = Math.toDegrees(Math.atan2(Math.sin(deltaRad), Math.cos(deltaRad)));
 
-        // glitch & Slip Rejection: drop impossible single-tick jumps (>45° in 20ms) to protect nominal
-        if (Math.abs(delta) < MAX_TICK_DELTA) {
-            nominal += delta / GEAR_RATIO * magicMultiplier;
+        // encoder glitch rejection. max ticks are calculated dynamically with this fancy formula
+        double thresholdMultiplier = Math.abs(power) / (Math.abs(power) * 2.12 + 0.1) + 0.25;
+        if (Math.abs(delta) < MAX_TICK_DELTA * thresholdMultiplier) {
+            nominal += (delta / GEAR_RATIO) * encoderMultiplier;
+            lastRawAngle = currentRawAngle;
         }
-        lastRawAngle = currentRawAngle;
     }
 
     private void setTgt(double angle){
