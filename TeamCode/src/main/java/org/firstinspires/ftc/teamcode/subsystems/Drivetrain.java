@@ -89,10 +89,17 @@ public class Drivetrain extends SubsystemBase {
     }
 
     // ==========================================
-    // Drive Methods
+    // Drive Methods & Periodic
     // ==========================================
 
-    public void fieldCentric() {
+
+    @Override
+    public void periodic() {
+        super.periodic();
+        follower.update();
+    }
+
+    private void fieldCentric() {
         GamepadEx gamepad = BarnRobot.getInstance().gamepadEx1;
         powers = new DrivePowers(
                 gamepad.getLeftY() * speedModifier,
