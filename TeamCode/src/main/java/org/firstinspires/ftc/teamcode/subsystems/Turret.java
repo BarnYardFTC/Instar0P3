@@ -36,28 +36,23 @@ public class Turret extends SubsystemBase {
 
     private boolean isInitialized = false;
     private final double MAX_TICK_DELTA = 45.0;
-    private double LIMIT_MAX;
-    private double LIMIT_MIN;
+    private final double LIMIT_MAX = 180;
+    private final double LIMIT_MIN = - 180;
 
     private final Pose RED_NORTH = new Pose(57, 87);
     private final Pose RED_SOUTH = new Pose(57, 53);
 
     // var + number format so its viewed in the correct order in panels
-    public static double var1P = 0.06;
-    public static double var2I = 0.0;
-    public static double var3D = 0.003;
-    public static double var4F = 0.0;
-
-    public static double frontOffset = 1.1;
-
+    public static double var1P = 0.02;
+    public static double var2I = 0.05;
+    public static double var3D = 0.001;
+    public static double var4F = 0;
 
     private final PIDFController controller = new PIDFController(var1P, var2I, var3D, var4F);
 
     public Turret(HardwareMap hardwareMap, String servoName, String encoderName, double startingAngle, double offset) {
         nominal = startingAngle;
         tgt = startingAngle;
-        LIMIT_MIN = startingAngle - 160;
-        LIMIT_MAX = startingAngle + 160;
         servo = new CRServoEx(hardwareMap, servoName, encoderName, 3.3, AngleUnit.DEGREES, CRServoEx.RunMode.RawPower);
         controller.setMinOutput(0.0001);
         controller.setMaxOutput(0.7);
@@ -73,7 +68,6 @@ public class Turret extends SubsystemBase {
 
         // for tuning
         controller.setPIDF(var1P, var2I, var3D, var4F);
-        offset = frontOffset;
 
         switch (inputSource) {
             case POWER:
@@ -190,7 +184,7 @@ public class Turret extends SubsystemBase {
         return new RunCommand(() -> followOther(leader), this);
     }
 
-    public Command stopCommand() {
-        return new InstantCommand(() -> setTgt(nominal), this);
+    public RunCommand stopCommand() {
+        return new RunCommand(() -> setTgt(nominal), this);
     }
 }

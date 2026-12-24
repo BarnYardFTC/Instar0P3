@@ -16,33 +16,33 @@ public class CRTest extends CommandOpMode {
         PhotonCore.enable();
         robot = BarnRobot.getInstance();
         robot.init(this);
-        robot.backTurret.setDefaultCommand(robot.backTurret.followOtherCommand(robot.frontTurret));
+//        robot.backTurret.setDefaultCommand(robot.backTurret.followOtherCommand(robot.frontTurret));
         robot.drive.follower.setPose(new Pose(8.6, 8.1, Math.toRadians(90)));
         robot.drive.setDefaultCommand(robot.drive.fieldCentricCommand());
 
         robot.gamepadEx1.getGamepadButton(GamepadKeys.Button.CROSS).toggleWhenPressed(
-                robot.frontTurret.autoTrackCommand(),
-                robot.frontTurret.stopCommand()
+                robot.backTurret.autoTrackCommand(),
+                robot.backTurret.stopCommand()
         );
 
         robot.gamepadEx1.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER).whileActiveOnce(
-                robot.frontTurret.setPowerCommand(-1)
+                robot.backTurret.setPowerCommand(-1)
         );
         robot.gamepadEx1.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER).whileActiveOnce(
-                robot.frontTurret.setPowerCommand(1)
+                robot.backTurret.setPowerCommand(1)
         );
 
         robot.gamepadEx1.getGamepadButton(GamepadKeys.Button.DPAD_UP).whenPressed(
-                robot.frontTurret.setTgtCommand(0)
+                robot.backTurret.setTgtCommand(0)
         );
         robot.gamepadEx1.getGamepadButton(GamepadKeys.Button.DPAD_RIGHT).whenPressed(
-                robot.frontTurret.setTgtCommand(90)
+                robot.backTurret.setTgtCommand(90)
         );
         robot.gamepadEx1.getGamepadButton(GamepadKeys.Button.DPAD_DOWN).whenPressed(
-                robot.frontTurret.setTgtCommand(180)
+                robot.backTurret.setTgtCommand(180)
         );
         robot.gamepadEx1.getGamepadButton(GamepadKeys.Button.DPAD_LEFT).whenPressed(
-                robot.frontTurret.setTgtCommand(-90)
+                robot.backTurret.setTgtCommand(-90)
         );
     }
 
@@ -52,11 +52,11 @@ public class CRTest extends CommandOpMode {
         robot.telemetry.addData("pose: ", robot.drive.follower.pose().toString());
         robot.telemetry.addData("closest basket: ", robot.frontTurret.getClosestBasket().toString());
         robot.telemetry.addLine("_____ FRONT TURRET _____");
-        robot.telemetry.addData("front nominal: ", robot.frontTurret.getNominalAngle());
-        robot.telemetry.addData("front tgt: ", robot.frontTurret.getTgt());
+        robot.telemetry.addData("front nominal ", robot.frontTurret.getNominalAngle());
+        robot.telemetry.addData("front tgt ", robot.frontTurret.getTgt());
         robot.telemetry.addLine("_____ BACK TURRET ______");
-        robot.telemetry.addData("back nominal: ", robot.backTurret.getNominalAngle());
-        robot.telemetry.addData("back tgt: ", robot.backTurret.getTgt());
+        robot.telemetry.addData("back nominal ", robot.backTurret.getNominalAngle());
+        robot.telemetry.addData("back tgt ", robot.backTurret.getTgt());
         robot.periodic();
     }
 }

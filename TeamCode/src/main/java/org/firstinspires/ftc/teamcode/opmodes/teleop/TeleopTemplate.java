@@ -40,6 +40,9 @@ public class TeleopTemplate {
         robot.backShooter.setDefaultCommand(robot.backShooter.operateShooterBasedOnDistance());
         robot.frontShooter.setDefaultCommand(robot.frontShooter.operateShooterBasedOnDistance());
 
+//        robot.backTurret.setDefaultCommand(robot.backTurret.followOtherCommand(robot.frontTurret));
+        robot.backTurret.setDefaultCommand(robot.backTurret.autoTrackCommand());
+
         // Binds
 
         new Trigger(() -> robot.gamepadEx1.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER) > 0.01)
@@ -91,6 +94,7 @@ public class TeleopTemplate {
 
         toggleBind(GamepadKeys.Button.DPAD_UP, "frontGate", robot.frontGate.openCommand(), robot.frontGate.closeCommand());
         toggleBind(GamepadKeys.Button.DPAD_DOWN, "backGate", robot.backGate.openCommand(), robot.backGate.closeCommand());
+        toggleBind(GamepadKeys.Button.DPAD_LEFT, "Stop auto tracking", robot.backTurret.stopCommand(), robot.backTurret.autoTrackCommand());
 
         toggleBind(GamepadKeys.Button.B, "Stop Shooter",
                         robot.commandGroups.deactivateShooters(),
