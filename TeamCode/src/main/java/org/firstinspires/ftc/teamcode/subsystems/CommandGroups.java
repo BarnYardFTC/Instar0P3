@@ -96,7 +96,7 @@ public class CommandGroups {
     public Command autoShootingSequence(){
         return new SequentialCommandGroup(
                 openBothGates(),
-                new WaitCommand(3000),
+                new WaitCommand(6000),
                 closeBothGates()
         );
     }

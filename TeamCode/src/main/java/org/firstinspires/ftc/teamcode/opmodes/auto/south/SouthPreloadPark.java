@@ -29,16 +29,16 @@ public class SouthPreloadPark extends CommandOpMode {
         robot.commandGroups.closeBothGates();
         robot.backShooter.setDefaultCommand(robot.backShooter.operateShooterBasedOnDistance());
         robot.intake.setDefaultCommand(robot.intake.pulseIntakeCommand());
+        robot.transfer.setDefaultCommand(robot.transfer.enableIfReady(() -> robot.backShooter.getReadiness()));
         schedule(autoRoutine());
     }
 
     public Command autoRoutine(){
         return new SequentialCommandGroup(
-                robot.transfer.enableCommand(),
                 robot.commandGroups.setTurretTargetAngles(78, 78),
                 new WaitCommand(1000),
                 robot.commandGroups.autoShootingSequence(),
-                robot.commandGroups.setTurretTargetAngles(-95, -95),
+                robot.commandGroups.setTurretTargetAngles(-105, -105),
                 new FollowPathCommand(robot.drive.follower, goCollectLineNShoot(), 0.7),
                 robot.commandGroups.autoShootingSequence(),
                 robot.commandGroups.setTurretTargetAngles(0, 0),
