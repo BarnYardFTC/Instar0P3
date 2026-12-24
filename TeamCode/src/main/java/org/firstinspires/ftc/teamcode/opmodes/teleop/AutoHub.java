@@ -6,7 +6,6 @@ import com.pedropathing.api.Paths;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import com.seattlesolvers.solverslib.command.Command;
 import com.seattlesolvers.solverslib.command.CommandOpMode;
 import com.seattlesolvers.solverslib.command.CommandScheduler;
 
@@ -14,8 +13,6 @@ import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.general.BarnRobot;
 import org.firstinspires.ftc.teamcode.general.OpModeData;
 import org.firstinspires.ftc.teamcode.opmodes.auto.red.activeAlliance.north.NorthPreloadPark;
-import org.firstinspires.ftc.teamcode.opmodes.auto.red.activeAlliance.north.RedNorthTemplate;
-import org.firstinspires.ftc.teamcode.opmodes.auto.red.staticAlliance.RedStaticAllianceTemplate;
 import org.firstinspires.ftc.teamcode.subsystems.RoutePlanner;
 
 import java.nio.file.Path;
@@ -40,7 +37,7 @@ public class AutoHub extends CommandOpMode {
     Path pausedPath;
     CommandOpMode auto;
 
-    private static final Pose START = new Pose(9.11, 133, Math.toRadians(90));
+    private static final Pose START = new Pose(8, 133.11, Math.toRadians(90));
 
     @Override
     public void initialize() {
