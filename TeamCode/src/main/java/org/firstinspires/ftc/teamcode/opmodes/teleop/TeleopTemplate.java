@@ -108,10 +108,10 @@ public class TeleopTemplate {
                 );
 
 //        keyBind(GamepadKeys.Button.RIGHT_BUMPER, "Turn Turret Right",
-//                robot.commandGroups.addTurretTargetAngles(10, 10)
+//                robot.backTurret.setTgtCommand(robot.backTurret.getNominalAngle() + 10)
 //        );
 //        keyBind(GamepadKeys.Button.LEFT_BUMPER, "Turn Turret Left",
-//                robot.commandGroups.addTurretTargetAngles(-10, -10)
+//                robot.backTurret.setTgtCommand(robot.backTurret.getNominalAngle() - 10)
 //        );
     }
 
