@@ -103,12 +103,12 @@ public class TeleopTemplate {
                 robot.commandGroups.stopCollecting()
                 );
 
-        keyBind(GamepadKeys.Button.RIGHT_BUMPER, "Turn Turret Right",
-                robot.commandGroups.addTurretTargetAngles(10, 10)
-        );
-        keyBind(GamepadKeys.Button.LEFT_BUMPER, "Turn Turret Left",
-                robot.commandGroups.addTurretTargetAngles(-10, -10)
-        );
+//        keyBind(GamepadKeys.Button.RIGHT_BUMPER, "Turn Turret Right",
+//                robot.commandGroups.addTurretTargetAngles(10, 10)
+//        );
+//        keyBind(GamepadKeys.Button.LEFT_BUMPER, "Turn Turret Left",
+//                robot.commandGroups.addTurretTargetAngles(-10, -10)
+//        );
     }
 
     public static void toggleBind(GamepadKeys.Button button, String description, Command command1, Command command2) {
