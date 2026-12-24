@@ -79,12 +79,12 @@ public class CommandGroups {
         );
     }
 
-    public Command addTurretTargetAngles(double frontAngleDeg, double backAngleDeg) {
-        return new ParallelCommandGroup(
-                robot.frontTurret.addTgtCommand(frontAngleDeg),
-                robot.backTurret.addTgtCommand(backAngleDeg)
-        );
-    }
+//    public Command addTurretTargetAngles(double frontAngleDeg, double backAngleDeg) {
+//        return new ParallelCommandGroup(
+//                robot.frontTurret.addTgtCommand(frontAngleDeg),
+//                robot.backTurret.addTgtCommand(backAngleDeg)
+//        );
+//    }
 
     public Command setTurretTargetAngles(double frontAngleDeg, double backAngleDeg) {
         return new ParallelCommandGroup(
