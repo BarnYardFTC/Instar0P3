@@ -41,14 +41,14 @@ public class Turret extends SubsystemBase {
 
     private final Pose RED_NORTH = new Pose(57, 87);
     private final Pose RED_SOUTH = new Pose(57, 53);
-    private final Pose BLUE_NORTH = new Pose(83, 87);
-    private final Pose BLUE_SOUTH = new Pose(83, 53);
 
     // var + number format so its viewed in the correct order in panels
     public static double var1P = 0.06;
     public static double var2I = 0.0;
     public static double var3D = 0.003;
     public static double var4F = 0.0;
+
+    public static double frontOffset = 1.1;
 
 
     private final PIDFController controller = new PIDFController(var1P, var2I, var3D, var4F);
@@ -59,7 +59,7 @@ public class Turret extends SubsystemBase {
         LIMIT_MIN = startingAngle - 160;
         LIMIT_MAX = startingAngle + 160;
         servo = new CRServoEx(hardwareMap, servoName, encoderName, 3.3, AngleUnit.DEGREES, CRServoEx.RunMode.RawPower);
-        controller.setMinOutput(0.001);
+        controller.setMinOutput(0.0001);
         controller.setMaxOutput(0.7);
         controller.setTolerance(0.5);
         currentRawAngle = servo.getAbsoluteEncoder().getCurrentPosition();
@@ -71,8 +71,9 @@ public class Turret extends SubsystemBase {
     public void periodic() {
         keepTrack();
 
-        // for pidf tuning
+        // for tuning
         controller.setPIDF(var1P, var2I, var3D, var4F);
+        offset = frontOffset;
 
         switch (inputSource) {
             case POWER:
@@ -153,38 +154,11 @@ public class Turret extends SubsystemBase {
 
     public Pose getClosestBasket() {
         Pose robotPose = BarnRobot.getInstance().drive.follower.pose();
-        boolean isRed = robotPose.x() < 141.5 / 2;
         boolean isNorth = robotPose.y() > 141.5 / 2;
-        if (isRed) {
-            if (isNorth) {
-                return RED_NORTH;
-            } else {
-                return RED_SOUTH;
-            }
+        if (isNorth) {
+            return RED_NORTH;
         } else {
-            if (isNorth) {
-                return BLUE_NORTH;
-            } else {
-                return BLUE_SOUTH;
-            }
-        }
-    }
-
-    public Pose getClosestBasket(OpModeData.AllianceColor color) {
-        Pose robotPose = BarnRobot.getInstance().drive.follower.pose();
-        boolean isNorth = robotPose.y() < 141.5 / 2;
-        if (color == OpModeData.AllianceColor.RED) {
-            if (isNorth) {
-                return RED_NORTH;
-            } else {
-                return RED_SOUTH;
-            }
-        } else {
-            if (isNorth) {
-                return BLUE_NORTH;
-            } else {
-                return BLUE_SOUTH;
-            }
+            return RED_SOUTH;
         }
     }
 
@@ -206,10 +180,6 @@ public class Turret extends SubsystemBase {
 
     public RunCommand autoTrackCommand() {
         return new RunCommand(() -> setTgtPose(getClosestBasket()), this);
-    }
-
-    public RunCommand autoTrackCommand(OpModeData.AllianceColor color) {
-        return new RunCommand(() -> setTgtPose(getClosestBasket(color)), this);
     }
 
     public RunCommand setPowerCommand(double power) {
