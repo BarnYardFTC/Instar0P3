@@ -3,13 +3,13 @@ package org.firstinspires.ftc.teamcode.subsystems;
 import com.bylazar.configurables.annotations.Configurable;
 import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.hardware.HardwareMap;
-
 import com.seattlesolvers.solverslib.command.Command;
 import com.seattlesolvers.solverslib.command.InstantCommand;
 import com.seattlesolvers.solverslib.command.RunCommand;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
 import com.seattlesolvers.solverslib.controller.PIDFController;
 import com.seattlesolvers.solverslib.hardware.motors.CRServoEx;
+import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.teamcode.general.BarnRobot;
 
@@ -17,7 +17,7 @@ import org.firstinspires.ftc.teamcode.general.BarnRobot;
 public class Turret extends SubsystemBase {
 
     CRServoEx servo;
-
+    private final String servoName;
     // nominal is basically a simulated encoder, the most crucial part
     private double nominal; // number is assumed from real turret starting direction
     private double tgt;
@@ -32,7 +32,7 @@ public class Turret extends SubsystemBase {
     private Pose robotPose;
     public enum InputSource {POWER, ANGLE, POSE}
     private InputSource inputSource = InputSource.ANGLE;
-    private double offset;
+    private final double offset;
 
     private boolean isInitialized = false;
     private final double MAX_TICK_DELTA = 180.0;
@@ -60,6 +60,7 @@ public class Turret extends SubsystemBase {
         currentRawAngle = servo.getAbsoluteEncoder().getCurrentPosition();
         lastRawAngle = currentRawAngle;
         this.offset = offset;
+        this.servoName = servoName;
         this.encoderMultiplier = encoderMultiplier; // to correct nominal because raw readings are off depending on the servo
     }
 
@@ -189,5 +190,11 @@ public class Turret extends SubsystemBase {
 
     public RunCommand stopCommand() {
         return new RunCommand(() -> setTgt(nominal), this);
+    }
+
+    public void displayTelemetry(Telemetry telemetry){
+        telemetry.addData(servoName + " target angle ", this.getTgt());
+        telemetry.addData(servoName + "nominal angle ", this.getNominalAngle());
+        telemetry.addData(servoName + "basket pose ", this.getClosestBasket());
     }
 }
