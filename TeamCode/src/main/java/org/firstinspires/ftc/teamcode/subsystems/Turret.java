@@ -36,8 +36,8 @@ public class Turret extends SubsystemBase {
 
     private boolean isInitialized = false;
     private final double MAX_TICK_DELTA = 45.0;
-    private final double LIMIT_MAX = 180;
-    private final double LIMIT_MIN = - 180;
+    private final double LIMIT_MAX = 170;
+    private final double LIMIT_MIN = - 170;
 
     private final Pose RED_NORTH = new Pose(57, 87);
     private final Pose RED_SOUTH = new Pose(57, 53);
