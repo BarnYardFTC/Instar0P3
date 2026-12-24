@@ -19,8 +19,7 @@ public class OpModeData {
     }
 
     public void resetPosition(Pose resetPose, BarnRobot robot){
-        lastPose = resetPose;
-        robot.drive.follower.setPose(lastPose);
+        robot.drive.follower.setPose(resetPose);
     }
 
     public Command resetPositionCommand(Pose resetPose, BarnRobot robot){

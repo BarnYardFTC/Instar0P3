@@ -4,6 +4,7 @@ import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.gam
 
 import com.bylazar.gamepad.PanelsGamepad;
 import com.pedropathing.math.Pose;
+import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.Gamepad;
@@ -117,7 +118,9 @@ public class BarnRobot {
         telemetry.update();
         updateGamepad();
         drive.follower.update();
-        OpModeData.lastPose = drive.follower.pose();
+        if (pinpoint.get().getDeviceStatus() == GoBildaPinpointDriver.DeviceStatus.READY) {
+            OpModeData.lastPose = drive.follower.pose();
+        }
     }
 
     public boolean sticksUsed() {

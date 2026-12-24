@@ -35,6 +35,7 @@ public class TeleopTemplate {
 
         robot.drive.follower.setPose(opModeData.initalPose);
         robot.telemetry.addData("After setPose", robot.drive.follower.pose().toString());
+        robot.telemetry.update();
         robot.drive.follower.update();
 
         robot.backShooter.setDefaultCommand(robot.backShooter.operateShooterBasedOnDistance());
@@ -180,8 +181,9 @@ public class TeleopTemplate {
         robot.frontShooter.displayTelemetry(robot.telemetry);
 
         robot.telemetry.addLine("________ TURRET ________");
-        robot.telemetry.addData("Front turret angle: ", robot.frontTurret.getNominalAngle());
-        robot.telemetry.addData("Back turret angle: ", robot.backTurret.getNominalAngle());
+//        robot.telemetry.addData("Front turret angle: ", robot.frontTurret.getNominalAngle());
+//        robot.telemetry.addData("Back turret angle: ", robot.backTurret.getNominalAngle());
+        robot.backTurret.displayTelemetry(robot.telemetry);
 
         robot.telemetry.addLine("______________________ BINDS ____________________");
 
@@ -189,12 +191,10 @@ public class TeleopTemplate {
 //        robot.telemetry.addData("isDanger?: ", robot.limelight.isTargetInDangerZone(Limelight.Colors.RED, robot.limelight.getPythonResults()));
 
         binds.forEach(robot.telemetry::addLine);
-
         robot.periodic();
     }
 
     public static void end() {
-        OpModeData.lastPose = robot.drive.follower.pose();
         binds.clear();
     }
 }

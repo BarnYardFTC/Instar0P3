@@ -85,6 +85,5 @@ public class NorthPreloadPark extends CommandOpMode {
     @Override
     public void end() {
         super.end();
-        OpModeData.lastPose = robot.drive.follower.pose();
     }
 }
