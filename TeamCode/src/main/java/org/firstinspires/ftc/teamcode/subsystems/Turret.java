@@ -27,6 +27,7 @@ public class Turret extends SubsystemBase {
     private final double GEAR_RATIO = 2.75;
     private double encoderMultiplier;
     public static double tunableMultiplier = 1;
+    private double effectivePower = 0;
 
     private Pose tgtPose;
     private Pose robotPose;
@@ -71,12 +72,9 @@ public class Turret extends SubsystemBase {
         controller.setPIDF(var1P, var2I, var3D, var4F);
         encoderMultiplier = tunableMultiplier;
 
-        keepTrack();
-
         switch (inputSource) {
             case POWER:
-                servo.set(power);
-                power = 0;
+                // power is set via setPower(power)
                 break;
             case POSE:
                 robotPose = BarnRobot.getInstance().drive.follower.pose();
@@ -100,9 +98,12 @@ public class Turret extends SubsystemBase {
                 } else {
                     power = controller.calculate(nominal, tgt);
                 }
-                servo.set(power);
                 break;
         }
+
+        servo.set(power);
+        effectivePower = Math.max(Math.abs(power), effectivePower * 0.85);
+        keepTrack();
     }
 
     private void keepTrack() {
@@ -120,7 +121,7 @@ public class Turret extends SubsystemBase {
         double delta = Math.toDegrees(Math.atan2(Math.sin(deltaRad), Math.cos(deltaRad)));
 
         // encoder glitch rejection. max ticks are calculated dynamically with this fancy formula
-        double thresholdMultiplier = Math.abs(power) / (Math.abs(power) * 2.12 + 0.1) + 0.25;
+        double thresholdMultiplier = effectivePower / (effectivePower * 2.12 + 0.1) + 0.25;
         if (Math.abs(delta) < MAX_TICK_DELTA * thresholdMultiplier) {
             nominal += (delta / GEAR_RATIO) * encoderMultiplier;
             lastRawAngle = currentRawAngle;
