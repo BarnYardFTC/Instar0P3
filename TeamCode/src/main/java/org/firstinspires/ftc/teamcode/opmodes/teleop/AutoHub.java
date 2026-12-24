@@ -16,8 +16,10 @@ import org.firstinspires.ftc.teamcode.general.OpModeData;
 import org.firstinspires.ftc.teamcode.opmodes.auto.red.activeAlliance.north.NorthPreloadPark;
 import org.firstinspires.ftc.teamcode.opmodes.auto.red.activeAlliance.north.RedNorthTemplate;
 import org.firstinspires.ftc.teamcode.opmodes.auto.red.staticAlliance.RedStaticAllianceTemplate;
+import org.firstinspires.ftc.teamcode.subsystems.RoutePlanner;
 
 import java.nio.file.Path;
+import java.util.List;
 
 @TeleOp(name = "Auto Hub", group = "Test")
 public class AutoHub extends CommandOpMode {
@@ -30,6 +32,7 @@ public class AutoHub extends CommandOpMode {
 
     String[] names = { "North" };
     Pose[] starts = { new Pose(62.2004, 132.7015, 270) };
+    List<Pose> route;
 
     int selected = 0;
     boolean poseKnown = false;
@@ -106,17 +109,16 @@ public class AutoHub extends CommandOpMode {
 
                 if (a && poseKnown) {
                     home = follower().pose();
-                    driveTo(starts[selected]);
-                    state = State.TO_START;
+                    if (driveTo(starts[selected])) state = State.TO_START;
                 }
                 break;
 
             case TO_START:
-                if (!follower().isBusy()) launchAuto();
+                if (arrived()) launchAuto();
                 break;
 
             case TO_HOME:
-                if (!follower().isBusy()) state = State.MENU;
+                if (arrived()) state = State.MENU;
                 break;
 
             case PAUSED:
@@ -143,8 +145,8 @@ public class AutoHub extends CommandOpMode {
 
     private void goHome() {
         CommandScheduler.getInstance().cancelAll();
-        driveTo(home);
-        state = State.TO_HOME;
+        if (driveTo(home)) state = State.TO_HOME;
+        else state = State.MENU;
     }
 
     private void cancel() {
@@ -165,13 +167,22 @@ public class AutoHub extends CommandOpMode {
         return new NorthPreloadPark();
         //}
     }
-    void driveTo(Pose target) {
+    boolean driveTo(Pose target) {
+        route = RoutePlanner.findRoute(follower().pose(), target);
+        if (route == null) return false;
+        driveLine(route.remove(0));
+        return true;
+    }
+    void driveLine(Pose target) {
         Pose now = follower().pose();
-        if (now.distance(target) < 1) {
-            follower().hold(target);
-        } else {
-            follower().follow(Paths.line(now, target).linear(now, target));
-        }
+        if (now.distance(target) < 1) follower().hold(target);
+        else follower().follow(Paths.line(now, target).linear(now, target));
+    }
+    boolean arrived() {
+        if (follower().isBusy()) return false;
+        if (route.isEmpty()) return true;
+        driveLine(route.remove(0));
+        return false;
     }
 
     void showScreen() {
