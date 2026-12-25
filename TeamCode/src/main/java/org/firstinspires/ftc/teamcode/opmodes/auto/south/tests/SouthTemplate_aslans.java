@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.opmodes.auto.south;
+package org.firstinspires.ftc.teamcode.opmodes.auto.south.tests;
 
 import com.pedropathing.api.Paths;
 import com.pedropathing.api.PoseFactory;

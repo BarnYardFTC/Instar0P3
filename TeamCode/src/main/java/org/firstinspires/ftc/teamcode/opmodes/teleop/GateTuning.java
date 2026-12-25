@@ -17,7 +17,7 @@ public class GateTuning extends CommandOpMode {
 
     @Override
     public void initialize() {
-        backGate = new Gate(this.hardwareMap, "backGate", 0.7, 0.25);
+        backGate = new Gate(this.hardwareMap, "backGate", 0.4, 0.57);
         gamepad = new GamepadEx(this.gamepad1);
     }
 

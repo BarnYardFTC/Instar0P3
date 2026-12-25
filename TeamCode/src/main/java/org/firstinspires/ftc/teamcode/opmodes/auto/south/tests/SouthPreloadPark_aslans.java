@@ -1,0 +1,61 @@
+package org.firstinspires.ftc.teamcode.opmodes.auto.south.tests;
+import static org.firstinspires.ftc.teamcode.opmodes.auto.south.tests.SouthTemplate_aslans.*;
+
+import com.seattlesolvers.solverslib.command.Command;
+import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.seattlesolvers.solverslib.command.CommandOpMode;
+import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
+import com.seattlesolvers.solverslib.pedroCommand.FollowPathCommand;
+
+import org.firstinspires.ftc.teamcode.general.BarnRobot;
+import org.firstinspires.ftc.teamcode.general.OpModeData;
+
+@Autonomous(name = "SouthPreloadPark_Aslans", group = "Red South")
+public class SouthPreloadPark_aslans extends CommandOpMode {
+
+    BarnRobot robot;
+
+    @Override
+    public void initialize() {
+        OpModeData opModeData = new OpModeData(
+                OpModeData.OpModeType.AUTONOMOUS,
+                start
+        );
+        robot = BarnRobot.getInstance();
+        robot.init(this, opModeData);
+        robot.drive.follower.setPose(start);
+        robot.commandGroups.closeBothGates();
+        robot.backShooter.setDefaultCommand(
+                robot.backShooter.operateShooterBasedOnDistance()
+        );
+        robot.intake.setDefaultCommand(
+                robot.intake.pulseIntakeCommand()
+        );
+        robot.transfer.setDefaultCommand(robot.transfer.enableIfReady(() -> robot.backShooter.getReadiness()));
+        schedule(autoRoutine());
+    }
+
+    public Command autoRoutine() {
+        return new SequentialCommandGroup(
+//                robot.commandGroups.setTurretTargetAngles(180, 180),
+//                new WaitCommand(1000),
+//                robot.commandGroups.autoShootingSequence(),
+//                robot.commandGroups.setTurretTargetAngles(-105, -105),
+                new FollowPathCommand(robot.drive.follower, goCollectAndShoot()),
+//                robot.commandGroups.autoShootingSequence(),
+//                robot.commandGroups.setTurretTargetAngles(0, 0),
+                new FollowPathCommand(robot.drive.follower, goPark())
+        );
+    }
+
+    @Override
+    public void run() {
+        robot.periodic();
+        super.run();
+    }
+
+    @Override
+    public void end() {
+        super.end();
+    }
+}

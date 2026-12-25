@@ -19,11 +19,12 @@ import java.util.ArrayList;
 public class TeleopTemplate {
     private static final ArrayList<String> binds = new ArrayList<>();
     private static final BarnRobot robot = BarnRobot.getInstance();
-    public static boolean isShooterReadyOperated = true;
+    public static boolean isShooterReadyOperated = false;
+    public static double distanceToGoalMM = 0;
 
 
     public static void apply(OpMode opMode, boolean isFieldCentric, OpModeData opModeData) {
-        isShooterReadyOperated = true;
+        isShooterReadyOperated = false;
         PhotonCore.enable();
         robot.init(opMode, opModeData);
         if(isFieldCentric) robot.drive.setDefaultCommand(robot.drive.fieldCentricCommand());
@@ -39,7 +40,7 @@ public class TeleopTemplate {
         robot.drive.follower.update();
 
         robot.backShooter.setDefaultCommand(robot.backShooter.operateShooterBasedOnDistance());
-        robot.frontShooter.setDefaultCommand(robot.frontShooter.operateShooterBasedOnDistance());
+//        robot.frontShooter.setDefaultCommand(robot.frontShooter.operateShooterBasedOnDistance());
 
 //        robot.backTurret.setDefaultCommand(robot.backTurret.followOtherCommand(robot.frontTurret));
         robot.backTurret.setDefaultCommand(robot.backTurret.autoTrackCommand());
@@ -49,8 +50,9 @@ public class TeleopTemplate {
         new Trigger(() -> robot.gamepadEx1.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER) > 0.01)
                 .whileActiveOnce(
                         new ParallelCommandGroup(
-                                robot.transfer.enableIfReady(
-                                        () -> !isShooterReadyOperated || robot.backShooter.getReadiness()),
+                                robot.transfer.enableIfReadyOnDistance(
+                                        () -> !isShooterReadyOperated || robot.backShooter.getReadiness(),
+                                        () -> distanceToGoalMM),
                                 robot.intake.enableCommand()
                         )
                 )
@@ -96,6 +98,9 @@ public class TeleopTemplate {
         toggleBind(GamepadKeys.Button.DPAD_UP, "frontGate", robot.frontGate.openCommand(), robot.frontGate.closeCommand());
         toggleBind(GamepadKeys.Button.DPAD_DOWN, "backGate", robot.backGate.openCommand(), robot.backGate.closeCommand());
         toggleBind(GamepadKeys.Button.DPAD_LEFT, "Stop auto tracking", robot.backTurret.stopCommand(), robot.backTurret.autoTrackCommand());
+        toggleBind(GamepadKeys.Button.DPAD_RIGHT, "activate intake+transfer continuosly",
+                robot.commandGroups.startCollecting(),
+                robot.commandGroups.stopCollecting());
 
         toggleBind(GamepadKeys.Button.B, "Stop Shooter",
                         robot.commandGroups.deactivateShooters(),
@@ -156,6 +161,7 @@ public class TeleopTemplate {
     }
 
     public static void periodic(){
+        distanceToGoalMM = robot.backShooter.getDistanceToGoalMM(robot.drive.follower.pose().x(), robot.drive.follower.pose().y(), robot.drive.follower.pose().heading());
         robot.telemetry.addLine("----------------------Important data-------------------");
         robot.telemetry.addData("GOAL SIDE: ", robot.backShooter.getGoalSide());
         robot.telemetry.addData("Transfer RPM check", isShooterReadyOperated ? "ON" : "OFF");

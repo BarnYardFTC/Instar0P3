@@ -1,5 +1,5 @@
-package org.firstinspires.ftc.teamcode.opmodes.auto.south;
-import static org.firstinspires.ftc.teamcode.opmodes.auto.south.SouthTemplate_aslans.*;
+package org.firstinspires.ftc.teamcode.opmodes.auto.south.tests;
+import static org.firstinspires.ftc.teamcode.opmodes.auto.south.tests.SouthTemplate.*;
 
 import com.seattlesolvers.solverslib.command.Command;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
@@ -11,8 +11,8 @@ import com.seattlesolvers.solverslib.pedroCommand.FollowPathCommand;
 import org.firstinspires.ftc.teamcode.general.BarnRobot;
 import org.firstinspires.ftc.teamcode.general.OpModeData;
 
-@Autonomous(name = "SouthPreloadPark_Aslans", group = "Red South")
-public class SouthPreloadPark_aslans extends CommandOpMode {
+@Autonomous(name = "SouthPreloadPark", group = "Red South")
+public class SouthPreloadPark extends CommandOpMode {
 
     BarnRobot robot;
 
@@ -38,19 +38,21 @@ public class SouthPreloadPark_aslans extends CommandOpMode {
 
     public Command autoRoutine() {
         return new SequentialCommandGroup(
-//                robot.commandGroups.setTurretTargetAngles(180, 180),
-//                new WaitCommand(1000),
-//                robot.commandGroups.autoShootingSequence(),
-//                robot.commandGroups.setTurretTargetAngles(-105, -105),
-                new FollowPathCommand(robot.drive.follower, goCollectAndShoot()),
-//                robot.commandGroups.autoShootingSequence(),
-//                robot.commandGroups.setTurretTargetAngles(0, 0),
+                robot.backTurret.setTgtCommand(173),
+                new WaitCommand(1000),
+                robot.commandGroups.autoShootingSequence(),
+                new FollowPathCommand(robot.drive.follower, goCollect(), 0.7),
+                new WaitCommand(1800),
+                robot.backTurret.setTgtCommand(-20),
+                new FollowPathCommand(robot.drive.follower, goShoot()),
+                robot.commandGroups.autoShootingSequence(),
                 new FollowPathCommand(robot.drive.follower, goPark())
         );
     }
 
     @Override
     public void run() {
+        robot.backTurret.displayTelemetry(robot.telemetry);
         robot.periodic();
         super.run();
     }

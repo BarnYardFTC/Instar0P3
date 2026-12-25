@@ -35,9 +35,16 @@ public class Transfer extends SubsystemBase {
     }
 
 
-    public Command enableIfReady(BooleanSupplier isReady) {
+    public RunCommand enableIfReady(BooleanSupplier isReady) {
         return new RunCommand(
                 () -> transferMotor.setPower(isReady.getAsBoolean() ? 1: 0.0),
+                this
+        );
+    }
+
+    public RunCommand enableIfReadyOnDistance(BooleanSupplier isReady, DoubleSupplier distance){
+        return new RunCommand(
+                () -> transferMotor.setPower((distance.getAsDouble() < 1450) ? 1 : (isReady.getAsBoolean()) ? 1 : 0),
                 this
         );
     }

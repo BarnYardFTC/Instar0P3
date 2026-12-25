@@ -14,7 +14,6 @@ import com.seattlesolvers.solverslib.command.SubsystemBase;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.general.BarnRobot;
-import org.firstinspires.ftc.teamcode.general.OpModeData;
 
 import java.util.Map;
 import java.util.TreeMap;
@@ -23,7 +22,7 @@ import java.util.TreeMap;
 public class Shooter extends SubsystemBase {
     private static final double TICKS_PER_REVOLUTION = 28;
     private static final double DELTA_TIME = 20;
-    public static double kS = 0.8, kV = 0.00211667, kP = 0.015;
+    public static double kS = 0.75, kV = 0.0021, kP = 0.015;
     private DcMotorEx shooterMotor;
     private String motorName;
     private final VoltageSensor voltageSensor;
@@ -33,10 +32,12 @@ public class Shooter extends SubsystemBase {
     private int lastPosition;
     private double rpm = 0;
     public static double rpmOffset = 0;
-    public double tgtRpm = 0; // delete static when done testing!!!!!!!!!!!!!!!!!!
+    public static double tgtRpm = 0; // delete static when done testing!!!!!!!!!!!!!!!!!!
     private double shooterVoltage;
     private boolean isReady;
+
     public enum READINESS {READY, UNREADY}
+
     public static double power = 0;
 
     public enum ShooterMode {POLLEN, NECTAR}
@@ -74,18 +75,18 @@ public class Shooter extends SubsystemBase {
     private static final TreeMap<Double, Double> NECTAR_RPM_TABLE = new TreeMap<>();
 
     static {
-        POLLEN_RPM_TABLE.put(800.0, 3630.0);
-        POLLEN_RPM_TABLE.put(900.0, 3745.0);
-        POLLEN_RPM_TABLE.put(1000.0, 3480.0);
-        POLLEN_RPM_TABLE.put(1100.0, 3520.0);
-        POLLEN_RPM_TABLE.put(1200.0, 3600.0);
-        POLLEN_RPM_TABLE.put(1300.0, 3620.0);
-        POLLEN_RPM_TABLE.put(1400.0, 3720.0);
-        POLLEN_RPM_TABLE.put(1450.0, 3720.0);
-        POLLEN_RPM_TABLE.put(1550.0, 3840.0);
-        POLLEN_RPM_TABLE.put(1650.0, 4305.0);
-        POLLEN_RPM_TABLE.put(1750.0, 4455.0);
-        POLLEN_RPM_TABLE.put(1850.0, 4630.0);
+//        POLLEN_RPM_TABLE.put(800.0, 3630.0);
+        POLLEN_RPM_TABLE.put(900.0, 2900.0);
+        POLLEN_RPM_TABLE.put(1000.0, 2900.0);
+        POLLEN_RPM_TABLE.put(1100.0, 2900.0);
+        POLLEN_RPM_TABLE.put(1200.0, 2950.0);
+        POLLEN_RPM_TABLE.put(1300.0, 3025.0);
+        POLLEN_RPM_TABLE.put(1400.0, 3075.0);
+        POLLEN_RPM_TABLE.put(1450.0, 3125.0);
+        POLLEN_RPM_TABLE.put(1550.0, 3200.0);
+        POLLEN_RPM_TABLE.put(1650.0, 3275.0);
+        POLLEN_RPM_TABLE.put(1750.0, 3350.0);
+//        POLLEN_RPM_TABLE.put(1850.0, 4630.0);
 
 
         NECTAR_RPM_TABLE.put(800.0, 3300.0);
@@ -123,7 +124,7 @@ public class Shooter extends SubsystemBase {
 
     @Override
     public void periodic() {
-        if(voltageTimer.milliseconds() >= 100){
+        if (voltageTimer.milliseconds() >= 100) {
             double voltage = voltageSensor.getVoltage();
             if (voltage > 5.0) shooterVoltage = voltage;
             voltageTimer.reset();
@@ -154,9 +155,9 @@ public class Shooter extends SubsystemBase {
             return;
         }
 
-        if(tgtRpm - rpm > 120){
+        if (tgtRpm - rpm > 120) {
             power = 1;
-        }else {
+        } else {
             power = (kS + kV * tgtRpm + kP * (tgtRpm - rpm)) / shooterVoltage;
         }
 
@@ -182,27 +183,28 @@ public class Shooter extends SubsystemBase {
     public boolean getReadiness() {
         return isReady;
     }
+
     public Command setCustomRPMCommand(double rpm) {
         return new InstantCommand(() -> setTargetRPM(rpm));
     }
 
-    public Command adjustRPM(double adjustment){
+    public Command adjustRPM(double adjustment) {
         return new InstantCommand(() -> setTargetRPM(tgtRpm + adjustment));
     }
 
-    public double getVoltage(){
+    public double getVoltage() {
         return shooterVoltage;
     }
 
-    public double getPower(){
+    public double getPower() {
         return shooterMotor.getPower();
     }
 
-    public double getTgtRpm(){
+    public double getTgtRpm() {
         return tgtRpm;
     }
 
-    public double getDistanceToGoalMM(double robotXInches, double robotYInches,double headingRad) {
+    public double getDistanceToGoalMM(double robotXInches, double robotYInches, double headingRad) {
         double goalX;
         double goalY;
         autoSideSetter(robotYInches);
@@ -224,7 +226,6 @@ public class Shooter extends SubsystemBase {
         double deltaY = goalY - shooterYMM;
         return Math.hypot(deltaX, deltaY);
     }
-
 
 
     private double interpolateRPM(TreeMap<Double, Double> table, double distance) {
@@ -256,34 +257,33 @@ public class Shooter extends SubsystemBase {
         return calculateInterpolatedRPM(currentX, currentY, headingRad);
     }
 
-    public void setGoalSide(GOAL_SIDES goal_side){
+    public void setGoalSide(GOAL_SIDES goal_side) {
         goalSide = goal_side;
     }
 
-    public Command setGoalSideCommand(GOAL_SIDES goal_side){
+    public Command setGoalSideCommand(GOAL_SIDES goal_side) {
         return new InstantCommand(() -> setGoalSide(goal_side));
     }
 
-    public GOAL_SIDES getGoalSide(){
+    public GOAL_SIDES getGoalSide() {
         return goalSide;
     }
 
-    private void autoSideSetter(double robotY){
-        if (robotY < 72.0){
+    private void autoSideSetter(double robotY) {
+        if (robotY < 72.0) {
             setGoalSide(GOAL_SIDES.SOUTH);
-        }
-        else setGoalSide(GOAL_SIDES.NORTH);
+        } else setGoalSide(GOAL_SIDES.NORTH);
     }
 
-    public RunCommand operateShooterBasedOnDistance(){
+    public RunCommand operateShooterBasedOnDistance() {
         return new RunCommand(() -> setTargetRPM(setShooterSpeedDependsOnDist()), this);
     }
 
-    public RunCommand stopShooter(){
+    public RunCommand stopShooter() {
         return new RunCommand(() -> setTargetRPM(0), this);
     }
 
-    public void displayTelemetry(Telemetry telemetry){
+    public void displayTelemetry(Telemetry telemetry) {
         telemetry.addData(motorName + " rpm", getRPM());
         telemetry.addData(motorName + " target rpm", getTgtRpm());
 //        telemetry.addData(motorName + " voltage", getVoltage());
