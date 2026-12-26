@@ -97,7 +97,7 @@ public class TeleopTemplate {
 
         toggleBind(GamepadKeys.Button.DPAD_UP, "frontGate", robot.frontGate.openCommand(), robot.frontGate.closeCommand());
         toggleBind(GamepadKeys.Button.DPAD_DOWN, "backGate", robot.backGate.openCommand(), robot.backGate.closeCommand());
-        toggleBind(GamepadKeys.Button.DPAD_LEFT, "Stop auto tracking", robot.backTurret.stopCommand(), robot.backTurret.autoTrackCommand());
+        keyBind(GamepadKeys.Button.DPAD_LEFT, "Reset encoder position", robot.backTurret.resetEncoderCommand());
         toggleBind(GamepadKeys.Button.DPAD_RIGHT, "activate intake+transfer continuosly",
                 robot.commandGroups.startCollecting(),
                 robot.commandGroups.stopCollecting());
@@ -113,12 +113,15 @@ public class TeleopTemplate {
                 robot.commandGroups.stopCollecting()
                 );
 
-//        keyBind(GamepadKeys.Button.RIGHT_BUMPER, "Turn Turret Right",
-//                robot.backTurret.setTgtCommand(robot.backTurret.getNominalAngle() + 10)
-//        );
-//        keyBind(GamepadKeys.Button.LEFT_BUMPER, "Turn Turret Left",
-//                robot.backTurret.setTgtCommand(robot.backTurret.getNominalAngle() - 10)
-//        );
+        holdBind(GamepadKeys.Button.RIGHT_BUMPER, "Turn turret right",
+                robot.backTurret.setPowerCommand(1),
+                robot.backTurret.autoTrackCommand()
+                );
+
+        holdBind(GamepadKeys.Button.LEFT_BUMPER, "Turn turret left",
+                robot.backTurret.setPowerCommand(-1),
+                robot.backTurret.autoTrackCommand()
+        );
     }
 
     public static void toggleBind(GamepadKeys.Button button, String description, Command command1, Command command2) {

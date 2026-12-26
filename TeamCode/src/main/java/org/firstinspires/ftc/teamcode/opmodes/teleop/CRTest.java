@@ -26,10 +26,12 @@ public class CRTest extends CommandOpMode {
         );
 
         robot.gamepadEx1.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER).whileActiveOnce(
-                robot.backTurret.setPowerCommand(-1)
+                robot.backTurret.setPowerCommand(-1))
+                .whenInactive(robot.backTurret.setPowerCommand(0)
         );
         robot.gamepadEx1.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER).whileActiveOnce(
-                robot.backTurret.setPowerCommand(1)
+                robot.backTurret.setPowerCommand(1))
+                .whenInactive(robot.backTurret.setPowerCommand(0)
         );
 
         robot.gamepadEx1.getGamepadButton(GamepadKeys.Button.DPAD_UP).whenPressed(

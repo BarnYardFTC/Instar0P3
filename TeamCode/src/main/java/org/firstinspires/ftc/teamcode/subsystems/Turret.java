@@ -143,6 +143,12 @@ public class Turret extends SubsystemBase {
         this.power = power;
     }
 
+    private void resetEncoder(){
+        inputSource = InputSource.ANGLE;
+        this.nominal = 90;
+        this.tgt = 90;
+    }
+
     public double getNominalAngle(){
         return nominal;
     }
@@ -179,6 +185,10 @@ public class Turret extends SubsystemBase {
 
     public RunCommand autoTrackCommand() {
         return new RunCommand(() -> setTgtPose(getClosestBasket()), this);
+    }
+
+    public Command resetEncoderCommand(){
+        return new InstantCommand(this::resetEncoder, this);
     }
 
     public RunCommand setPowerCommand(double power) {
