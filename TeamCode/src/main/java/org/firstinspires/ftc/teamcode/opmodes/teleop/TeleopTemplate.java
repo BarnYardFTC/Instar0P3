@@ -92,8 +92,10 @@ public class TeleopTemplate {
 //                robot.commandGroups.setShooterGoal(Shooter.GOAL_SIDES.NORTH)
 //                );
 
-        keyBind(GamepadKeys.Button.A, "Toggle transfer RPM check",
-                new InstantCommand(() -> isShooterReadyOperated = !isShooterReadyOperated));
+//        keyBind(GamepadKeys.Button.A, "Toggle transfer RPM check",
+//                new InstantCommand(() -> isShooterReadyOperated = !isShooterReadyOperated));
+
+        keyBind(GamepadKeys.Button.A, "Toggle turret auto tracking", robot.backTurret.autoTrackCommand());
 
         toggleBind(GamepadKeys.Button.DPAD_UP, "frontGate", robot.frontGate.openCommand(), robot.frontGate.closeCommand());
         toggleBind(GamepadKeys.Button.DPAD_DOWN, "backGate", robot.backGate.openCommand(), robot.backGate.closeCommand());
@@ -115,12 +117,12 @@ public class TeleopTemplate {
 
         holdBind(GamepadKeys.Button.RIGHT_BUMPER, "Turn turret right",
                 robot.backTurret.setPowerCommand(1),
-                robot.backTurret.autoTrackCommand()
+                robot.backTurret.setPowerCommand(0)
                 );
 
         holdBind(GamepadKeys.Button.LEFT_BUMPER, "Turn turret left",
                 robot.backTurret.setPowerCommand(-1),
-                robot.backTurret.autoTrackCommand()
+                robot.backTurret.setPowerCommand(0)
         );
     }
 
