@@ -57,8 +57,7 @@ public class CRTest extends CommandOpMode {
         robot.telemetry.addData("front nominal ", robot.frontTurret.getNominalAngle());
         robot.telemetry.addData("front tgt ", robot.frontTurret.getTgt());
         robot.telemetry.addLine("_____ BACK TURRET ______");
-        robot.telemetry.addData("back nominal ", robot.backTurret.getNominalAngle());
-        robot.telemetry.addData("back tgt ", robot.backTurret.getTgt());
+        robot.backTurret.displayTelemetry(robot.telemetry);
         robot.periodic();
     }
 }

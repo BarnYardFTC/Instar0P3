@@ -1,15 +1,20 @@
 package org.firstinspires.ftc.teamcode.opmodes.auto.north;
 import static org.firstinspires.ftc.teamcode.opmodes.auto.north.NorthTemplate.*;
+import static org.firstinspires.ftc.teamcode.opmodes.auto.north.NorthTemplate.goShoot;
+import static org.firstinspires.ftc.teamcode.opmodes.auto.north.NorthTemplate.goCollect;
+import static org.firstinspires.ftc.teamcode.opmodes.auto.north.NorthTemplate.goPark;
 
-
-import com.seattlesolvers.solverslib.command.Command;
+import com.pedropathing.api.Paths;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.seattlesolvers.solverslib.command.Command;
 import com.seattlesolvers.solverslib.command.CommandOpMode;
+import com.seattlesolvers.solverslib.command.ParallelCommandGroup;
 import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
 import com.seattlesolvers.solverslib.command.WaitCommand;
 import com.seattlesolvers.solverslib.pedroCommand.FollowPathCommand;
 
 import org.firstinspires.ftc.teamcode.general.BarnRobot;
+import org.firstinspires.ftc.teamcode.general.Constants;
 import org.firstinspires.ftc.teamcode.general.OpModeData;
 
 @Autonomous(name = "NorthPreloadPark", group = "Red North")
@@ -27,8 +32,9 @@ public class NorthPreloadPark extends CommandOpMode {
         robot.init(this, opModeData);
         robot.drive.follower.setPose(start);
         robot.commandGroups.closeBothGates();
-        robot.backShooter.setDefaultCommand(robot.backShooter.operateShooterBasedOnDistance());
-        robot.intake.setDefaultCommand(robot.intake.pulseIntakeCommand());
+        robot.backShooter.setDefaultCommand(
+                robot.backShooter.operateShooterBasedOnDistance()
+        );
         schedule(autoRoutine());
     }
 
@@ -36,45 +42,19 @@ public class NorthPreloadPark extends CommandOpMode {
 
     public Command autoRoutine(){
         return new SequentialCommandGroup(
-                robot.transfer.enableCommand(),
-                robot.backTurret.setTgtCommand(78),
-//                robot.commandGroups.setTurretTargetAngles(78, 78),
-                new WaitCommand(1000),
+                robot.commandGroups.startCollecting(),
+                robot.backTurret.setTgtCommand(-10),
+                new WaitCommand(2500),
                 robot.commandGroups.autoShootingSequence(),
-//                robot.commandGroups.setTurretTargetAngles(-95, -95),
-                robot.backTurret.setTgtCommand(-95),
-                new FollowPathCommand(robot.drive.follower, goCollectGarden()),
+                new FollowPathCommand(robot.drive.follower, goCollect()),
+                new WaitCommand(1800),
+                new FollowPathCommand(robot.drive.follower, goShoot()),
                 new WaitCommand(500),
-                new FollowPathCommand(robot.drive.follower, goShootNorth()),
                 robot.commandGroups.autoShootingSequence(),
-                robot.backTurret.setTgtCommand(0),
-//                robot.commandGroups.setTurretTargetAngles(0, 0),
-                new FollowPathCommand(robot.drive.follower, parkFromNorth())
-                );
+                robot.backTurret.setTgtCommand(90),
+                new FollowPathCommand(robot.drive.follower, goPark())
+        );
     }
-//    public Command autoRoutine(){
-//        return new SequentialCommandGroup(
-//                robot.transfer.enableCommand(),
-//                robot.commandGroups.setTurretTargetAngles(78, 78),
-//
-//
-//                new ParallelCommandGroup(robot.intake.enableCommand(), robot.transfer.enableCommand()),
-//                new ParallelCommandGroup(robot.frontGate.openCommand(), robot.backGate.openCommand()),
-//                new WaitCommand(4000),
-//                new ParallelCommandGroup(robot.frontGate.closeCommand(), robot.backGate.closeCommand()),
-//                new ParallelCommandGroup(robot.intake.enableCommand(), robot.transfer.enableCommand()),
-//                new FollowPathCommand(robot.drive.follower, path1()),
-//                new WaitCommand(1000),
-//                new ParallelCommandGroup(robot.intake.disableCommand(), robot.transfer.disableCommand()),
-//                new FollowPathCommand(robot.drive.follower, path2()),
-//                new WaitCommand(5000), // time to aim turret by hands
-//                new ParallelCommandGroup(robot.intake.enableCommand(), robot.transfer.enableCommand()),
-//                new ParallelCommandGroup(robot.frontGate.openCommand(), robot.backGate.openCommand()),
-//                new WaitCommand(4000),
-//                new ParallelCommandGroup(robot.frontGate.closeCommand(), robot.backGate.closeCommand()),
-//                new FollowPathCommand(robot.drive.follower, path3())
-//                );
-//    }
 
     @Override
     public void run() {

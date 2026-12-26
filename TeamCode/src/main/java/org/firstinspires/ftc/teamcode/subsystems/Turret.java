@@ -37,15 +37,15 @@ public class Turret extends SubsystemBase {
 
     private boolean isInitialized = false;
     private final double MAX_TICK_DELTA = 180.0;
-    private final double LIMIT_MAX = 170;
-    private final double LIMIT_MIN = - 170;
+    private final double LIMIT_MAX = 160;
+    private final double LIMIT_MIN = - 160;
 
     private final Pose RED_NORTH = new Pose(57, 87);
     private final Pose RED_SOUTH = new Pose(57, 53);
 
     // var + number format so its viewed in the correct order in panels
-    public static double var1P = 0.02;
-    public static double var2I = 0.05;
+    public static double var1P = 0.015;
+    public static double var2I = 0.04;
     public static double var3D = 0.001;
     public static double var4F = 0;
 
@@ -156,6 +156,9 @@ public class Turret extends SubsystemBase {
     public double getTgt() {
         return tgt;
     }
+    public double getRawAngle(){
+        return currentRawAngle;
+    }
 
     public Pose getClosestBasket() {
         Pose robotPose = BarnRobot.getInstance().drive.follower.pose();
@@ -206,6 +209,7 @@ public class Turret extends SubsystemBase {
     public void displayTelemetry(Telemetry telemetry){
         telemetry.addData(servoName + " target angle ", this.getTgt());
         telemetry.addData(servoName + "nominal angle ", this.getNominalAngle());
+        telemetry.addData(servoName + " raw angle ", this.getRawAngle());
         telemetry.addData(servoName + "basket pose ", this.getClosestBasket());
     }
 }

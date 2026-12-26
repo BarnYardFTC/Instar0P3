@@ -44,7 +44,8 @@ public class TeleopTemplate {
 
 //        robot.backTurret.setDefaultCommand(robot.backTurret.followOtherCommand(robot.frontTurret));
         robot.backTurret.setDefaultCommand(robot.backTurret.autoTrackCommand());
-
+//
+//        robot.backTurret.setTgtCommand(0);
         // Binds
 
         new Trigger(() -> robot.gamepadEx1.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER) > 0.01)

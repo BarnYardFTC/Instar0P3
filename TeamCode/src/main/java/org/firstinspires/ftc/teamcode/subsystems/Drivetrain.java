@@ -96,7 +96,6 @@ public class Drivetrain extends SubsystemBase {
     @Override
     public void periodic() {
         super.periodic();
-        follower.update();
     }
 
     private void fieldCentric() {

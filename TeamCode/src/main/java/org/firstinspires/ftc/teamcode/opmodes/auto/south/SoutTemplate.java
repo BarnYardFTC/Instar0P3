@@ -9,9 +9,14 @@ public class SoutTemplate {
     public static final PoseFactory poseFactory = PoseFactory.degrees();
 
     public static final Pose startPose = poseFactory.of(62.2611, 8.8944, 180);
-    public static final Pose gardenCollectPose = poseFactory.of(8.1875, 8.1203, 180);
+    public static final Pose gardenCollectPose = poseFactory.of(7.9, 8.1203, 180);
+
     public static final Pose shootPose = poseFactory.of(44.1689, 126.2655, 180);
     public static final Pose parkPose = poseFactory.of(15.202, 120.9916, 180);
+
+    // BackUp poses (static shooter)
+    public static final Pose parkPoseBackup = poseFactory.of(15.202, 120.9916, 0);
+    public static final Pose shootPoseBackup = poseFactory.of(44.1689, 126.2655, 0);
 
     public static Path goGardenCollect() {
         return Paths.line(startPose, gardenCollectPose).constant(gardenCollectPose);
