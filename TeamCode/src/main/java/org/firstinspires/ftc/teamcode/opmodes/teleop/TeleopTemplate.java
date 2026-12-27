@@ -39,11 +39,13 @@ public class TeleopTemplate {
         robot.telemetry.update();
         robot.drive.follower.update();
 
+
         robot.backShooter.setDefaultCommand(robot.backShooter.operateShooterBasedOnDistance());
 //        robot.frontShooter.setDefaultCommand(robot.frontShooter.operateShooterBasedOnDistance());
 
 //        robot.backTurret.setDefaultCommand(robot.backTurret.followOtherCommand(robot.frontTurret));
-        robot.backTurret.setDefaultCommand(robot.backTurret.autoTrackCommand());
+
+        robot.backTurret.calibrateCommand().schedule();
 //
 //        robot.backTurret.setTgtCommand(0);
         // Binds
@@ -100,7 +102,9 @@ public class TeleopTemplate {
 
         toggleBind(GamepadKeys.Button.DPAD_UP, "frontGate", robot.frontGate.openCommand(), robot.frontGate.closeCommand());
         toggleBind(GamepadKeys.Button.DPAD_DOWN, "backGate", robot.backGate.openCommand(), robot.backGate.closeCommand());
-        keyBind(GamepadKeys.Button.DPAD_LEFT, "Reset encoder position", robot.backTurret.resetEncoderCommand());
+        keyBind(GamepadKeys.Button.SHARE, "Reset encoder position", robot.backTurret.correctByCommand(130));
+        keyBind(GamepadKeys.Button.OPTIONS, "Reset encoder position", robot.backTurret.correctByCommand(-130));
+        keyBind(GamepadKeys.Button.TOUCHPAD, "Enable turret tracking", robot.backTurret.autoTrackCommand());
         toggleBind(GamepadKeys.Button.DPAD_RIGHT, "activate intake+transfer continuosly",
                 robot.commandGroups.startCollecting(),
                 robot.commandGroups.stopCollecting());
@@ -117,12 +121,12 @@ public class TeleopTemplate {
                 );
 
         holdBind(GamepadKeys.Button.RIGHT_BUMPER, "Turn turret right",
-                robot.backTurret.setPowerCommand(1),
+                robot.backTurret.setPowerCommand(0.5),
                 robot.backTurret.setPowerCommand(0)
                 );
 
         holdBind(GamepadKeys.Button.LEFT_BUMPER, "Turn turret left",
-                robot.backTurret.setPowerCommand(-1),
+                robot.backTurret.setPowerCommand(-0.5),
                 robot.backTurret.setPowerCommand(0)
         );
     }

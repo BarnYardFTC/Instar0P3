@@ -11,7 +11,7 @@ public class NorthTemplate {
 
     public static Pose start = poseFactory.of(62.5, 132.8085, 270);
     public static Pose gardenCollect = poseFactory.of(7.9, 9.1, 270);
-    public static Pose point1Control1 = poseFactory.of(14.3622, 86.7581, 270);
+    public static Pose point1Control1 = poseFactory.of(16, 86.7581, 270);
     public static Pose shootPose = poseFactory.of(44.7, 126, 270);
     public static Pose parkPose = poseFactory.of(14, 120, 270);
 

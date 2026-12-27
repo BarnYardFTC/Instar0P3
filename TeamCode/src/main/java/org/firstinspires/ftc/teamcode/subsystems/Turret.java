@@ -13,6 +13,8 @@ import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.teamcode.general.BarnRobot;
 
+import java.util.function.BooleanSupplier;
+
 @Configurable
 public class Turret extends SubsystemBase {
 
@@ -40,16 +42,17 @@ public class Turret extends SubsystemBase {
     private final double LIMIT_MAX = 160;
     private final double LIMIT_MIN = - 160;
 
-    private final Pose RED_NORTH = new Pose(57, 87);
-    private final Pose RED_SOUTH = new Pose(57, 53);
+    private final Pose RED_NORTH = new Pose(60, 141.5 - 53); // dont ask why these x values, this thing doesnt follow no fizix
+    private final Pose RED_SOUTH = new Pose(60, 53);
 
     // var + number format so its viewed in the correct order in panels
-    public static double var1P = 0.015;
-    public static double var2I = 0.04;
+    public static double var1P = 0.02;
+    public static double var2I = 0.05;
     public static double var3D = 0.001;
     public static double var4F = 0;
 
     private final PIDFController controller = new PIDFController(var1P, var2I, var3D, var4F);
+    private final BooleanSupplier readyToCalibrate = () -> controller.atSetPoint() && isInitialized;
 
     public Turret(HardwareMap hardwareMap, String servoName, String encoderName, double startingAngle, double offset, double encoderMultiplier) {
         nominal = startingAngle;
@@ -137,7 +140,7 @@ public class Turret extends SubsystemBase {
         inputSource = InputSource.POSE;
         tgtPose = pose;
     }
-    
+
     private void setPower(double power){
         inputSource = InputSource.POWER;
         this.power = power;
@@ -202,8 +205,16 @@ public class Turret extends SubsystemBase {
         return new RunCommand(() -> followOther(leader), this);
     }
 
+    public Command correctByCommand(double angle) {
+        return new InstantCommand(() -> nominal += angle);
+    }
+
     public RunCommand stopCommand() {
         return new RunCommand(() -> setTgt(nominal), this);
+    }
+
+    public Command calibrateCommand() {
+        return new RunCommand(() -> setTgt(0), this).interruptOn(readyToCalibrate).andThen(correctByCommand(15));
     }
 
     public void displayTelemetry(Telemetry telemetry){

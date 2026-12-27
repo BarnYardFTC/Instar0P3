@@ -20,6 +20,8 @@ public class CRTest extends CommandOpMode {
         robot.drive.follower.setPose(new Pose(8.6, 8.1, Math.toRadians(90)));
         robot.drive.setDefaultCommand(robot.drive.fieldCentricCommand());
 
+        robot.backTurret.calibrateCommand().schedule();
+
         robot.gamepadEx1.getGamepadButton(GamepadKeys.Button.CROSS).toggleWhenPressed(
                 robot.backTurret.autoTrackCommand(),
                 robot.backTurret.stopCommand()
@@ -46,6 +48,10 @@ public class CRTest extends CommandOpMode {
         robot.gamepadEx1.getGamepadButton(GamepadKeys.Button.DPAD_LEFT).whenPressed(
                 robot.backTurret.setTgtCommand(-90)
         );
+
+        robot.gamepadEx1.getGamepadButton(GamepadKeys.Button.TRIANGLE).whenPressed(
+                robot.backTurret.correctByCommand(-130)
+        );
     }
 
     @Override
@@ -53,9 +59,9 @@ public class CRTest extends CommandOpMode {
         super.run();
         robot.telemetry.addData("pose: ", robot.drive.follower.pose().toString());
         robot.telemetry.addData("closest basket: ", robot.frontTurret.getClosestBasket().toString());
-        robot.telemetry.addLine("_____ FRONT TURRET _____");
-        robot.telemetry.addData("front nominal ", robot.frontTurret.getNominalAngle());
-        robot.telemetry.addData("front tgt ", robot.frontTurret.getTgt());
+//        robot.telemetry.addLine("_____ FRONT TURRET _____");
+//        robot.telemetry.addData("front nominal ", robot.frontTurret.getNominalAngle());
+//        robot.telemetry.addData("front tgt ", robot.frontTurret.getTgt());
         robot.telemetry.addLine("_____ BACK TURRET ______");
         robot.backTurret.displayTelemetry(robot.telemetry);
         robot.periodic();

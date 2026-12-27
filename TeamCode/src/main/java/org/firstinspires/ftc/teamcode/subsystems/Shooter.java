@@ -22,7 +22,7 @@ import java.util.TreeMap;
 public class Shooter extends SubsystemBase {
     private static final double TICKS_PER_REVOLUTION = 28;
     private static final double DELTA_TIME = 20;
-    public static double kS = 0.75, kV = 0.0021, kP = 0.015;
+    public static double kS = 0.65, kV = 0.0021, kP = 0.015;
     private DcMotorEx shooterMotor;
     private String motorName;
     private final VoltageSensor voltageSensor;
@@ -76,16 +76,16 @@ public class Shooter extends SubsystemBase {
 
     static {
 //        POLLEN_RPM_TABLE.put(800.0, 3630.0);
-        POLLEN_RPM_TABLE.put(900.0, 2900.0);
-        POLLEN_RPM_TABLE.put(1000.0, 2900.0);
-        POLLEN_RPM_TABLE.put(1100.0, 2900.0);
-        POLLEN_RPM_TABLE.put(1200.0, 2950.0);
-        POLLEN_RPM_TABLE.put(1300.0, 3025.0);
-        POLLEN_RPM_TABLE.put(1400.0, 3075.0);
-        POLLEN_RPM_TABLE.put(1450.0, 3125.0);
-        POLLEN_RPM_TABLE.put(1550.0, 3200.0);
-        POLLEN_RPM_TABLE.put(1650.0, 3275.0);
-        POLLEN_RPM_TABLE.put(1750.0, 3350.0);
+        POLLEN_RPM_TABLE.put(900.0, 2800.0);
+        POLLEN_RPM_TABLE.put(1000.0, 2800.0);
+        POLLEN_RPM_TABLE.put(1100.0, 2800.0);
+        POLLEN_RPM_TABLE.put(1200.0, 2825.0);
+        POLLEN_RPM_TABLE.put(1300.0, 2900.0);
+        POLLEN_RPM_TABLE.put(1400.0, 2975.0);
+        POLLEN_RPM_TABLE.put(1450.0, 3025.0);
+        POLLEN_RPM_TABLE.put(1550.0, 3100.0);
+        POLLEN_RPM_TABLE.put(1650.0, 3175.0);
+        POLLEN_RPM_TABLE.put(1750.0, 3250.0);
 //        POLLEN_RPM_TABLE.put(1850.0, 4630.0);
 
 

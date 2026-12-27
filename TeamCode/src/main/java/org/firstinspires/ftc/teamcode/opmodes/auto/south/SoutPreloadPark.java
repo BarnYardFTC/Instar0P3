@@ -36,6 +36,7 @@ public class SoutPreloadPark extends CommandOpMode {
 
     public Command autoRoutine() {
         return new SequentialCommandGroup(
+                robot.backTurret.calibrateCommand(),
                 robot.commandGroups.startCollecting(),
                 robot.backTurret.setTgtCommand(75),
                 new WaitCommand(2500),
