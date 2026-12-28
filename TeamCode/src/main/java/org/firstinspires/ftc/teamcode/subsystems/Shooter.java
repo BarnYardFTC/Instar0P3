@@ -76,16 +76,16 @@ public class Shooter extends SubsystemBase {
 
     static {
 //        POLLEN_RPM_TABLE.put(800.0, 3630.0);
-        POLLEN_RPM_TABLE.put(900.0, 2800.0);
-        POLLEN_RPM_TABLE.put(1000.0, 2800.0);
-        POLLEN_RPM_TABLE.put(1100.0, 2800.0);
-        POLLEN_RPM_TABLE.put(1200.0, 2825.0);
-        POLLEN_RPM_TABLE.put(1300.0, 2900.0);
-        POLLEN_RPM_TABLE.put(1400.0, 2975.0);
-        POLLEN_RPM_TABLE.put(1450.0, 3025.0);
-        POLLEN_RPM_TABLE.put(1550.0, 3100.0);
-        POLLEN_RPM_TABLE.put(1650.0, 3175.0);
-        POLLEN_RPM_TABLE.put(1750.0, 3250.0);
+        POLLEN_RPM_TABLE.put(900.0, 2900.0);
+        POLLEN_RPM_TABLE.put(1000.0, 2900.0);
+        POLLEN_RPM_TABLE.put(1100.0, 2900.0);
+        POLLEN_RPM_TABLE.put(1200.0, 2925.0);
+        POLLEN_RPM_TABLE.put(1300.0, 3000.0);
+        POLLEN_RPM_TABLE.put(1400.0, 3075.0);
+        POLLEN_RPM_TABLE.put(1450.0, 3125.0);
+        POLLEN_RPM_TABLE.put(1550.0, 3200.0);
+        POLLEN_RPM_TABLE.put(1650.0, 3275.0);
+        POLLEN_RPM_TABLE.put(1750.0, 3350.0);
 //        POLLEN_RPM_TABLE.put(1850.0, 4630.0);
 
 
