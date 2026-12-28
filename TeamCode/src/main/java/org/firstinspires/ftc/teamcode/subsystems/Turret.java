@@ -114,7 +114,7 @@ public class Turret extends SubsystemBase {
             double currentCorrection = BarnRobot.getInstance().gamepadEx2.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER)
                     - BarnRobot.getInstance().gamepadEx2.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER);
             totalTriggerCorrection += currentCorrection * triggerCorrectionMultiplier;
-            nominal += totalTriggerCorrection * triggerCorrectionMultiplier;
+            nominal += currentCorrection * triggerCorrectionMultiplier;
         }
     }
 
