@@ -5,7 +5,6 @@ package org.firstinspires.ftc.teamcode.opmodes.teleop;
 import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.seattlesolvers.solverslib.command.Command;
-import com.seattlesolvers.solverslib.command.InstantCommand;
 import com.seattlesolvers.solverslib.command.ParallelCommandGroup;
 import com.seattlesolvers.solverslib.command.button.Trigger;
 import com.seattlesolvers.solverslib.gamepad.GamepadEx;
@@ -41,7 +40,8 @@ public class TeleopTemplate {
         robot.drive.follower.update();
 
 
-        robot.backShooter.setDefaultCommand(robot.backShooter.operateShooterBasedOnDistance());
+//        robot.backShooter.setDefaultCommand(robot.backShooter.operateShooterBasedOnDistance());
+        robot.backShooter.setTargetRPM(2900);
 //        robot.frontShooter.setDefaultCommand(robot.frontShooter.operateShooterBasedOnDistance());
 
 //        robot.backTurret.setDefaultCommand(robot.backTurret.followOtherCommand(robot.frontTurret));
@@ -99,7 +99,7 @@ public class TeleopTemplate {
 //        keyBind(GamepadKeys.Button.A, "Toggle transfer RPM check",
 //                new InstantCommand(() -> isShooterReadyOperated = !isShooterReadyOperated));
 
-        keyBind(robot.gamepadEx1, GamepadKeys.Button.A, "Toggle turret auto tracking", robot.backTurret.autoTrackCommand());
+        keyBind(robot.gamepadEx1, GamepadKeys.Button.CROSS, "Toggle turret auto tracking", robot.backTurret.keepParallelCommand());
 
         toggleBind(robot.gamepadEx1, GamepadKeys.Button.DPAD_UP, "frontGate", robot.frontGate.openCommand(), robot.frontGate.closeCommand());
         toggleBind(robot.gamepadEx1, GamepadKeys.Button.DPAD_DOWN, "backGate", robot.backGate.openCommand(), robot.backGate.closeCommand());

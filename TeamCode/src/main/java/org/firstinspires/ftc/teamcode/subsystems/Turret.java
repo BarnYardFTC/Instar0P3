@@ -38,7 +38,7 @@ public class Turret extends SubsystemBase {
     private double correctionStep = 5;
     private boolean isTriggerCorrected = false;
     private double totalTriggerCorrection = 0;
-    public static double triggerCorrectionMultiplier = 0.5;
+    public static double triggerCorrectionMultiplier = 1;
 
     private boolean isInitialized = false;
     private final double MAX_TICK_DELTA = 180.0;
@@ -92,8 +92,7 @@ public class Turret extends SubsystemBase {
                 double targetRobotAngleRad = robotPose.heading() - targetFieldAngleRad;
                 double targetAngleDeg = Math.toDegrees(targetRobotAngleRad);
 
-                double targetNorm = Math.toDegrees(Math.atan2(Math.sin(Math.toRadians(targetAngleDeg)), Math.cos(Math.toRadians(targetAngleDeg))));
-                tgt = Math.min(Math.max(targetNorm, LIMIT_MIN), LIMIT_MAX);
+                tgt = clampAngle(targetAngleDeg);
                 // dont add break this is intentional
             case ANGLE:
                 double error = tgt - nominal;
@@ -140,9 +139,14 @@ public class Turret extends SubsystemBase {
         }
     }
 
+    private double clampAngle(double angle) {
+        double targetNorm = Math.toDegrees(Math.atan2(Math.sin(Math.toRadians(angle)), Math.cos(Math.toRadians(angle))));
+        return Math.min(Math.max(targetNorm, LIMIT_MIN), LIMIT_MAX);
+    }
+
     private void setTgt(double angle){
         inputSource = InputSource.ANGLE;
-        tgt = Math.min(Math.max(angle, LIMIT_MIN), LIMIT_MAX);
+        tgt = clampAngle(angle);
     }
 
     private void setTgtPose(Pose pose){
@@ -246,6 +250,16 @@ public class Turret extends SubsystemBase {
         return new InstantCommand(() -> {
             nominal -= totalTriggerCorrection;
             totalTriggerCorrection = 0;
+        }, this);
+    }
+
+    public RunCommand keepParallelCommand() {
+        return new RunCommand(() -> {
+            double closest;
+            double heading = Math.toDegrees(BarnRobot.getInstance().drive.follower.pose().heading());
+            if (heading < 180) closest = 90;
+            else closest = 270;
+            setTgt(Math.toDegrees(BarnRobot.getInstance().drive.follower.pose().heading()) - closest);
         }, this);
     }
 
