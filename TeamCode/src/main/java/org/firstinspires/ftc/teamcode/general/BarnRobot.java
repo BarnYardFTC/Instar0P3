@@ -139,6 +139,11 @@ public class BarnRobot {
                     .getFirstManager()
                     .asCombinedFTCGamepad(rawGamepad1);
         }
+
+        if (gamepadEx2 != null && rawGamepad2 != null) {
+            gamepadEx2.gamepad = PanelsGamepad.INSTANCE
+                    .getSecondManager().asCombinedFTCGamepad(rawGamepad2);
+        }
     }
 
     public InstantCommand rumble(){

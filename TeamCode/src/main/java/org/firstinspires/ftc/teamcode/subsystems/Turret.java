@@ -38,7 +38,7 @@ public class Turret extends SubsystemBase {
     private double correctionStep = 5;
     private boolean isTriggerCorrected = false;
     private double totalTriggerCorrection = 0;
-    public static double triggerCorrectionMultiplier = 1;
+    public static double triggerCorrectionMultiplier = 0.5;
 
     private boolean isInitialized = false;
     private final double MAX_TICK_DELTA = 180.0;
@@ -240,6 +240,13 @@ public class Turret extends SubsystemBase {
 
     public Command calibrateCommand() {
         return new RunCommand(() -> setTgt(0), this).interruptOn(readyToCalibrate).andThen(correctByCommand(15));
+    }
+
+    public Command undoTriggersCommand() {
+        return new InstantCommand(() -> {
+            nominal -= totalTriggerCorrection;
+            totalTriggerCorrection = 0;
+        }, this);
     }
 
     public void displayTelemetry(Telemetry telemetry){

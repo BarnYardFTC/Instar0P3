@@ -137,6 +137,10 @@ public class TeleopTemplate {
         keyBind(robot.gamepadEx2, GamepadKeys.Button.DPAD_LEFT, "P2 correct left", robot.backTurret.correctByCommand(130));
         keyBind(robot.gamepadEx2, GamepadKeys.Button.DPAD_RIGHT, "P2 correct right", robot.backTurret.correctByCommand(-130));
         binds.add("P2 Triggers: turret correction");
+
+        keyBind(robot.gamepadEx2, GamepadKeys.Button.CROSS, "P2 tracking", robot.backTurret.autoTrackCommand());
+        keyBind(robot.gamepadEx2, GamepadKeys.Button.TRIANGLE, "P2 power 0", robot.backTurret.setPowerCommand(0));
+        keyBind(robot.gamepadEx2, GamepadKeys.Button.CIRCLE, "P2 undo triggers", robot.backTurret.undoTriggersCommand());
     }
 
     public static void toggleBind(GamepadEx gamepadEx, GamepadKeys.Button button, String description, Command command1, Command command2) {

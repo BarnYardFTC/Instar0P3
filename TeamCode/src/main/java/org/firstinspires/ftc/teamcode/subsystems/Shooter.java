@@ -50,7 +50,7 @@ public class Shooter extends SubsystemBase {
     public final double POLLEN_SHOOTER_ANGLE = 53.0;
     public final double NECTAR_SHOOTER_ANGLE = 47.0;
 
-    public final double POLLEN_SHOOTER_OFFSET_Y = -156.6;
+    public final double POLLEN_SHOOTER_OFFSET_Y = -95.25;
     public final double NECTAR_SHOOTER_OFFSET_Y = 27.4;
 
     public static final double GRAVITY = 9810.0;
