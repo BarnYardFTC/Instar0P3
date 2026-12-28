@@ -130,6 +130,13 @@ public class TeleopTemplate {
                 robot.backTurret.setPowerCommand(-0.5),
                 robot.backTurret.setPowerCommand(0)
         );
+
+
+        // Second player binds
+
+        keyBind(robot.gamepadEx2, GamepadKeys.Button.DPAD_LEFT, "P2 correct left", robot.backTurret.correctByCommand(130));
+        keyBind(robot.gamepadEx2, GamepadKeys.Button.DPAD_RIGHT, "P2 correct right", robot.backTurret.correctByCommand(-130));
+        binds.add("P2 Triggers: turret correction");
     }
 
     public static void toggleBind(GamepadEx gamepadEx, GamepadKeys.Button button, String description, Command command1, Command command2) {

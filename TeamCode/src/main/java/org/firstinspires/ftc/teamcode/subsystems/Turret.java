@@ -8,6 +8,7 @@ import com.seattlesolvers.solverslib.command.InstantCommand;
 import com.seattlesolvers.solverslib.command.RunCommand;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
 import com.seattlesolvers.solverslib.controller.PIDFController;
+import com.seattlesolvers.solverslib.gamepad.GamepadKeys;
 import com.seattlesolvers.solverslib.hardware.motors.CRServoEx;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
@@ -27,8 +28,6 @@ public class Turret extends SubsystemBase {
     private double lastRawAngle;
     private double currentRawAngle;
     private final double GEAR_RATIO = 2.75;
-    private double encoderMultiplier;
-    public static double tunableMultiplier = 1;
     private double effectivePower = 0;
 
     private Pose tgtPose;
@@ -36,6 +35,10 @@ public class Turret extends SubsystemBase {
     public enum InputSource {POWER, ANGLE, POSE}
     private InputSource inputSource = InputSource.ANGLE;
     private final double offset;
+    private double correctionStep = 5;
+    private boolean isTriggerCorrected = false;
+    private double totalTriggerCorrection = 0;
+    public static double triggerCorrectionMultiplier = 1;
 
     private boolean isInitialized = false;
     private final double MAX_TICK_DELTA = 180.0;
@@ -54,7 +57,7 @@ public class Turret extends SubsystemBase {
     private final PIDFController controller = new PIDFController(var1P, var2I, var3D, var4F);
     private final BooleanSupplier readyToCalibrate = () -> controller.atSetPoint() && isInitialized;
 
-    public Turret(HardwareMap hardwareMap, String servoName, String encoderName, double startingAngle, double offset, double encoderMultiplier) {
+    public Turret(HardwareMap hardwareMap, String servoName, String encoderName, double startingAngle, double offset, boolean isTriggerCorrected) {
         nominal = startingAngle;
         tgt = startingAngle;
         servo = new CRServoEx(hardwareMap, servoName, encoderName, 3.3, AngleUnit.DEGREES, CRServoEx.RunMode.RawPower);
@@ -65,7 +68,7 @@ public class Turret extends SubsystemBase {
         lastRawAngle = currentRawAngle;
         this.offset = offset;
         this.servoName = servoName;
-        this.encoderMultiplier = encoderMultiplier; // to correct nominal because raw readings are off depending on the servo
+        this.isTriggerCorrected = isTriggerCorrected;
     }
 
     @Override
@@ -73,7 +76,6 @@ public class Turret extends SubsystemBase {
 
         // for tuning
         controller.setPIDF(var1P, var2I, var3D, var4F);
-        encoderMultiplier = tunableMultiplier;
 
         switch (inputSource) {
             case POWER:
@@ -107,6 +109,13 @@ public class Turret extends SubsystemBase {
         servo.set(power);
         effectivePower = Math.max(Math.abs(power), effectivePower * 0.85);
         keepTrack();
+
+        if (isTriggerCorrected) {
+            double currentCorrection = BarnRobot.getInstance().gamepadEx2.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER)
+                    - BarnRobot.getInstance().gamepadEx2.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER);
+            totalTriggerCorrection += currentCorrection * triggerCorrectionMultiplier;
+            nominal += totalTriggerCorrection * triggerCorrectionMultiplier;
+        }
     }
 
     private void keepTrack() {
@@ -126,7 +135,7 @@ public class Turret extends SubsystemBase {
         // encoder glitch rejection. max ticks are calculated dynamically with this fancy formula
         double thresholdMultiplier = effectivePower / (effectivePower * 2.12 + 0.1) + 0.25;
         if (Math.abs(delta) < MAX_TICK_DELTA * thresholdMultiplier) {
-            nominal += (delta / GEAR_RATIO) * encoderMultiplier;
+            nominal += (delta / GEAR_RATIO);
             lastRawAngle = currentRawAngle;
         }
     }
@@ -177,6 +186,10 @@ public class Turret extends SubsystemBase {
         return inputSource;
     }
 
+    public double getCorrectionStep() {
+        return correctionStep;
+    }
+
     private void followOther(Turret leader) {
         if (leader.getSource() == InputSource.POSE) {
             setTgtPose(getClosestBasket());
@@ -207,6 +220,18 @@ public class Turret extends SubsystemBase {
 
     public Command correctByCommand(double angle) {
         return new InstantCommand(() -> nominal += angle);
+    }
+
+    public Command setStepCommand(double step) {
+        return new InstantCommand(() -> correctionStep = step, this);
+    }
+
+    public Command correctRightCommand() {
+        return new InstantCommand(() -> nominal -= correctionStep, this);
+    }
+
+    public Command correctLeftCommand() {
+        return new InstantCommand(() -> nominal += correctionStep, this);
     }
 
     public RunCommand stopCommand() {

@@ -31,7 +31,9 @@ public class BarnRobot {
     public Telemetry telemetry;
     public OpModeData opModeData;
     private Gamepad rawGamepad1;
+    private Gamepad rawGamepad2;
     public GamepadEx gamepadEx1;
+    public GamepadEx gamepadEx2;
 
     public Drivetrain drive;
     public Intake intake;
@@ -91,7 +93,9 @@ public class BarnRobot {
     public void init(OpMode opMode, OpModeData opModeData) {
         this.opModeData = opModeData;
         rawGamepad1 = opMode.gamepad1;
+        rawGamepad2 = opMode.gamepad2;
         gamepadEx1 = new GamepadEx(rawGamepad1);
+        gamepadEx2 = new GamepadEx(rawGamepad2);
         telemetry = new JoinedTelemetry(opMode.telemetry, PanelsTelemetry.INSTANCE.getFtcTelemetry());
 
         pinpoint = new Pinpoint(opMode.hardwareMap, Hardware.PINPOINT.key);
@@ -109,8 +113,8 @@ public class BarnRobot {
         backGate = new Gate(opMode.hardwareMap, Hardware.BACK_GATE.key, BACK_CLOSE_POS, BACK_OPEN_POS);
         frontShooter = new Shooter(opMode.hardwareMap, Hardware.SHOOTER_FRONT.key, Shooter.ShooterMode.NECTAR, DcMotorSimple.Direction.REVERSE);
         backShooter = new Shooter(opMode.hardwareMap, Hardware.SHOOTER_BACK.key, Shooter.ShooterMode.POLLEN, DcMotorSimple.Direction.REVERSE);
-        frontTurret = new Turret(opMode.hardwareMap, Hardware.FRONT_TURRET.key, Hardware.FRONT_TURRET_ENCODER.key, 90, 8, 1);
-        backTurret = new Turret(opMode.hardwareMap, Hardware.BACK_TURRET.key, Hardware.BACK_TURRET_ENCODER.key, 90, -3.75, 1);
+        frontTurret = new Turret(opMode.hardwareMap, Hardware.FRONT_TURRET.key, Hardware.FRONT_TURRET_ENCODER.key, 90, 8, false);
+        backTurret = new Turret(opMode.hardwareMap, Hardware.BACK_TURRET.key, Hardware.BACK_TURRET_ENCODER.key, 90, -3.75, true);
         commandGroups = new CommandGroups(this);
     }
 
