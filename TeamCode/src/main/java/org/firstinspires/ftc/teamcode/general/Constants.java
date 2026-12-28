@@ -47,8 +47,8 @@ public class Constants {
         c.imuName.set("imu");
         c.xPodOffset.set(0.8737461210235836);
         c.yPodOffset.set(-4.758815615195927);
-        c.forwardTicksToInches.set(0.19060496253037332);
-        c.strafeTicksToInches.set(0.002963681591807784);
+        c.forwardTicksToInches.set(0.0);
+        c.strafeTicksToInches.set(0.0);
         c.xPodDirection.set(Encoder.REVERSE);
         c.yPodDirection.set(Encoder.REVERSE);
         c.imu.set(new RevHubIMU(new RevHubOrientationOnRobot(
