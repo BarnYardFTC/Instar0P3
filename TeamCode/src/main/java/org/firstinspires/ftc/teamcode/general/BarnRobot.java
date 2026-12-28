@@ -99,7 +99,7 @@ public class BarnRobot {
         telemetry = new JoinedTelemetry(opMode.telemetry, PanelsTelemetry.INSTANCE.getFtcTelemetry());
 
         pinpoint = new Pinpoint(opMode.hardwareMap, Hardware.PINPOINT.key);
-        limelight = new Limelight(opMode.hardwareMap, Hardware.LIMELIGHT.key);
+//        limelight = new Limelight(opMode.hardwareMap, Hardware.LIMELIGHT.key);
         drive = new Drivetrain(
                 opMode.hardwareMap,
                 Hardware.DRIVETRAIN_LF.key,

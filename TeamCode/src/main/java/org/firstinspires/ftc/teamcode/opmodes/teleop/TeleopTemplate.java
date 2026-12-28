@@ -40,8 +40,8 @@ public class TeleopTemplate {
         robot.telemetry.update();
         robot.drive.follower.update();
 
-
-        robot.backShooter.setDefaultCommand(robot.backShooter.operateShooterBasedOnDistance());
+        robot.backShooter.setTargetRPM(2900);
+//        robot.backShooter.setDefaultCommand(robot.backShooter.operateShooterBasedOnDistance());
 //        robot.frontShooter.setDefaultCommand(robot.frontShooter.operateShooterBasedOnDistance());
 
 //        robot.backTurret.setDefaultCommand(robot.backTurret.followOtherCommand(robot.frontTurret));
@@ -187,6 +187,11 @@ public class TeleopTemplate {
         robot.telemetry.addLine("----------------------Important data-------------------");
         robot.telemetry.addData("GOAL SIDE: ", robot.backShooter.getGoalSide());
         robot.telemetry.addData("Transfer RPM check", isShooterReadyOperated ? "ON" : "OFF");
+
+        robot.telemetry.addData("Pinpoint status", robot.pinpoint.get().getDeviceStatus());
+        robot.telemetry.addData("Pinpoint x", robot.pinpoint.get().getEncoderX());
+        robot.telemetry.addData("Pinpoint y", robot.pinpoint.get().getEncoderY());
+
 
         robot.telemetry.addLine("________ GATE ________");
         robot.telemetry.addData("Front gate position: ", robot.frontGate.getGatePositionEnum());
