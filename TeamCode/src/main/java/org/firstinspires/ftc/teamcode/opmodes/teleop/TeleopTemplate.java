@@ -8,6 +8,7 @@ import com.seattlesolvers.solverslib.command.Command;
 import com.seattlesolvers.solverslib.command.InstantCommand;
 import com.seattlesolvers.solverslib.command.ParallelCommandGroup;
 import com.seattlesolvers.solverslib.command.button.Trigger;
+import com.seattlesolvers.solverslib.gamepad.GamepadEx;
 import com.seattlesolvers.solverslib.gamepad.GamepadKeys;
 import com.seattlesolvers.solverslib.photon.PhotonCore;
 
@@ -98,41 +99,41 @@ public class TeleopTemplate {
 //        keyBind(GamepadKeys.Button.A, "Toggle transfer RPM check",
 //                new InstantCommand(() -> isShooterReadyOperated = !isShooterReadyOperated));
 
-        keyBind(GamepadKeys.Button.A, "Toggle turret auto tracking", robot.backTurret.autoTrackCommand());
+        keyBind(robot.gamepadEx1, GamepadKeys.Button.A, "Toggle turret auto tracking", robot.backTurret.autoTrackCommand());
 
-        toggleBind(GamepadKeys.Button.DPAD_UP, "frontGate", robot.frontGate.openCommand(), robot.frontGate.closeCommand());
-        toggleBind(GamepadKeys.Button.DPAD_DOWN, "backGate", robot.backGate.openCommand(), robot.backGate.closeCommand());
-        keyBind(GamepadKeys.Button.SHARE, "Reset encoder position", robot.backTurret.correctByCommand(130));
-        keyBind(GamepadKeys.Button.OPTIONS, "Reset encoder position", robot.backTurret.correctByCommand(-130));
-        keyBind(GamepadKeys.Button.TOUCHPAD, "Enable turret tracking", robot.backTurret.autoTrackCommand());
-        toggleBind(GamepadKeys.Button.DPAD_RIGHT, "activate intake+transfer continuosly",
+        toggleBind(robot.gamepadEx1, GamepadKeys.Button.DPAD_UP, "frontGate", robot.frontGate.openCommand(), robot.frontGate.closeCommand());
+        toggleBind(robot.gamepadEx1, GamepadKeys.Button.DPAD_DOWN, "backGate", robot.backGate.openCommand(), robot.backGate.closeCommand());
+        keyBind(robot.gamepadEx1, GamepadKeys.Button.SHARE, "Reset encoder position", robot.backTurret.correctByCommand(130));
+        keyBind(robot.gamepadEx1, GamepadKeys.Button.OPTIONS, "Reset encoder position", robot.backTurret.correctByCommand(-130));
+        keyBind(robot.gamepadEx1, GamepadKeys.Button.TOUCHPAD, "Enable turret tracking", robot.backTurret.autoTrackCommand());
+        toggleBind(robot.gamepadEx1, GamepadKeys.Button.DPAD_RIGHT, "activate intake+transfer continuosly",
                 robot.commandGroups.startCollecting(),
                 robot.commandGroups.stopCollecting());
 
-        toggleBind(GamepadKeys.Button.B, "Stop Shooter",
+        toggleBind(robot.gamepadEx1, GamepadKeys.Button.B, "Stop Shooter",
                         robot.commandGroups.deactivateShooters(),
                         robot.commandGroups.activateShooters()
         );
 
-        keyBind(GamepadKeys.Button.Y, "Reset position", opModeData.resetPositionCommand(new Pose(8.6, 8.1, Math.toRadians(90)), robot));
-        toggleBind(GamepadKeys.Button.X, "Outtake",
+        keyBind(robot.gamepadEx1, GamepadKeys.Button.Y, "Reset position", opModeData.resetPositionCommand(new Pose(8.6, 8.1, Math.toRadians(90)), robot));
+        toggleBind(robot.gamepadEx1, GamepadKeys.Button.X, "Outtake",
                 robot.commandGroups.reverseCollecting(),
                 robot.commandGroups.stopCollecting()
                 );
 
-        holdBind(GamepadKeys.Button.RIGHT_BUMPER, "Turn turret right",
+        holdBind(robot.gamepadEx1, GamepadKeys.Button.RIGHT_BUMPER, "Turn turret right",
                 robot.backTurret.setPowerCommand(0.5),
                 robot.backTurret.setPowerCommand(0)
                 );
 
-        holdBind(GamepadKeys.Button.LEFT_BUMPER, "Turn turret left",
+        holdBind(robot.gamepadEx1, GamepadKeys.Button.LEFT_BUMPER, "Turn turret left",
                 robot.backTurret.setPowerCommand(-0.5),
                 robot.backTurret.setPowerCommand(0)
         );
     }
 
-    public static void toggleBind(GamepadKeys.Button button, String description, Command command1, Command command2) {
-        robot.gamepadEx1.getGamepadButton(button)
+    public static void toggleBind(GamepadEx gamepadEx, GamepadKeys.Button button, String description, Command command1, Command command2) {
+        gamepadEx.getGamepadButton(button)
                 .toggleWhenPressed(
                         command1,
                         command2
@@ -140,16 +141,16 @@ public class TeleopTemplate {
         binds.add(button.toString() + ": " + description);
     }
 
-    public static void keyBind(GamepadKeys.Button button, String description, Command command1) {
-        robot.gamepadEx1.getGamepadButton(button)
+    public static void keyBind(GamepadEx gamepadEx, GamepadKeys.Button button, String description, Command command1) {
+        gamepadEx.getGamepadButton(button)
                 .whenPressed(
                         command1
                 );
         binds.add(button.toString() + ": " + description);
     }
 
-    public static void holdBind(GamepadKeys.Button button, String description, Command command1, Command command2) {
-        robot.gamepadEx1.getGamepadButton(button)
+    public static void holdBind(GamepadEx gamepadEx, GamepadKeys.Button button, String description, Command command1, Command command2) {
+        gamepadEx.getGamepadButton(button)
                 .whenHeld(
                         command1
                 )
@@ -159,8 +160,8 @@ public class TeleopTemplate {
         binds.add(button.toString() + ": " + description);
     }
 
-    public static void triggerBind(GamepadKeys.Trigger trigger, String description, Command command, Command offCommand) {
-        new Trigger(() -> robot.gamepadEx1.getTrigger(trigger) > 0.5)
+    public static void triggerBind(GamepadEx gamepadEx, GamepadKeys.Trigger trigger, String description, Command command, Command offCommand) {
+        new Trigger(() -> gamepadEx.getTrigger(trigger) > 0.5)
                 .whenActive(
                         command
                 )
