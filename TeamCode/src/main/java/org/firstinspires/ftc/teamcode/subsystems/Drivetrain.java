@@ -71,7 +71,7 @@ public class Drivetrain extends SubsystemBase {
     public Drivetrain(HardwareMap hwMap, String leftFrontMotorName, String rightFrontMotorName,
                       String leftBackMotorName, String rightBackMotorName) {
 
-
+        this.hardwareMap = hwMap;
 
         leftFront = hwMap.get(DcMotor.class, leftFrontMotorName);
         rightFront = hwMap.get(DcMotor.class, rightFrontMotorName);
