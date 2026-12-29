@@ -3,7 +3,9 @@ package org.firstinspires.ftc.teamcode.opmodes.teleop;
 
 
 import com.pedropathing.math.Pose;
-import com.qualcomm.robotcore.eventloop.opmode.OpMode;
+import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
+import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.seattlesolvers.solverslib.command.Command;
 import com.seattlesolvers.solverslib.command.InstantCommand;
 import com.seattlesolvers.solverslib.command.ParallelCommandGroup;
@@ -13,6 +15,7 @@ import com.seattlesolvers.solverslib.gamepad.GamepadKeys;
 import com.seattlesolvers.solverslib.photon.PhotonCore;
 
 import org.firstinspires.ftc.teamcode.general.BarnRobot;
+import org.firstinspires.ftc.teamcode.general.Constants;
 import org.firstinspires.ftc.teamcode.general.OpModeData;
 
 import java.util.ArrayList;
@@ -24,7 +27,7 @@ public class TeleopTemplate {
     public static double distanceToGoalMM = 0;
 
 
-    public static void apply(OpMode opMode, boolean isFieldCentric, OpModeData opModeData) {
+    public static void apply(LinearOpMode opMode, boolean isFieldCentric, OpModeData opModeData) {
         isShooterReadyOperated = false;
         PhotonCore.enable();
         robot.init(opMode, opModeData);
@@ -207,6 +210,10 @@ public class TeleopTemplate {
         robot.telemetry.addLine("----------------------Other Data-----------------------");
 
         robot.telemetry.addLine("________ ROBOT POSITION ________");
+//        robot.pinpoint.update();
+//        BarnRobot.getInstance().telemetry.addData("Pinpoint encoders (ticks)", "X %d  Y %d",
+//                robot.pinpoint.get().getEncoderX(), robot.pinpoint.get().getEncoderY());
+//        BarnRobot.getInstance().telemetry.addData("Pinpoint status", robot.pinpoint.get().getDeviceStatus());
         robot.telemetry.addData("Robot x: ", robot.drive.follower.pose().x());
         robot.telemetry.addData("Robot y: ", robot.drive.follower.pose().y());
         robot.telemetry.addData("Robot heading: ", robot.drive.follower.pose().heading());

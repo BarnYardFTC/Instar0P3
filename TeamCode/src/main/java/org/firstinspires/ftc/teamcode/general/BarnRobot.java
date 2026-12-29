@@ -8,6 +8,7 @@ import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.Gamepad;
+import com.qualcomm.robotcore.util.ElapsedTime;
 import com.seattlesolvers.solverslib.command.InstantCommand;
 import com.seattlesolvers.solverslib.gamepad.GamepadEx;
 
@@ -99,7 +100,7 @@ public class BarnRobot {
         telemetry = new JoinedTelemetry(opMode.telemetry, PanelsTelemetry.INSTANCE.getFtcTelemetry());
 
         pinpoint = new Pinpoint(opMode.hardwareMap, Hardware.PINPOINT.key);
-//        limelight = new Limelight(opMode.hardwareMap, Hardware.LIMELIGHT.key);
+//        limel.ight = new Limelight(opMode.hardwareMap, Hardware.LIMELIGHT.key);
         drive = new Drivetrain(
                 opMode.hardwareMap,
                 Hardware.DRIVETRAIN_LF.key,
@@ -122,6 +123,7 @@ public class BarnRobot {
         telemetry.update();
         updateGamepad();
         drive.follower.update();
+        pinpoint.update();
         if (pinpoint.get().getDeviceStatus() == GoBildaPinpointDriver.DeviceStatus.READY) {
             OpModeData.lastPose = drive.follower.pose();
         }
