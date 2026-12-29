@@ -249,6 +249,16 @@ public class Turret extends SubsystemBase {
         }, this);
     }
 
+    public RunCommand keepParallelCommand() {
+        return new RunCommand(() -> {
+            double closest;
+            double heading = Math.toDegrees(BarnRobot.getInstance().drive.follower.pose().heading());
+            if (heading < 180) closest = 90;
+            else closest = 270;
+            setTgt(Math.toDegrees(BarnRobot.getInstance().drive.follower.pose().heading()) - closest);
+        }, this);
+    }
+
     public void displayTelemetry(Telemetry telemetry){
         telemetry.addData(servoName + " target angle ", this.getTgt());
         telemetry.addData(servoName + "nominal angle ", this.getNominalAngle());
