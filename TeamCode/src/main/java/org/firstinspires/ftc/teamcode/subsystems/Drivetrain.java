@@ -204,6 +204,27 @@ public class Drivetrain extends SubsystemBase {
         return new RunCommand(this::robotCentric, this);
     }
 
+    public Command moveCommand(double x, double y, double seconds) { // for handicapped autonomous if we'll need it
+        return new RunCommand(() -> {
+            double lfPower = y - x;
+            double rfPower = y + x;
+            double lbPower = y + x;
+            double rbPower = y - x;
+
+            leftFront.setPower(lfPower);
+            rightFront.setPower(rfPower);
+            leftBack.setPower(lbPower);
+            rightBack.setPower(rbPower);
+        }, this)
+        .withTimeout((long) (seconds * 1000))
+        .whenFinished(() -> {
+            leftFront.setPower(0);
+            rightFront.setPower(0);
+            leftBack.setPower(0);
+            rightBack.setPower(0);
+        });
+    }
+
     public Command setSlowModeCommand() {
         return new InstantCommand(() -> speedModifier = SLOW_SPEED, this);
     }
