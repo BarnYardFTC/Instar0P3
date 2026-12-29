@@ -25,6 +25,7 @@ import java.util.Set;
 
 import org.firstinspires.ftc.teamcode.general.BarnRobot;
 import org.firstinspires.ftc.teamcode.general.Constants;
+import org.firstinspires.ftc.teamcode.general.EmergencyConstants;
 
 public class Drivetrain extends SubsystemBase {
 
@@ -47,7 +48,8 @@ public class Drivetrain extends SubsystemBase {
     private final DcMotor leftBack;
     private final DcMotor rightBack;
 
-    public final Follower follower;
+    public Follower follower;
+    HardwareMap hardwareMap;
 
     public final Limelight limelight = BarnRobot.getInstance().limelight;
 
@@ -68,6 +70,9 @@ public class Drivetrain extends SubsystemBase {
 
     public Drivetrain(HardwareMap hwMap, String leftFrontMotorName, String rightFrontMotorName,
                       String leftBackMotorName, String rightBackMotorName) {
+
+
+
         leftFront = hwMap.get(DcMotor.class, leftFrontMotorName);
         rightFront = hwMap.get(DcMotor.class, rightFrontMotorName);
         leftBack = hwMap.get(DcMotor.class, leftBackMotorName);
@@ -92,11 +97,6 @@ public class Drivetrain extends SubsystemBase {
     // Drive Methods & Periodic
     // ==========================================
 
-
-    @Override
-    public void periodic() {
-        super.periodic();
-    }
 
     private void fieldCentric() {
         GamepadEx gamepad = BarnRobot.getInstance().gamepadEx1;
@@ -244,5 +244,13 @@ public class Drivetrain extends SubsystemBase {
                 ),
                 List.of(this)
         );
+    }
+
+    public Command emergencyCommand() {
+        return new InstantCommand(() -> {
+            Pose temp = follower.pose();
+            follower = EmergencyConstants.create(hardwareMap);
+            follower.setPose(temp);
+        }, this);
     }
 }
