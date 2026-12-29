@@ -38,7 +38,7 @@ public class Shooter extends SubsystemBase {
 
     public enum READINESS {READY, UNREADY}
 
-    public static double power = 0;
+    public static double power = 0.6;
 
     public enum ShooterMode {POLLEN, NECTAR}
 
@@ -119,7 +119,7 @@ public class Shooter extends SubsystemBase {
         this.isReady = false;
         this.motorName = motorName;
         tgtRpm = 0;
-        power = 0;
+        power = 0.6;
     }
 
     @Override
@@ -129,9 +129,9 @@ public class Shooter extends SubsystemBase {
             if (voltage > 5.0) shooterVoltage = voltage;
             voltageTimer.reset();
         }
-        updateRPM();
+//        updateRPM();
         updateMotorPower();
-        updateReadiness();
+//        updateReadiness();
     }
 
     public void updateRPM() {
@@ -150,18 +150,19 @@ public class Shooter extends SubsystemBase {
 
     private void updateMotorPower() {
 
-        if (tgtRpm <= 0) {
-            shooterMotor.setPower(0);
-            return;
-        }
+//        if (tgtRpm <= 0) {
+//            shooterMotor.setPower(0);
+//            return;
+//        }
 
-        if (tgtRpm - rpm > 120) {
-            power = 1;
-        } else {
-            power = (kS + kV * tgtRpm + kP * (tgtRpm - rpm)) / shooterVoltage;
-        }
-
-        shooterMotor.setPower(Math.max(0.0, Math.min(power, 1)));
+//        if (tgtRpm - rpm > 120) {
+//            power = 1;
+//        } else {
+//            power = (kS + kV * tgtRpm + kP * (tgtRpm - rpm)) / shooterVoltage;
+//        }
+//
+//        shooterMotor.setPower(Math.max(0.0, Math.min(power, 1)));
+        shooterMotor.setPower(power);
     }
 
     private void updateReadiness() {
@@ -185,11 +186,19 @@ public class Shooter extends SubsystemBase {
     }
 
     public Command setCustomRPMCommand(double rpm) {
-        return new InstantCommand(() -> setTargetRPM(rpm), this);
+        return new InstantCommand(() -> setTargetRPM(rpm));
     }
 
     public Command adjustRPM(double adjustment) {
         return new InstantCommand(() -> setTargetRPM(tgtRpm + adjustment));
+    }
+
+    public Command setPowerCommand(double newPower) {
+        return new InstantCommand(() -> power = newPower);
+    }
+
+    public Command adjustPowerCommand(double difference) {
+        return new InstantCommand(() -> power += difference);
     }
 
     public double getVoltage() {

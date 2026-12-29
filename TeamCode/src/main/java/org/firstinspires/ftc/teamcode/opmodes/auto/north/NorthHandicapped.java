@@ -31,9 +31,6 @@ public class NorthHandicapped extends CommandOpMode {
         robot.init(this);
         robot.drive.emergencyCommand();
         robot.commandGroups.closeBothGates();
-        robot.backShooter.setDefaultCommand(
-                robot.backShooter.setCustomRPMCommand(3200)
-        );
         schedule(autoRoutine());
     }
 
@@ -41,6 +38,7 @@ public class NorthHandicapped extends CommandOpMode {
 
     public Command autoRoutine(){
         return new SequentialCommandGroup(
+                robot.backShooter.setPowerCommand(0.65),
                 robot.backTurret.calibrateCommand(),
                 robot.commandGroups.startCollecting(),
                 robot.backTurret.setTgtCommand(0),

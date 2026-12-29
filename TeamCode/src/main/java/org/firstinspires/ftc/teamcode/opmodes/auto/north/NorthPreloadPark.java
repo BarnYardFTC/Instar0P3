@@ -32,9 +32,9 @@ public class NorthPreloadPark extends CommandOpMode {
         robot.init(this, opModeData);
         robot.drive.follower.setPose(start);
         robot.commandGroups.closeBothGates();
-        robot.backShooter.setDefaultCommand(
-                robot.backShooter.operateShooterBasedOnDistance()
-        );
+//        robot.backShooter.setDefaultCommand(
+//                robot.backShooter.operateShooterBasedOnDistance()
+//        );
         schedule(autoRoutine());
     }
 
@@ -42,11 +42,11 @@ public class NorthPreloadPark extends CommandOpMode {
 
     public Command autoRoutine(){
         return new SequentialCommandGroup(
+                robot.backShooter.setPowerCommand(0.6),
                 robot.backTurret.calibrateCommand(),
                 robot.commandGroups.startCollecting(),
                 robot.backTurret.setTgtCommand(0),
                 new WaitCommand(2500),
-                robot.commandGroups.autoShootingSequence(),
                 new FollowPathCommand(robot.drive.follower, goCollect()),
                 robot.backTurret.setTgtCommand(-18),
                 new WaitCommand(1800),

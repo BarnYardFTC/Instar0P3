@@ -43,7 +43,7 @@ public class TeleopTemplate {
         robot.telemetry.update();
         robot.drive.follower.update();
 
-        robot.backShooter.setTargetRPM(2900);
+//        robot.backShooter.setPower(2900);
 //        robot.backShooter.setDefaultCommand(robot.backShooter.operateShooterBasedOnDistance());
 //        robot.frontShooter.setDefaultCommand(robot.frontShooter.operateShooterBasedOnDistance());
 
@@ -108,7 +108,7 @@ public class TeleopTemplate {
         toggleBind(robot.gamepadEx1, GamepadKeys.Button.DPAD_DOWN, "backGate", robot.backGate.openCommand(), robot.backGate.closeCommand());
         keyBind(robot.gamepadEx1, GamepadKeys.Button.SHARE, "Reset encoder position", robot.backTurret.correctByCommand(130));
         keyBind(robot.gamepadEx1, GamepadKeys.Button.OPTIONS, "Reset encoder position", robot.backTurret.correctByCommand(-130));
-        keyBind(robot.gamepadEx1, GamepadKeys.Button.TOUCHPAD, "Enable turret tracking", robot.backTurret.autoTrackCommand());
+        keyBind(robot.gamepadEx1, GamepadKeys.Button.TOUCHPAD, "Enable turret tracking", robot.backTurret.keepParallelCommand());
         toggleBind(robot.gamepadEx1, GamepadKeys.Button.DPAD_RIGHT, "activate intake+transfer continuosly",
                 robot.commandGroups.startCollecting(),
                 robot.commandGroups.stopCollecting());
@@ -141,7 +141,7 @@ public class TeleopTemplate {
         keyBind(robot.gamepadEx2, GamepadKeys.Button.DPAD_RIGHT, "P2 correct right", robot.backTurret.correctByCommand(-130));
         binds.add("P2 Triggers: turret correction");
 
-        keyBind(robot.gamepadEx2, GamepadKeys.Button.CROSS, "P2 tracking", robot.backTurret.autoTrackCommand());
+        keyBind(robot.gamepadEx2, GamepadKeys.Button.CROSS, "P2 tracking", robot.backTurret.keepParallelCommand());
 //        keyBind(robot.gamepadEx2, GamepadKeys.Button.TRIANGLE, "P2 power 0", robot.backTurret.setPowerCommand(0));
         keyBind(robot.gamepadEx2, GamepadKeys.Button.CIRCLE, "P2 undo triggers", robot.backTurret.undoTriggersCommand());
 
@@ -152,6 +152,11 @@ public class TeleopTemplate {
                         robot.backShooter.setCustomRPMCommand(2900)
                 )
                 );
+
+        keyBind(robot.gamepadEx2, GamepadKeys.Button.RIGHT_BUMPER, "P2 shooter power up", robot.backShooter.adjustPowerCommand(0.05));
+        keyBind(robot.gamepadEx2, GamepadKeys.Button.LEFT_BUMPER, "P2 shooter power down", robot.backShooter.adjustPowerCommand(- 0.05));
+
+
     }
 
     public static void toggleBind(GamepadEx gamepadEx, GamepadKeys.Button button, String description, Command command1, Command command2) {
@@ -221,9 +226,10 @@ public class TeleopTemplate {
 
 //        robot.telemetry.addData("Robot speed: ", robot.drive.speedModifier);
         robot.telemetry.addLine("____________ SHOOTER ____________");
-        robot.telemetry.addData("Front shooter speed: ", robot.frontShooter.getRPM());
-        robot.telemetry.addData("Back shooter distance to cell: ", robot.backShooter.getDistanceToGoalMM(robot.drive.follower.pose().x(), robot.drive.follower.pose().y(), robot.drive.follower.pose().heading()));
-        robot.backShooter.displayTelemetry(robot.telemetry);
+//        robot.telemetry.addData("Front shooter speed: ", robot.frontShooter.getRPM());
+//        robot.telemetry.addData("Back shooter distance to cell: ", robot.backShooter.getDistanceToGoalMM(robot.drive.follower.pose().x(), robot.drive.follower.pose().y(), robot.drive.follower.pose().heading()));
+//        robot.backShooter.displayTelemetry(robot.telemetry);
+        robot.telemetry.addData("Shooter power: ", robot.backShooter.getPower());
         robot.telemetry.addLine("------------------------------");
         robot.telemetry.addData("Front shooter distance to cell", robot.frontShooter.getDistanceToGoalMM(robot.drive.follower.pose().x(), robot.drive.follower.pose().y(), robot.drive.follower.pose().heading()));
         robot.frontShooter.displayTelemetry(robot.telemetry);
