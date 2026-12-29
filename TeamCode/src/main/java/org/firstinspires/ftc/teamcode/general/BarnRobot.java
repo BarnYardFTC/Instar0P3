@@ -5,7 +5,7 @@ import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.gam
 import com.bylazar.gamepad.PanelsGamepad;
 import com.pedropathing.math.Pose;
 import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
-import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.util.ElapsedTime;
@@ -87,11 +87,11 @@ public class BarnRobot {
         return instance;
     }
 
-    public void init(LinearOpMode opMode){
+    public void init(OpMode opMode){
         init(opMode, new OpModeData(OpModeData.OpModeType.TELEOP, new Pose(8.6, 8.1, Math.toRadians(90))));
     }
 
-    public void init(LinearOpMode opMode, OpModeData opModeData) {
+    public void init(OpMode opMode, OpModeData opModeData) {
         this.opModeData = opModeData;
         rawGamepad1 = opMode.gamepad1;
         rawGamepad2 = opMode.gamepad2;
