@@ -272,6 +272,6 @@ public class Drivetrain extends SubsystemBase {
             Pose temp = follower.pose();
             follower = EmergencyConstants.create(hardwareMap);
             follower.setPose(temp);
-        }, this);
+        });
     }
 }

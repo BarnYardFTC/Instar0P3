@@ -185,7 +185,7 @@ public class Shooter extends SubsystemBase {
     }
 
     public Command setCustomRPMCommand(double rpm) {
-        return new InstantCommand(() -> setTargetRPM(rpm));
+        return new InstantCommand(() -> setTargetRPM(rpm), this);
     }
 
     public Command adjustRPM(double adjustment) {

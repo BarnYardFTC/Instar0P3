@@ -199,9 +199,9 @@ public class TeleopTemplate {
         robot.telemetry.addData("GOAL SIDE: ", robot.backShooter.getGoalSide());
         robot.telemetry.addData("Transfer RPM check", isShooterReadyOperated ? "ON" : "OFF");
 
-        robot.telemetry.addData("Pinpoint status", robot.pinpoint.get().getDeviceStatus());
-        robot.telemetry.addData("Pinpoint x", robot.pinpoint.get().getEncoderX());
-        robot.telemetry.addData("Pinpoint y", robot.pinpoint.get().getEncoderY());
+//        robot.telemetry.addData("Pinpoint status", robot.pinpoint.get().getDeviceStatus());
+//        robot.telemetry.addData("Pinpoint x", robot.pinpoint.get().getEncoderX());
+//        robot.telemetry.addData("Pinpoint y", robot.pinpoint.get().getEncoderY());
 
 
         robot.telemetry.addLine("________ GATE ________");
