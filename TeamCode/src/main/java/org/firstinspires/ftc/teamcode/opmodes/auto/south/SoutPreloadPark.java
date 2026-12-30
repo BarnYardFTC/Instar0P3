@@ -28,15 +28,14 @@ public class SoutPreloadPark extends CommandOpMode {
         robot.init(this, opModeData);
         robot.drive.follower.setPose(startPose);
         robot.commandGroups.closeBothGates();
-//        robot.backShooter.setDefaultCommand(
-//                robot.backShooter.operateShooterBasedOnDistance()
-//        );
+        robot.backShooter.setDefaultCommand(
+                robot.backShooter.operateShooterBasedOnDistance()
+        );
         schedule(autoRoutine());
     }
 
     public Command autoRoutine() {
         return new SequentialCommandGroup(
-                robot.backShooter.setPowerCommand(0.6),
                 robot.backTurret.calibrateCommand(),
                 robot.commandGroups.startCollecting(),
                 robot.backTurret.setTgtCommand(75),
