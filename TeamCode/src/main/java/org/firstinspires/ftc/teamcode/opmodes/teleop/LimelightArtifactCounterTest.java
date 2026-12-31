@@ -7,7 +7,7 @@ import org.firstinspires.ftc.teamcode.general.BarnRobot;
 
 import java.util.ArrayList;
 
-@TeleOp(name="LimelightArtifactCounterTest", group="test")
+@TeleOp(name="LimelightArtifactCounterTest", group="Test")
 public class LimelightArtifactCounterTest extends CommandOpMode {
     BarnRobot robot = BarnRobot.getInstance();
     @Override

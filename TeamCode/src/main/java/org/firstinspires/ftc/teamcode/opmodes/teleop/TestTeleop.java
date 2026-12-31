@@ -11,7 +11,7 @@ import org.firstinspires.ftc.teamcode.subsystems.Drivetrain;
 
 import java.util.ArrayList;
 
-@TeleOp(name = "Test Teleop", group = "test")
+@TeleOp(name = "Test Teleop", group = "Test")
 public class TestTeleop extends CommandOpMode {
 
     @Override

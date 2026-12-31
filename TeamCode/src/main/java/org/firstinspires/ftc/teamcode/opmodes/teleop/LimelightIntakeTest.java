@@ -8,7 +8,7 @@ import org.firstinspires.ftc.teamcode.subsystems.Limelight;
 
 import java.util.ArrayList;
 
-@TeleOp(name="LimelightIntakeTest", group="test")
+@TeleOp(name="LimelightIntakeTest", group="Test")
 public class LimelightIntakeTest extends CommandOpMode {
     BarnRobot robot = BarnRobot.getInstance();
     @Override
