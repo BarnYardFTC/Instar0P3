@@ -4,7 +4,6 @@ import static org.firstinspires.ftc.teamcode.opmodes.auto.north.NorthTemplate.go
 import static org.firstinspires.ftc.teamcode.opmodes.auto.north.NorthTemplate.goCollect;
 import static org.firstinspires.ftc.teamcode.opmodes.auto.north.NorthTemplate.goPark;
 
-import com.bylazar.configurables.annotations.Configurable;
 import com.pedropathing.api.Paths;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.seattlesolvers.solverslib.command.Command;
@@ -18,7 +17,7 @@ import org.firstinspires.ftc.teamcode.general.BarnRobot;
 import org.firstinspires.ftc.teamcode.general.Constants;
 import org.firstinspires.ftc.teamcode.general.OpModeData;
 
-@Configurable
+
 @Autonomous(name = "Handicapped North", group = "Red North")
 public class NorthHandicapped extends CommandOpMode {
 

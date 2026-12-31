@@ -1,5 +1,5 @@
-package org.firstinspires.ftc.teamcode.opmodes.auto.south;
-import static org.firstinspires.ftc.teamcode.opmodes.auto.south.SoutTemplate.*;
+package org.firstinspires.ftc.teamcode.opmodes.auto.south.One_and_Half;
+import static org.firstinspires.ftc.teamcode.opmodes.auto.south.SouthTemplate.*;
 import com.pedropathing.api.Paths;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.seattlesolvers.solverslib.command.Command;
@@ -13,8 +13,8 @@ import org.firstinspires.ftc.teamcode.general.BarnRobot;
 import org.firstinspires.ftc.teamcode.general.Constants;
 import org.firstinspires.ftc.teamcode.general.OpModeData;
 
-@Autonomous(name = "Sout'Preload", group = "Red South")
-public class SoutPreloadPark extends CommandOpMode {
+@Autonomous(name = "South: 1.5", group = "Red South")
+public class OneAndHalfTipsSouth extends CommandOpMode {
 
     BarnRobot robot;
 
