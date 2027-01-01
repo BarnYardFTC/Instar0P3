@@ -193,7 +193,7 @@ public class Shooter extends BarnSystem {
             return;
         }
 
-        if (tgtRpm - rpm > 120) {
+        if (tgtRpm - rpm > 80) {
             power = 1;
         } else {
             power = (kS + kV * tgtRpm + kP * (tgtRpm - rpm)) / shooterVoltage;
