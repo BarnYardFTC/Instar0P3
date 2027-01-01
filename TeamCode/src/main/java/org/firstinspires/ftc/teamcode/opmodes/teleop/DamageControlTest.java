@@ -15,6 +15,7 @@ public class DamageControlTest extends CommandOpMode {
     public void initialize() {
         intake  = new ProtectedIntake(this.hardwareMap, "intake");
         gamepadEx = new GamepadEx(this.gamepad1);
-        gamepadEx.getGamepadButton(GamepadKeys.Button.CROSS).whenPressed(() -> intake.fallBack());
+        gamepadEx.getGamepadButton(GamepadKeys.Button.CROSS).whenPressed(() -> intake.getApexCommand(new Double[]{-1.0, 1.0}, 0));
+        gamepadEx.getGamepadButton(GamepadKeys.Button.CIRCLE).whenPressed(() -> intake.fallBack());
     }
 }
