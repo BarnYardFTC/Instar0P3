@@ -9,24 +9,33 @@ import com.qualcomm.robotcore.hardware.VoltageSensor;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import com.seattlesolvers.solverslib.command.Command;
 import com.seattlesolvers.solverslib.command.InstantCommand;
+import com.seattlesolvers.solverslib.command.ParallelCommandGroup;
 import com.seattlesolvers.solverslib.command.RunCommand;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.general.BarnRobot;
+import org.firstinspires.ftc.teamcode.general.DamageControl;
 
+import java.util.ArrayList;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.function.Function;
 
 @Configurable
-public class Shooter extends SubsystemBase {
+public class Shooter extends SubsystemBase implements DamageControl {
     private static final double TICKS_PER_REVOLUTION = 28;
     private static final double DELTA_TIME = 20;
     public static double kS = 0.65, kV = 0.0021, kP = 0.015;
     private DcMotorEx shooterMotor;
     private String motorName;
-    private final VoltageSensor voltageSensor;
+    private  VoltageSensor voltageSensor;
     private final ElapsedTime voltageTimer = new ElapsedTime();
+
+    private ElapsedTime tgtTestTimer = new ElapsedTime();
+    private double tgtRpmDifference = 0;
+    private boolean isTrackingDiff = false;
+    private double RPM_THRESHOLD = 1500;
 
     private double lastTime;
     private int lastPosition;
@@ -103,23 +112,54 @@ public class Shooter extends SubsystemBase {
         NECTAR_RPM_TABLE.put(1850.0, 4480.0);
     }
 
+    private int apexIndex;
+    private final ArrayList<Function<Double[], Command>> operations = new ArrayList<>();
+
     public Shooter(HardwareMap hwMap, String motorName, ShooterMode shooterMode, DcMotorSimple.Direction direction) {
-        shooterMotor = hwMap.get(DcMotorEx.class, motorName);
+        operations.add((Double[] args) -> new InstantCommand(() -> BarnRobot.getInstance().telemetry.addLine("Shooter failed"), this));
+        operations.add((Double[] args) -> new InstantCommand(this::updateMotorRawPower));
+        operations.add((Double[] args) -> new ParallelCommandGroup(
+                new InstantCommand(this::updateRPM, this),
+                new InstantCommand(this::updateMotorPower, this),
+                new InstantCommand(this::updateReadiness, this)
+        ));
 
-        shooterMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
-        shooterMotor.setDirection(direction);
-        shooterMotor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-        shooterMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-        this.voltageSensor = hwMap.voltageSensor.iterator().next();
-        this.shooterVoltage = voltageSensor.getVoltage();
+        try {
+            shooterMotor = hwMap.get(DcMotorEx.class, motorName);
 
-        lastTime = System.currentTimeMillis();
-        lastPosition = shooterMotor.getCurrentPosition();
-        this.shooterMode = shooterMode;
-        this.isReady = false;
-        this.motorName = motorName;
-        tgtRpm = 0;
-        power = 0.6;
+            shooterMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
+            shooterMotor.setDirection(direction);
+            shooterMotor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+            shooterMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+            this.voltageSensor = hwMap.voltageSensor.iterator().next();
+            this.shooterVoltage = voltageSensor.getVoltage();
+
+            lastTime = System.currentTimeMillis();
+            lastPosition = shooterMotor.getCurrentPosition();
+            this.shooterMode = shooterMode;
+            this.isReady = false;
+            this.motorName = motorName;
+            tgtRpm = 0;
+            power = 0.6;
+            apexIndex = operations.size() - 1;
+        } catch (Exception e){
+            apexIndex = 0;
+        }
+
+    }
+
+    @Override
+    public Command getApexCommand(Double[] args, int customApexIndex) {
+        return (customApexIndex == -1) ? operations.get(apexIndex).apply(args) : operations.get(customApexIndex).apply(args);
+    }
+
+    @Override
+    public void fallBack() {
+        Command current = getCurrentCommand();
+        if (current != null) {
+            current.cancel();
+        }
+        apexIndex = Math.max(0, apexIndex - 1);
     }
 
     @Override
@@ -129,9 +169,7 @@ public class Shooter extends SubsystemBase {
             if (voltage > 5.0) shooterVoltage = voltage;
             voltageTimer.reset();
         }
-//        updateRPM();
-        updateMotorPower();
-//        updateReadiness();
+        getApexCommand(new Double[0], -1).execute();
     }
 
     public void updateRPM() {
@@ -149,19 +187,35 @@ public class Shooter extends SubsystemBase {
     }
 
     private void updateMotorPower() {
+        tgtRpmDifference = Math.abs(tgtRpm - rpm);
 
-//        if (tgtRpm <= 0) {
-//            shooterMotor.setPower(0);
-//            return;
-//        }
+        if (tgtRpmDifference > RPM_THRESHOLD){
+            if(!isTrackingDiff) {
+                tgtTestTimer.reset();
+                isTrackingDiff = true;
+            }
 
-//        if (tgtRpm - rpm > 120) {
-//            power = 1;
-//        } else {
-//            power = (kS + kV * tgtRpm + kP * (tgtRpm - rpm)) / shooterVoltage;
-//        }
-//
-//        shooterMotor.setPower(Math.max(0.0, Math.min(power, 1)));
+            if (tgtTestTimer.seconds() >= 3){
+                fallBack();
+                isTrackingDiff = false;
+            }
+        } else isTrackingDiff = false;
+
+        if (tgtRpm <= 0) {
+            shooterMotor.setPower(0);
+            return;
+        }
+
+        if (tgtRpm - rpm > 120) {
+            power = 1;
+        } else {
+            power = (kS + kV * tgtRpm + kP * (tgtRpm - rpm)) / shooterVoltage;
+        }
+
+        shooterMotor.setPower(Math.max(0.0, Math.min(power, 1)));
+    }
+
+    private void updateMotorRawPower(){
         shooterMotor.setPower(power);
     }
 

@@ -53,8 +53,8 @@ public class ProtectedIntake extends SubsystemBase implements DamageControl {
 
     // returns the best command available
     @Override
-    public Command getApexCommand(Double[] args) {
-        return operations.get(apexIndex).apply(args);
+    public Command getApexCommand(Double[] args, int customApexIndex) {
+        return (customApexIndex == -1) ? operations.get(apexIndex).apply(args) : operations.get(customApexIndex).apply(args);
     }
 
     // if something fails it backpedals on expectations until nothing fails

@@ -6,6 +6,8 @@ import com.seattlesolvers.solverslib.command.Command;
 // if a subsystem implements that and the fallback is overridden correctly
 // then it can adapt to failures in real time
 public interface DamageControl {
-    Command getApexCommand(Double[] args);
+
+    //Index to start from the most advanced -1
+    Command getApexCommand(Double[] args, int startApexIndex);
     void fallBack();
 }
