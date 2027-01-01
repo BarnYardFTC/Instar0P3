@@ -23,7 +23,7 @@ import java.util.TreeMap;
 import java.util.function.Function;
 
 @Configurable
-public class Shooter extends SubsystemBase implements DamageControl {
+public class Shooter extends BarnSystem {
     private static final double TICKS_PER_REVOLUTION = 28;
     private static final double DELTA_TIME = 20;
     public static double kS = 0.65, kV = 0.0021, kP = 0.015;
@@ -116,16 +116,13 @@ public class Shooter extends SubsystemBase implements DamageControl {
         NECTAR_RPM_TABLE.put(1850.0, 4480.0);
     }
 
-    private int apexIndex;
-    private final ArrayList<Function<Double[], Command>> operations = new ArrayList<>();
-
     public Shooter(HardwareMap hwMap, String motorName, ShooterMode shooterMode, DcMotorSimple.Direction direction) {
         operations.add((Double[] args) -> new InstantCommand(() -> BarnRobot.getInstance().telemetry.addLine("Shooter failed"), this));
-        operations.add((Double[] args) -> new InstantCommand(this::updateMotorRawPower));
+        operations.add((Double[] args) -> new InstantCommand(() -> attempt(this::updateMotorRawPower)));
         operations.add((Double[] args) -> new ParallelCommandGroup(
-                new InstantCommand(this::updateRPM, this),
-                new InstantCommand(this::updateMotorPower, this),
-                new InstantCommand(this::updateReadiness, this)
+                new InstantCommand(() -> attempt(this::updateRPM), this),
+                new InstantCommand(() -> attempt(this::updateMotorPower), this),
+                new InstantCommand(() -> attempt(this::updateReadiness), this)
         ));
 
         try {
@@ -150,20 +147,6 @@ public class Shooter extends SubsystemBase implements DamageControl {
             apexIndex = 0;
         }
 
-    }
-
-    @Override
-    public Command getApexCommand(Double[] args, int customApexIndex) {
-        return (customApexIndex == -1) ? operations.get(apexIndex).apply(args) : operations.get(customApexIndex).apply(args);
-    }
-
-    @Override
-    public void fallBack() {
-        Command current = getCurrentCommand();
-        if (current != null) {
-            current.cancel();
-        }
-        apexIndex = Math.max(0, apexIndex - 1);
     }
 
     @Override
@@ -220,12 +203,7 @@ public class Shooter extends SubsystemBase implements DamageControl {
     }
 
     private void updateMotorRawPower(){
-        try {
-            shooterMotor.setPower(power);
-        }catch (Exception e){
-            fallBack();
-        }
-
+        shooterMotor.setPower(power);
     }
 
     private void updateReadiness() {
