@@ -150,19 +150,19 @@ public class Shooter extends SubsystemBase {
 
     private void updateMotorPower() {
 
-//        if (tgtRpm <= 0) {
-//            shooterMotor.setPower(0);
-//            return;
-//        }
+        if (tgtRpm <= 0) {
+            shooterMotor.setPower(0);
+            return;
+        }
 
-//        if (tgtRpm - rpm > 120) {
-//            power = 1;
-//        } else {
-//            power = (kS + kV * tgtRpm + kP * (tgtRpm - rpm)) / shooterVoltage;
-//        }
-//
-//        shooterMotor.setPower(Math.max(0.0, Math.min(power, 1)));
-        shooterMotor.setPower(power);
+        if (tgtRpm - rpm > 80) {
+            power = 1;
+        } else {
+            power = (kS + kV * tgtRpm + kP * (tgtRpm - rpm)) / shooterVoltage;
+        }
+
+        shooterMotor.setPower(Math.max(0.0, Math.min(power, 1)));
+//        shooterMotor.setPower(power);
     }
 
     private void updateReadiness() {
