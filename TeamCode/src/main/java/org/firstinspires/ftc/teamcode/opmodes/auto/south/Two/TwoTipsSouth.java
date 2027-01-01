@@ -13,7 +13,7 @@ import org.firstinspires.ftc.teamcode.general.BarnRobot;
 import org.firstinspires.ftc.teamcode.general.Constants;
 import org.firstinspires.ftc.teamcode.general.OpModeData;
 
-@Autonomous
+@Autonomous(name = "South: 2", group = "Red South")
 public class TwoTipsSouth extends CommandOpMode {
 
     BarnRobot robot;
