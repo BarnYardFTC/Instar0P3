@@ -7,6 +7,7 @@ import com.seattlesolvers.solverslib.command.CommandOpMode;
 import com.seattlesolvers.solverslib.command.ParallelCommandGroup;
 import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
 import com.seattlesolvers.solverslib.command.WaitCommand;
+import com.seattlesolvers.solverslib.gamepad.GamepadKeys;
 import com.seattlesolvers.solverslib.pedroCommand.FollowPathCommand;
 
 import org.firstinspires.ftc.teamcode.general.BarnRobot;
@@ -17,6 +18,7 @@ import org.firstinspires.ftc.teamcode.general.OpModeData;
 public class OneAndHalfTipsSouth extends CommandOpMode {
 
     BarnRobot robot;
+    private boolean lastCross = false;
 
     @Override
     public void initialize() {
@@ -31,6 +33,16 @@ public class OneAndHalfTipsSouth extends CommandOpMode {
         robot.backShooter.setDefaultCommand(
                 robot.backShooter.operateShooterBasedOnDistance()
         );
+
+        while (opModeInInit()){
+            if (gamepad1.cross && !lastCross) {
+                opModeData.setAllianceColor((opModeData.getAllianceColor() == OpModeData.AllianceColor.RED) ? OpModeData.AllianceColor.BLUE : OpModeData.AllianceColor.RED);
+            }
+            lastCross = gamepad1.cross;
+
+            robot.telemetry.addData("Alliance color ", opModeData.getAllianceColor());
+            robot.telemetry.update();
+        }
         schedule(autoRoutine());
     }
 
