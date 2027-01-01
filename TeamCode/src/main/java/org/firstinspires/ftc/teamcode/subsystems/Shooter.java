@@ -34,8 +34,12 @@ public class Shooter extends SubsystemBase implements DamageControl {
 
     private ElapsedTime tgtTestTimer = new ElapsedTime();
     private double tgtRpmDifference = 0;
-    private boolean isTrackingDiff = false;
+    private boolean isTrackingRpmDiff = false;
     private double RPM_THRESHOLD = 1500;
+
+    private ElapsedTime positionTestTimer = new ElapsedTime();
+    private double positionDifference = 0;
+    private boolean isTrackingPositionDiff = false;
 
     private double lastTime;
     private int lastPosition;
@@ -190,16 +194,16 @@ public class Shooter extends SubsystemBase implements DamageControl {
         tgtRpmDifference = Math.abs(tgtRpm - rpm);
 
         if (tgtRpmDifference > RPM_THRESHOLD){
-            if(!isTrackingDiff) {
+            if(!isTrackingRpmDiff) {
                 tgtTestTimer.reset();
-                isTrackingDiff = true;
+                isTrackingRpmDiff = true;
             }
 
             if (tgtTestTimer.seconds() >= 3){
                 fallBack();
-                isTrackingDiff = false;
+                isTrackingRpmDiff = false;
             }
-        } else isTrackingDiff = false;
+        } else isTrackingRpmDiff = false;
 
         if (tgtRpm <= 0) {
             shooterMotor.setPower(0);
@@ -216,7 +220,12 @@ public class Shooter extends SubsystemBase implements DamageControl {
     }
 
     private void updateMotorRawPower(){
-        shooterMotor.setPower(power);
+        try {
+            shooterMotor.setPower(power);
+        }catch (Exception e){
+            fallBack();
+        }
+
     }
 
     private void updateReadiness() {
@@ -317,6 +326,22 @@ public class Shooter extends SubsystemBase implements DamageControl {
         double currentX = BarnRobot.getInstance().drive.follower.pose().x();
         double currentY = BarnRobot.getInstance().drive.follower.pose().y();
         double headingRad = BarnRobot.getInstance().drive.follower.pose().heading();
+
+        positionDifference = Math.abs(currentY + currentY);
+
+        if (currentX < 0 && apexIndex > 1){
+            fallBack();
+        }else if(positionDifference == 0 && apexIndex > 1){
+            if (!isTrackingPositionDiff){
+                positionTestTimer.reset();
+                isTrackingPositionDiff = true;
+            }
+
+            if (positionTestTimer.seconds() > 5){
+                fallBack();
+                isTrackingPositionDiff = false;
+            }
+        }
         return calculateInterpolatedRPM(currentX, currentY, headingRad);
     }
 
